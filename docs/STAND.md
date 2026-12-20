@@ -4,11 +4,12 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.2.2** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.3.0** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: **keine**. Etappe 14 „Zeitplan (Gantt-Diagramm) pro Projekt“ ist mit Version 1.2.2 abgeschlossen (07.11.2026), Festlegungen in 4.2.
-- Nächster Schritt: offen. Die Person prüft 14.3 und sammelt Ideen; eine neue Etappe beginnt mit einem Plan mit Rückfragen (Abschnitt 7).
+- Laufende Etappe: **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“**, Plan in `docs/PLAN-ETAPPE-16.md`.
+  Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
+- Nächster Schritt: **16.2 Karte und Orte** (nach den Antworten auf die Rückfragen im Plan, Abschnitt 8).
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte · Anhang A Standard-ToDos · Anhang B Mobi-Standard-Beiträge
@@ -351,7 +352,11 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 - Tab `Mobi_Plan`, Bezug Projekt oder Veranstaltung (`Mobi.gs`, `mobiKaskade`). Kanäle fest in `js/kanaele.js` (Farben, Zeichengrenzen, Gruppen
   social, digital, print, extern, sonstiges). Status-Reihenfolgen `SCHRITTE_STANDARD` und `SCHRITTE_VIDEO` (Instagram, TikTok).
-- Reiter Mobi: Liste (Kacheln), Kanban (eine Reihe, Seitenknöpfe), Kalender, Zeitstrahl (ohne Status „Idee“). Im Projekt: Balken statt Zeitstrahl.
+- Reiter Mobi hat seit 1.3.0 drei Unterreiter (`baueUnterreiter` in `js/views/mobi.js`, Adressen `…/mobi/social`, `…/mobi/kalender`, `…/mobi/karte`;
+  `…/mobi` öffnet den zuletzt gewählten, ein Sammel-ToDo immer Social Media):
+  **Social Media** mit Liste (Kacheln), Kanban (eine Reihe, Seitenknöpfe), Zeitstrahl (ohne Status „Idee“);
+  **Kalender** = `js/views/kalender.js` eingebettet (`ctx.mobiUnterreiter`), immer im Mobi-Modus, Überschrift „Mobi“; **Karte** (Etappe 16).
+  Im Projekt: Balken statt Zeitstrahl.
 - „+ Beiträge planen“: Standard-Beiträge je Kanal (Anhang B, `STANDARD_BEITRAEGE`), Bezugsdatum = Aktionsdatum, nichts doppelt.
 - Warnungen: „Projekt ohne Mobi“ (Aktion in 21 Tagen), „Beiträge ohne Datum“. Kein Drag-and-Drop.
 
@@ -502,7 +507,8 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 ## 7. Pläne
 
-- **Jetzt:** keine Etappe geplant. Ideen sammelt die Person. Jede neue Etappe beginnt mit einem Plan mit Rückfragen
+- **Jetzt:** Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“ (`docs/PLAN-ETAPPE-16.md`), danach Etappe 15 Bollerwagen (#99) weiter.
+  Ideen sammelt die Person. Jede neue Etappe beginnt mit einem Plan mit Rückfragen
   (`docs/PLAN-ETAPPE-<n>.md`), dann Schritt für Schritt je ein Pull Request; nach jedem Schritt prüft die Person am Handy und am PC.
 - **Mögliche Aufgaben nach 1.0** (aus Etappe 12, Einzelheiten in 3.2): Schriftgrößen in `rem`, gemeinsamer Baustein für ähnliche Listen,
   Hauptseite neben dem App-Ordner ansehen (Service Worker), Farben mit zu wenig Kontrast nur auf Wunsch.
@@ -542,6 +548,8 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 14.1 (1.2.0): Teil „Zeitplan“ im Projekt, Anleitung ergänzt.
   - 14.2 (1.2.1): Bearbeiten und Abhaken von ToDos und Meilensteinen aus dem Zeitplan.
   - 14.3 (1.2.2): Zeitplan drucken (quer, mit Farben), Plan eingearbeitet und gelöscht.
+- **Etappe 16** (ab 1.3.0, 20.12.2026): Mobi mit Unterreitern und Karte für Plakate und Flyer.
+  - 16.1 (1.3.0): Unterreiter Social Media, Kalender (eingebettet), Karte (Platzhalter).
 
 ---
 

@@ -8,9 +8,13 @@ Jeder Beitrag gehört zu einem Projekt oder einer Veranstaltung und hat einen Ka
 
 Ein Beitrag geht Schritt für Schritt voran: von der Idee über den Entwurf, das Review und eine mögliche Anpassung bis „bereit“ und schließlich „veröffentlicht“. Bei Instagram und TikTok kommen die Schritte „gedreht“ und „geschnitten“ dazu.
 
+## Social Media, Kalender und Karte
+
+Oben in Mobi stehen drei Knöpfe. „Social Media“ zeigt die Beiträge mit Liste, Kanban und Zeitstrahl. „Kalender“ zeigt den Kalender nur mit den Mobi-Beiträgen, Projekt-Aktionen und Deadlines. Unter „Karte“ entsteht eine Karte für Plakate und Flyer.
+
 ## Ansichten und Filter
 
-Die Liste zeigt die Beiträge als Kacheln, geordnet nach Kanalgruppen. Im Kanban stehen sie in Spalten nach ihrem Schritt. Mit „‹ Zurück“ und „Weiter ›“ schiebst du sie weiter. Der Zeitstrahl zeigt alle Beiträge eines Projekts auf einer Zeitleiste. Der Knopf „Kalender“ öffnet den Kalender nur mit den Mobi-Beiträgen.
+Die Liste zeigt die Beiträge als Kacheln, geordnet nach Kanalgruppen. Im Kanban stehen sie in Spalten nach ihrem Schritt. Mit „‹ Zurück“ und „Weiter ›“ schiebst du sie weiter. Der Zeitstrahl zeigt alle Beiträge eines Projekts auf einer Zeitleiste.
 
 Mit den Filtern wählst du ein Projekt oder eine Veranstaltung, einen Kanal, einen Schritt oder eine verantwortliche Person. „Nur meine“ zeigt deine eigenen Beiträge. Mit „Mehrere bearbeiten“ änderst du viele Beiträge auf einmal, zum Beispiel die Verantwortlichen.
 
