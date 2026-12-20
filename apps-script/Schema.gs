@@ -58,7 +58,11 @@ var TABELLEN = {
               'datum', 'uhrzeit', 'status', 'verantwortlich', 'canva_link', 'ergebnis', 'notiz'],
   Gruppen_Rollen: ['name', 'beschreibung', 'gewaehlt', 'sortierung'],
   Kapazitaet: ['person_id', 'kapazitaet', 'gueltig_ab', 'gueltig_bis', 'notiz'],
-  Wiki: ['bereich', 'thema', 'titel', 'adresse', 'text', 'oeffentlich']
+  Wiki: ['bereich', 'thema', 'titel', 'adresse', 'text', 'oeffentlich'],
+  // Karte_Orte: Orte auf der Karte in Mobi (seit 1.3.1). ort_art und material: feste Listen in js/karte-arten.js.
+  //   lat, lng = Lage als Text mit Punkt (z. B. 49.198512). material = "plakat_a3=2;flyer_a5=20;kreide=1".
+  //   aktiv = FALSE: Ort ist pausiert und kommt in keine Route.
+  Karte_Orte: ['name', 'ort_art', 'adresse', 'lat', 'lng', 'material', 'notiz', 'aktiv']
 };
 
 // System-Tabs (über die API nicht direkt änderbar)
@@ -83,7 +87,9 @@ var MAX_TEXT_AUSNAHMEN = {
   'Protokolle.text': 20000, 'Reden.text': 20000,
   'Personen.name': 60, 'Personen.rollen': 400, 'Personen.notiz': 120,
   'Gruppen_Rollen.name': 40, 'Gruppen_Rollen.beschreibung': 300, 'Kapazitaet.notiz': 120,
-  'Wiki.bereich': 20, 'Wiki.thema': 40, 'Wiki.titel': 80, 'Wiki.adresse': 60, 'Wiki.text': 20000
+  'Wiki.bereich': 20, 'Wiki.thema': 40, 'Wiki.titel': 80, 'Wiki.adresse': 60, 'Wiki.text': 20000,
+  'Karte_Orte.name': 200, 'Karte_Orte.ort_art': 20, 'Karte_Orte.adresse': 200, 'Karte_Orte.lat': 20, 'Karte_Orte.lng': 20,
+  'Karte_Orte.material': 300, 'Karte_Orte.notiz': 500
 };
 
 function maxLaenge(tab, sp) {

@@ -133,7 +133,7 @@ var TAB_BEREICHE = [
   { name: 'Projekte', farbe: '#2f6fb3', tabs: ['Projekte', 'Meilensteine', 'Projekt_Material', 'Finanzen', 'Learnings', 'Kommentare', 'Ideen'] },
   { name: 'ToDos', farbe: '#1b7340', tabs: ['ToDos'] },
   { name: 'Material', farbe: '#c77c00', tabs: ['Material', 'Ausleihe'] },
-  { name: 'Mobi', farbe: '#d6249f', tabs: ['Mobi_Plan'] },
+  { name: 'Mobi', farbe: '#d6249f', tabs: ['Mobi_Plan', 'Karte_Orte'] },
   { name: 'Kalender', farbe: '#b3261e', tabs: ['Veranstaltungen', 'Termin_Vorlagen'] },
   { name: 'Dokumentation', farbe: '#6a4c93', tabs: ['Protokolle', 'TOPs', 'Reden'] },
   { name: 'Team', farbe: '#00838f', tabs: ['Personen', 'Gruppen_Rollen', 'Kapazitaet'] },

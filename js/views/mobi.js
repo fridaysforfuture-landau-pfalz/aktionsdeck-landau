@@ -20,6 +20,7 @@ import { zeitText } from './material-rechnen.js';
 import { normDatum, datumText, heuteIso, wochenEnde, istMeins, kurz, kommentarMarke } from './todos-rechnen.js';
 import { addTage } from './kalender-rechnen.js';
 import { render as kalenderRender } from './kalender.js';
+import { zeigeMobiKarte } from './mobi-karte.js';
 import { istAbgeschlossen } from './projekt-rechnen.js';
 import {
   kanaeleFuer, kanalInfo, FORMAT_TEXT, KANALGRUPPEN, kanaeleDerGruppe, SCHRITTE_STANDARD, SCHRITTE_VIDEO
@@ -76,13 +77,9 @@ export async function render(container, ctx) {
     await kalenderRender(container, Object.assign({}, ctx, { mobiUnterreiter: unterreiter }));
     return;
   }
-  // Unterreiter Karte: kommt mit Schritt 16.2
+  // Unterreiter Karte: Orte für Plakate, Flyer und Kreide (js/views/mobi-karte.js)
   if (merk.unter === 'karte') {
-    container.append(el('div', { class: 'seite' },
-      el('h1', { text: 'Mobi' }),
-      unterreiter,
-      el('p', { class: 'leise', text: 'Hier entsteht die Karte für Plakate und Flyer: Orte der Gruppe, schnellste Route und eine Liste zum Kopieren. Sie kommt mit der nächsten Version.' })
-    ));
+    await zeigeMobiKarte(container, ctx, unterreiter);
     return;
   }
 
