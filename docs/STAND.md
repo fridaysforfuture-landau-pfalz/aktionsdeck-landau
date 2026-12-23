@@ -364,7 +364,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   Überschrift, Start (Ort oder eigener Standort), Ende (offen, zurück zum Start, ein Ort), Aufteilen auf 1 bis 8 (Tortenstücke vom Start aus).
   **Echte Wege** (seit 1.3.5, `js/views/karte-wege.js`): Wahl „Unterwegs“ (zu Fuß, Rad, Luftlinie). Entfernungen (Tabelle) und Linien kommen vom OSRM-Dienst des
   FOSSGIS auf `routing.openstreetmap.de`. Regeln dort: höchstens eine Anfrage pro Sekunde, keine starke Nutzung, Hinweis auf OpenStreetMap und Link „fixthemap“.
-  Alle Anfragen laufen darum nacheinander mit Pause (1,1 s). Bis 200 Punkte. Fehler im Dienst: Luftlinie. Zeit geschätzt (80 bzw. 230 m je Minute).
+  Alle Anfragen laufen darum nacheinander mit Pause (1,1 s). Bis 200 Punkte. Fehler im Dienst: Luftlinie. Zeit geschätzt (75 bzw. 195 m je Minute, wie der Dienst).
   In `Karte_Runden.meter` steht der Weg davor (`fuss;1830|2100`), ohne = Luftlinie. Linien werden nicht gespeichert, sondern beim Öffnen neu geholt.
   Die Reihenfolge rechnet das Gerät (nächster Ort, dann 2-opt und Or-opt, 30 Versuche mit festen Zufallszahlen: gleiche Orte = gleiche Route).
   Nur aktive Orte, die gewähltes Material nehmen. Start- oder End-Ort mit Material zählt einmal (im Teil A). Ungespeichert liegt die Route nur im Gerät (`merk.ergebnis`).

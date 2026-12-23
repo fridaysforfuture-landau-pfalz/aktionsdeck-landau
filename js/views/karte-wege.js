@@ -15,8 +15,8 @@ export const MAX_PUNKTE = 200;
 
 // tempo: Meter pro Minute, nur für die geschätzte Zeit
 export const WEGE = [
-  { id: 'fuss', name: 'Zu Fuß', pfad: 'routed-foot', tempo: 80, zeit: 'zu Fuß' },
-  { id: 'rad', name: 'Mit dem Rad', pfad: 'routed-bike', tempo: 230, zeit: 'mit dem Rad' }
+  { id: 'fuss', name: 'Zu Fuß', pfad: 'routed-foot', tempo: 75, zeit: 'zu Fuß' },
+  { id: 'rad', name: 'Mit dem Rad', pfad: 'routed-bike', tempo: 195, zeit: 'mit dem Rad' }
 ];
 
 export function wegInfo(id) {
