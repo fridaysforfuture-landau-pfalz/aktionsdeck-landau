@@ -4,7 +4,7 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.3.5** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.3.6** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
 - Laufende Etappe: **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“**, Plan in `docs/PLAN-ETAPPE-16.md`.
@@ -366,6 +366,8 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   FOSSGIS auf `routing.openstreetmap.de`. Regeln dort: höchstens eine Anfrage pro Sekunde, keine starke Nutzung, Hinweis auf OpenStreetMap und Link „fixthemap“.
   Alle Anfragen laufen darum nacheinander mit Pause (1,1 s). Bis 200 Punkte. Fehler im Dienst: Luftlinie. Zeit geschätzt (75 bzw. 195 m je Minute, wie der Dienst).
   In `Karte_Runden.meter` steht der Weg davor (`fuss;1830|2100`), ohne = Luftlinie. Linien werden nicht gespeichert, sondern beim Öffnen neu geholt.
+  **Standard-Route** (seit 1.3.6): Beim Öffnen der Karte erscheint die Route zu Fuß durch alle aktiven Orte mit Material ab dem ersten Ort der Art „Treffpunkt“
+  (`standard` in `karte-runde.js`, gemerkt in IndexedDB `<gruppe>:karte-standard`, neu gerechnet nur bei geänderten Orten). Ohne Treffpunkt: Liste aller Orte.
   Die Reihenfolge rechnet das Gerät (nächster Ort, dann 2-opt und Or-opt, 30 Versuche mit festen Zufallszahlen: gleiche Orte = gleiche Route).
   Nur aktive Orte, die gewähltes Material nehmen. Start- oder End-Ort mit Material zählt einmal (im Teil A). Ungespeichert liegt die Route nur im Gerät (`merk.ergebnis`).
   **Runden** (seit 1.3.4, `js/views/karte-haken.js`): „Runde speichern“ legt eine Zeile im Tab `Karte_Runden` an
@@ -571,6 +573,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 16.3 (1.3.3): Route planen mit kürzester Reihenfolge, Aufteilen, Summen und Nachricht zum Kopieren.
   - 16.4 (1.3.4): Runden speichern und gemeinsam abhaken (Tab `Karte_Runden`).
   - 16.5 (1.3.5): Echte Wege zu Fuß oder mit dem Rad, Linie entlang der Straßen, geschätzte Zeit.
+  - Zwischendurch (1.3.6): Route durch alle Orte beim Öffnen der Karte. 42 Orte für FFF direkt im Sheet eingetragen.
 
 ---
 

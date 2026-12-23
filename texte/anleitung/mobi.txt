@@ -22,7 +22,9 @@ Verschieben geht mit einem Finger, zoomen mit zwei Fingern oder mit + und −. J
 
 ## Route planen
 
-Tippe auf „🧭 Route planen“. Hake an, was ihr verteilt, zum Beispiel Plakat A3 und Flyer A5. Kreide plant ihr am besten als eigene Runde. Wähle ein Projekt für die Überschrift, den Start (zum Beispiel euren Treffpunkt oder „Mein Standort“) und das Ende: offen, zurück zum Start oder an einem bestimmten Ort.
+Hat eure Gruppe einen Ort mit der Art „Treffpunkt“, zeigt die Karte beim Öffnen gleich die Route zu Fuß durch alle aktiven Orte. Kommt ein Ort dazu, rechnet die App neu. Zum Abhaken speicherst du sie als Runde.
+
+Für eine eigene Auswahl tippe auf „🧭 Andere Route planen“ oder, aus der Liste aller Orte, auf „🧭 Route planen“. Hake an, was ihr verteilt, zum Beispiel Plakat A3 und Flyer A5. Kreide plant ihr am besten als eigene Runde. Wähle ein Projekt für die Überschrift, den Start (zum Beispiel euren Treffpunkt oder „Mein Standort“) und das Ende: offen, zurück zum Start oder an einem bestimmten Ort.
 
 „Route berechnen“ sucht die kürzeste Reihenfolge, auch für viele Orte und so oft ihr wollt. Auf der Karte stehen dann Nummern und Linien. Darunter siehst du die Liste in der richtigen Reihenfolge und die Summen, also wie viele Plakate und Flyer ihr druckt. Mit „Aufteilen auf“ bekommt jede Person oder Gruppe einen eigenen Teil (A, B, C …).
 

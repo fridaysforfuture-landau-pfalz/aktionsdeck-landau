@@ -7,6 +7,7 @@
 // Adresssuche: Nominatim von OpenStreetMap, nur beim Knopfdruck (in der Content-Security-Policy freigegeben).
 // Seit 1.3.3: Knopf „🧭 Route planen“ zeigt statt der Liste den Teil Route (js/views/karte-runde.js).
 // Seit 1.3.4: gespeicherte Runden zum gemeinsamen Abhaken (Tab Karte_Runden, js/views/karte-haken.js).
+// Seit 1.3.6: Hat die Gruppe einen Treffpunkt, öffnet die Karte gleich mit der Route durch alle Orte.
 
 import { el, leeren, txt } from '../ui/dom.js';
 import { api } from '../api.js';
@@ -29,7 +30,8 @@ const SUCHE_GEBIET = '7.95,49.28,8.30,49.10';
 // Bleibt beim Wechsel der Reiter erhalten. Neue Anmeldung = zurückgesetzt.
 // modus: 'orte' (Liste aller Orte) oder 'route'. runde, ergebnis: Auswahl und letzte Route (karte-runde.js).
 // haken: abgehakt, aber noch nicht gespeichert { rundeId: { ortId: true|false } }, null = noch nicht aus dem Gerät gelesen.
-let merk = { token: '', ansicht: null, filter: '', modus: 'orte', haken: null };
+// standard: beim ersten Laden einmal die Route durch alle Orte zeigen.
+let merk = { token: '', ansicht: null, filter: '', modus: 'orte', haken: null, standard: true };
 
 // Eigener Standort über den Browser (fragt beim ersten Mal nach der Erlaubnis)
 function holeStandort() {
@@ -70,7 +72,7 @@ function lageText(l) {
 
 export async function zeigeMobiKarte(container, ctx, unterreiter) {
   const s = ctx.session;
-  if (merk.token !== s.token) merk = { token: s.token, ansicht: null, filter: '', modus: 'orte', haken: null };
+  if (merk.token !== s.token) merk = { token: s.token, ansicht: null, filter: '', modus: 'orte', haken: null, standard: true };
   leeren(container);
   const hakenSchluessel = s.gruppe_id + ':karte-haken';
   const hakenLesen = !merk.haken;
@@ -122,6 +124,7 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
   const routeKnopf = el('button', {
     class: 'knopf knopf-hell', type: 'button',
     onclick: function () {
+      merk.standard = false;
       merk.modus = merk.modus === 'route' ? 'orte' : 'route';
       if (merk.modus === 'orte') karte.setzeStandort(standort);
       zeichne();
@@ -167,7 +170,9 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
     schreibe: function (aktion, daten) { return api(aktion, daten, s.token); },
     behandleFehler: ctx.behandleFehler,
     neuLaden: function () { return laden(false); },
-    merkeHaken: function () { return cacheSet(hakenSchluessel, merk.haken); }
+    merkeHaken: function () { return cacheSet(hakenSchluessel, merk.haken); },
+    holeStandard: function () { return cacheGet(s.gruppe_id + ':karte-standard'); },
+    merkeStandard: function (e) { return cacheSet(s.gruppe_id + ':karte-standard', e); }
   });
 
   container.append(el('div', { class: 'seite' },
@@ -295,7 +300,13 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
     orte = (d.orte || []).filter(function (r) { return !(r.geloescht === true || String(r.geloescht).toUpperCase() === 'TRUE'); });
     meta = m;
     offline = false;
+    const standard = merk.standard && merk.modus === 'orte' && runde.hatStandard();
+    if (standard) {
+      merk.standard = false;
+      merk.modus = 'route';
+    }
     zeichne();
+    if (standard || (merk.ergebnis && merk.ergebnis.standard)) runde.standard();
     if (erstesMal && orte.length) {
       erstesMal = false;
       karte.passeAn(orte.map(lageVon));
