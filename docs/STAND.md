@@ -4,12 +4,12 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.3.2** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.3.3** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
 - Laufende Etappe: **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“**, Plan in `docs/PLAN-ETAPPE-16.md`.
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
-- Nächster Schritt: **16.3 Route und Liste** (Plan Abschnitte 4 bis 6).
+- Nächster Schritt: **16.4 Runden speichern und gemeinsam abhaken** (Plan Abschnitte 5 und 6).
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte · Anhang A Standard-ToDos · Anhang B Mobi-Standard-Beiträge
@@ -360,6 +360,10 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   Feste Listen (Arten, Material Plakat A1 bis A4, Flyer A5 und A6, Kreide) in `js/karte-arten.js`; `material` als Text `plakat_a3=2;flyer_a5=20`.
   Kartenbaustein `js/ui/karte.js` ohne Bibliothek, Kacheln von `tile.openstreetmap.de` (FOSSGIS), Hinweis „© OpenStreetMap-Mitwirkende“ ist Pflicht.
   Adresssuche über `nominatim.openstreetmap.org` nur beim Knopfdruck (in `connect-src` der Content-Security-Policy). Standort bleibt im Gerät.
+  **Route** (seit 1.3.3, `js/views/karte-runde.js`, Rechnen in `js/views/karte-route.js`): Material wählen (Kreide als eigene Runde), Projekt nur für die
+  Überschrift, Start (Ort oder eigener Standort), Ende (offen, zurück zum Start, ein Ort), Aufteilen auf 1 bis 8 (Tortenstücke vom Start aus).
+  Reihenfolge in Luftlinie im Gerät (nächster Ort, dann 2-opt und Or-opt, 30 Versuche mit festen Zufallszahlen: gleiche Orte = gleiche Route).
+  Nur aktive Orte, die gewähltes Material nehmen. Start- oder End-Ort mit Material zählt einmal (im Teil A). Route nur im Gerät (`merk.ergebnis`), noch nicht gespeichert.
   Im Projekt: Balken statt Zeitstrahl.
 - „+ Beiträge planen“: Standard-Beiträge je Kanal (Anhang B, `STANDARD_BEITRAEGE`), Bezugsdatum = Aktionsdatum, nichts doppelt.
 - Warnungen: „Projekt ohne Mobi“ (Aktion in 21 Tagen), „Beiträge ohne Datum“. Kein Drag-and-Drop.
@@ -499,7 +503,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   todos, todos-rechnen, todos-abhaken, todos-hut,
   projekte, projekt-rechnen, projekt-zeitplan, projekt-todos, projekt-material, projekt-finanzen, projekt-learnings, projekt-reden, projekt-team, uebersicht, uebersicht-rechnen,
   kalender, kalender-rechnen, kalender-vorlagen, termine, termine-liste,
-  mobi, mobi-plan, mobi-eintrag, mobi-rechnen, mobi-kachel, mobi-sammlung, mobi-todo, mobi-zeitstrahl, mobi-karte,
+  mobi, mobi-plan, mobi-eintrag, mobi-rechnen, mobi-kachel, mobi-sammlung, mobi-todo, mobi-zeitstrahl, mobi-karte, karte-runde, karte-route,
   protokoll, protokoll-rechnen, protokoll-eintrag, protokoll-marken, protokoll-vorschlaege, tops, reden, rede-eintrag, rede-text,
   team, team-rechnen, team-rollen, team-eintrag, team-berg, team-namen,
   wiki, wiki-rechnen, wiki-eintrag, wiki-oeffentlich, cloud, erinnerungen-rechnen.
@@ -556,6 +560,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 16.1 (1.3.0): Unterreiter Social Media, Kalender (eingebettet), Karte (Platzhalter).
   - 16.2 (1.3.1): Karte mit Orten (Tab `Karte_Orte`), Adresssuche, Standort, Datenschutztext.
   - Zwischendurch (1.3.2): Editor-Funktion `fehlendeTabsAnlegen` (neue Tabs nicht mehr von Hand anlegen).
+  - 16.3 (1.3.3): Route planen mit kürzester Reihenfolge, Aufteilen, Summen und Nachricht zum Kopieren.
 
 ---
 

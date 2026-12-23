@@ -5,6 +5,7 @@
 // auf der Karte tippen). Antippen eines Punkts zeigt den Ort mit „Bearbeiten“ und „Navigation“.
 // Daten: Tab Karte_Orte (name, ort_art, adresse, lat, lng, material, notiz, aktiv). Material siehe js/karte-arten.js.
 // Adresssuche: Nominatim von OpenStreetMap, nur beim Knopfdruck (in der Content-Security-Policy freigegeben).
+// Seit 1.3.3: Knopf „🧭 Route planen“ zeigt statt der Liste den Teil Route (js/views/karte-runde.js).
 
 import { el, leeren, txt } from '../ui/dom.js';
 import { api } from '../api.js';
@@ -15,6 +16,7 @@ import { toast } from '../ui/toast.js';
 import { baueKarte } from '../ui/karte.js';
 import { SCHEMA, istFalsch } from '../schema.js';
 import { zeitText } from './material-rechnen.js';
+import { baueRunde } from './karte-runde.js';
 import {
   MATERIALIEN, MATERIAL_GRUPPEN, LANDAU, ortArtName, leseMaterial, schreibeMaterial, materialText, gruppenVon, lageVon
 } from '../karte-arten.js';
@@ -24,7 +26,8 @@ const SUCHE_URL = 'https://nominatim.openstreetmap.org/search';
 const SUCHE_GEBIET = '7.95,49.28,8.30,49.10';
 
 // Bleibt beim Wechsel der Reiter erhalten. Neue Anmeldung = zurückgesetzt.
-let merk = { token: '', ansicht: null, filter: '' };
+// modus: 'orte' (Liste aller Orte) oder 'route'. runde, ergebnis: Auswahl und letzte Route (karte-runde.js).
+let merk = { token: '', ansicht: null, filter: '', modus: 'orte' };
 
 // Eigener Standort über den Browser (fragt beim ersten Mal nach der Erlaubnis)
 function holeStandort() {
@@ -65,10 +68,11 @@ function lageText(l) {
 
 export async function zeigeMobiKarte(container, ctx, unterreiter) {
   const s = ctx.session;
-  if (merk.token !== s.token) merk = { token: s.token, ansicht: null, filter: '' };
+  if (merk.token !== s.token) merk = { token: s.token, ansicht: null, filter: '', modus: 'orte' };
   leeren(container);
 
   let orte = [];
+  let projekte = [];
   let meta = null;
   let offline = false;
   let standort = null;
@@ -109,6 +113,15 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
   filterWahl.value = merk.filter;
   filterWahl.addEventListener('change', function () { merk.filter = filterWahl.value; zeichne(); });
 
+  const routeKnopf = el('button', {
+    class: 'knopf knopf-hell', type: 'button',
+    onclick: function () {
+      merk.modus = merk.modus === 'route' ? 'orte' : 'route';
+      if (merk.modus === 'orte') karte.setzeStandort(standort);
+      zeichne();
+      if (merk.modus === 'route' && merk.ergebnis) runde.zeichne(true);
+    }
+  });
   const neuKnopf = el('button', {
     class: 'knopf', type: 'button', text: '+ Ort', onclick: function () { formular(null, {}); }
   });
@@ -131,10 +144,21 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
     onclick: function () { karte.passeAn(sichtbare().map(lageVon)); }
   });
 
+  const orteBox = el('div', null, listeTitel, status, liste);
+  const runde = baueRunde({
+    karte: karte,
+    kurzname: s.kurzname,
+    merk: merk,
+    holeOrte: function () { return orte; },
+    holeProjekte: function () { return projekte; },
+    holeStandort: holeStandort,
+    zeigeOrt: function (r) { zeigeOrt(r); }
+  });
+
   container.append(el('div', { class: 'seite' },
     el('div', { class: 'kopfzeile mobi-kopf' },
       el('h1', { text: 'Mobi' }),
-      el('div', { class: 'kopf-knoepfe' }, neuKnopf)
+      el('div', { class: 'kopf-knoepfe' }, routeKnopf, neuKnopf)
     ),
     unterreiter,
     el('div', { class: 'karte-leiste' }, filterWahl, standortKnopf, alleKnopf),
@@ -144,7 +168,7 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
         karte.element,
         el('p', { class: 'leise karte-tipp', text: 'Tipp: Lange auf die Karte drücken (am PC rechte Maustaste) legt dort einen neuen Ort an.' })
       ),
-      el('div', { class: 'karte-liste-spalte' }, listeTitel, status, liste)
+      el('div', { class: 'karte-liste-spalte' }, orteBox, runde.element)
     )
   ));
 
@@ -193,6 +217,17 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
   }
 
   function zeichne() {
+    const route = merk.modus === 'route';
+    routeKnopf.textContent = route ? '← Alle Orte' : '🧭 Route planen';
+    filterWahl.hidden = route;
+    orteBox.hidden = route;
+    runde.element.hidden = !route;
+    if (route) {
+      runde.zeichne();
+      statusZeigen();
+      return;
+    }
+    karte.setzeLinien([]);
     const sicht = sichtbare();
     // Pausierte zuerst (liegen unten), dann nach Breite: südlichere Punkte liegen oben
     const fuerKarte = sicht.slice().sort(function (a, b) {
@@ -238,7 +273,10 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
   }
 
   function zeigen(neu, m) {
-    orte = (neu || []).filter(function (r) { return !(r.geloescht === true || String(r.geloescht).toUpperCase() === 'TRUE'); });
+    // Zwischenspeicher bis 1.3.2 enthielt nur die Liste der Orte
+    const d = Array.isArray(neu) ? { orte: neu, projekte: [] } : (neu || {});
+    projekte = (d.projekte || []).filter(function (p) { return !(p.geloescht === true || String(p.geloescht).toUpperCase() === 'TRUE'); });
+    orte = (d.orte || []).filter(function (r) { return !(r.geloescht === true || String(r.geloescht).toUpperCase() === 'TRUE'); });
     meta = m;
     offline = false;
     zeichne();
@@ -253,8 +291,9 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
       const ok = await ladeMitCache(
         s.gruppe_id + ':karte',
         async function () {
-          const r = await api('list', { tabelle: 'Karte_Orte' }, s.token);
-          return (r && r.zeilen) || [];
+          const r = await api('listMehrere', { tabellen: ['Karte_Orte', 'Projekte'] }, s.token);
+          const t = (r && r.tabellen) || {};
+          return { orte: t.Karte_Orte || [], projekte: t.Projekte || [] };
         },
         zeigen,
         zuerstCache
