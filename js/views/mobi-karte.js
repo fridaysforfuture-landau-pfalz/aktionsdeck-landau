@@ -6,10 +6,11 @@
 // Daten: Tab Karte_Orte (name, ort_art, adresse, lat, lng, material, notiz, aktiv). Material siehe js/karte-arten.js.
 // Adresssuche: Nominatim von OpenStreetMap, nur beim Knopfdruck (in der Content-Security-Policy freigegeben).
 // Seit 1.3.3: Knopf „🧭 Route planen“ zeigt statt der Liste den Teil Route (js/views/karte-runde.js).
+// Seit 1.3.4: gespeicherte Runden zum gemeinsamen Abhaken (Tab Karte_Runden, js/views/karte-haken.js).
 
 import { el, leeren, txt } from '../ui/dom.js';
 import { api } from '../api.js';
-import { ladeMitCache } from '../cache.js';
+import { ladeMitCache, cacheGet, cacheSet } from '../cache.js';
 import { zeigeFenster } from '../ui/fenster.js';
 import { baueFormular } from '../ui/form.js';
 import { toast } from '../ui/toast.js';
@@ -27,7 +28,8 @@ const SUCHE_GEBIET = '7.95,49.28,8.30,49.10';
 
 // Bleibt beim Wechsel der Reiter erhalten. Neue Anmeldung = zurückgesetzt.
 // modus: 'orte' (Liste aller Orte) oder 'route'. runde, ergebnis: Auswahl und letzte Route (karte-runde.js).
-let merk = { token: '', ansicht: null, filter: '', modus: 'orte' };
+// haken: abgehakt, aber noch nicht gespeichert { rundeId: { ortId: true|false } }, null = noch nicht aus dem Gerät gelesen.
+let merk = { token: '', ansicht: null, filter: '', modus: 'orte', haken: null };
 
 // Eigener Standort über den Browser (fragt beim ersten Mal nach der Erlaubnis)
 function holeStandort() {
@@ -68,11 +70,15 @@ function lageText(l) {
 
 export async function zeigeMobiKarte(container, ctx, unterreiter) {
   const s = ctx.session;
-  if (merk.token !== s.token) merk = { token: s.token, ansicht: null, filter: '', modus: 'orte' };
+  if (merk.token !== s.token) merk = { token: s.token, ansicht: null, filter: '', modus: 'orte', haken: null };
   leeren(container);
+  const hakenSchluessel = s.gruppe_id + ':karte-haken';
+  const hakenLesen = !merk.haken;
+  if (hakenLesen) merk.haken = {};
 
   let orte = [];
   let projekte = [];
+  let runden = null;          // null: noch nicht geladen, oder der Tab Karte_Runden fehlt noch
   let meta = null;
   let offline = false;
   let standort = null;
@@ -152,7 +158,16 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
     holeOrte: function () { return orte; },
     holeProjekte: function () { return projekte; },
     holeStandort: holeStandort,
-    zeigeOrt: function (r) { zeigeOrt(r); }
+    zeigeOrt: function (r) { zeigeOrt(r); },
+    holeRunden: function () { return runden; },
+    setzeRunde: function (z) {
+      runden = (runden || []).filter(function (r) { return String(r.id) !== String(z.id); }).concat([z]);
+    },
+    istFrisch: function () { return Boolean(meta && meta.aktuell); },
+    schreibe: function (aktion, daten) { return api(aktion, daten, s.token); },
+    behandleFehler: ctx.behandleFehler,
+    neuLaden: function () { return laden(false); },
+    merkeHaken: function () { return cacheSet(hakenSchluessel, merk.haken); }
   });
 
   container.append(el('div', { class: 'seite' },
@@ -275,6 +290,7 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
   function zeigen(neu, m) {
     // Zwischenspeicher bis 1.3.2 enthielt nur die Liste der Orte
     const d = Array.isArray(neu) ? { orte: neu, projekte: [] } : (neu || {});
+    runden = d.runden ? d.runden.filter(function (r) { return !(r.geloescht === true || String(r.geloescht).toUpperCase() === 'TRUE'); }) : null;
     projekte = (d.projekte || []).filter(function (p) { return !(p.geloescht === true || String(p.geloescht).toUpperCase() === 'TRUE'); });
     orte = (d.orte || []).filter(function (r) { return !(r.geloescht === true || String(r.geloescht).toUpperCase() === 'TRUE'); });
     meta = m;
@@ -291,9 +307,17 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
       const ok = await ladeMitCache(
         s.gruppe_id + ':karte',
         async function () {
-          const r = await api('listMehrere', { tabellen: ['Karte_Orte', 'Projekte'] }, s.token);
+          const tabs = ['Karte_Orte', 'Projekte'];
+          let r;
+          try {
+            r = await api('listMehrere', { tabellen: tabs.concat(['Karte_Runden']) }, s.token);
+          } catch (e) {
+            // Tab Karte_Runden noch nicht angelegt oder Skript noch alt: Karte ohne gespeicherte Runden
+            if (e.code !== 'ungueltig' && e.code !== 'intern') throw e;
+            r = await api('listMehrere', { tabellen: tabs }, s.token);
+          }
           const t = (r && r.tabellen) || {};
-          return { orte: t.Karte_Orte || [], projekte: t.Projekte || [] };
+          return { orte: t.Karte_Orte || [], projekte: t.Projekte || [], runden: t.Karte_Runden || null };
         },
         zeigen,
         zuerstCache
@@ -319,6 +343,7 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
     zeile('Notiz', txt(r.notiz));
     if (!aktiv(r)) zeile('Stand', 'pausiert: kommt in keine Route');
     let fenster = null;
+    const h = merk.modus === 'route' ? runde.haken(r) : null;
     const nav = l ? el('a', {
       class: 'knopf knopf-hell', target: '_blank', rel: 'noopener', text: 'Navigation',
       href: 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + l.lat.toFixed(6) + ',' + l.lng.toFixed(6)
@@ -326,8 +351,12 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
     fenster = zeigeFenster(txt(r.name) || 'Ort', el('div', null,
       zeilen,
       el('div', { class: 'form-knoepfe' },
+        h ? el('button', {
+          class: 'knopf', type: 'button', text: h.an ? 'Haken wegnehmen' : '✓ Abhaken',
+          onclick: function () { fenster.schliessen(); h.schalte(); }
+        }) : null,
         el('button', {
-          class: 'knopf', type: 'button', text: 'Bearbeiten',
+          class: h ? 'knopf knopf-hell' : 'knopf', type: 'button', text: 'Bearbeiten',
           onclick: function () { fenster.schliessen(); formular(r, {}); }
         }),
         nav
@@ -532,5 +561,10 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
   }
 
   ctx.setzeRefresh(function () { return laden(false); });
+  if (hakenLesen) {
+    const haken = merk.haken;
+    const alt = await cacheGet(hakenSchluessel);
+    if (alt) Object.assign(haken, Object.assign({}, alt, haken));
+  }
   await laden(true);
 }

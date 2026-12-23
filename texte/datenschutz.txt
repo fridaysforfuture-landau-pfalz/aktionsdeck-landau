@@ -31,7 +31,7 @@ Für Gruppen mit einem Konto bei OpenCollective ruft das Skript etwa einmal pro 
 Die Karte im Reiter Mobi zeigt Kartenbilder von OpenStreetMap. Dein Browser lädt sie vom Server des Vereins FOSSGIS e.V. in Deutschland (tile.openstreetmap.de), aber nur, wenn du die Karte öffnest. Dabei erhält der Server deine IP-Adresse und welchen Ausschnitt du ansiehst.
 Wenn du beim Anlegen eines Orts auf „Adresse suchen“ drückst, schickt dein Browser den eingegebenen Text an den Suchdienst Nominatim der OpenStreetMap Foundation (Großbritannien). Auch dieser Dienst erhält deine IP-Adresse.
 „Mein Standort“ fragt deinen Standort nur nach deiner Erlaubnis im Browser ab. Er bleibt in deinem Gerät. Gespeichert wird er nur, wenn du damit einen Ort anlegst und auf „Anlegen“ drückst.
-Die Orte auf der Karte sieht nur die eigene Gruppe.
+Die Orte auf der Karte und gespeicherte Runden sieht nur die eigene Gruppe. Startet eine Runde bei „Mein Standort“, wird der Standort nicht mitgespeichert. Haken, die du noch nicht gespeichert hast, liegen nur in deinem Gerät, bis du speicherst oder dich abmeldest.
 Datenschutz bei FOSSGIS: https://www.fossgis.de/datenschutzerklaerung/ · bei OpenStreetMap: https://osmfoundation.org/wiki/Privacy_Policy
 
 GitHub und Google sind nach dem Datenschutzrahmen zwischen der EU und den USA (EU-U.S. Data Privacy Framework) zertifiziert.

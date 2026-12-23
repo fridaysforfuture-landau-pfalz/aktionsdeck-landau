@@ -28,6 +28,14 @@ Tippe auf „🧭 Route planen“. Hake an, was ihr verteilt, zum Beispiel Plaka
 
 „📋 Als Nachricht kopieren“ legt die ganze Liste in die Zwischenablage, „Teil B kopieren“ nur einen Teil. Dann fügst du sie in Signal ein. Die Strecke ist in Luftlinie gerechnet, zu Fuß ist sie etwas länger.
 
+## Runde speichern und abhaken
+
+Mit „💾 Runde speichern“ sieht die ganze Gruppe die Runde. Sie steht dann unter „Gespeicherte Runden“, wenn ihr auf „🧭 Route planen“ tippt. Öffne sie und hake unterwegs jeden erledigten Ort ab, in der Liste oder nach dem Antippen auf der Karte. Abgehakte Orte bekommen auf der Karte ein ✓.
+
+Drücke zwischendurch auf „💾 Speichern“. Erst dann sehen die anderen deine Haken, und du siehst ihre. Haken von mehreren Leuten kommen zusammen, nichts wird überschrieben. Ohne Netz bleiben deine Haken im Handy, bis du wieder speichern kannst. „↻ Neuen Stand holen“ zeigt, was die anderen inzwischen geschafft haben.
+
+„Runde löschen“ löscht die Runde für alle. Die Orte auf der Karte bleiben.
+
 ## Ansichten und Filter
 
 Die Liste zeigt die Beiträge als Kacheln, geordnet nach Kanalgruppen. Im Kanban stehen sie in Spalten nach ihrem Schritt. Mit „‹ Zurück“ und „Weiter ›“ schiebst du sie weiter. Der Zeitstrahl zeigt alle Beiträge eines Projekts auf einer Zeitleiste.

@@ -1810,6 +1810,16 @@ p.notiz.erledigt {
 .karte-punkt-route.karte-teil-3 { background: var(--karte-teil-3); }
 .karte-punkt-ende { background: var(--karte-ende); color: var(--flaeche); }
 .karte-runde-material { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+/* Gespeicherte Runde: abhaken */
+.karte-runden { margin-bottom: 20px; }
+.karte-runde-ergebnis > .knopf-klein { margin-bottom: 10px; }
+.karte-runde-ort { display: flex; align-items: stretch; gap: 4px; }
+.karte-runde-ort .karte-eintrag { flex: 1; min-width: 0; }
+.karte-haken { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; min-height: 48px; cursor: pointer; }
+.karte-runde-ort.erledigt .karte-eintrag { background: var(--flaeche-leise); }
+.karte-runde-ort.erledigt .karte-eintrag strong { text-decoration: line-through; }
+.karte-punkt.karte-punkt-erledigt { background: var(--grau-marke); }
+.karte-stand { font-weight: 600; }
 .karte-klein { margin: 4px 0 0; font-size: 14px; }
 .karte-runde-ergebnis { margin-top: 16px; }
 .karte-runde-titel { margin: 0 0 4px; font-size: 18px; }

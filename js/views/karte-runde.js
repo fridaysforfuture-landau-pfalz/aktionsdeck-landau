@@ -1,12 +1,17 @@
 // js/views/karte-runde.js
-// Teil „Route planen“ im Unterreiter Karte von Mobi (seit 1.3.2, Etappe 16).
+// Teil „Route planen“ im Unterreiter Karte von Mobi (seit 1.3.3, Etappe 16).
 // Auswahl: was verteilt wird (Material), Projekt (für die Überschrift), Start, Ende, auf wie viele Personen.
 // Ergebnis: schnellste Reihenfolge (js/views/karte-route.js, Luftlinie), Nummern und Linien auf der Karte,
 // Liste je Teil mit Summen und „Als Nachricht kopieren“.
 //
-// baueRunde(opt) -> { element, zeichne() }
+// Seit 1.3.4: Runde speichern, wieder öffnen und gemeinsam abhaken (Tab Karte_Runden, js/views/karte-haken.js).
+// Haken bleiben im Gerät (merk.haken, auch im Zwischenspeicher), bis jemand auf „Speichern“ drückt.
+//
+// baueRunde(opt) -> { element, zeichne(), haken(zeile) }
 // opt: { karte, kurzname, holeOrte() -> [Zeile], holeProjekte() -> [Zeile], holeStandort() -> Promise<Lage>,
-//        zeigeOrt(zeile), merk (Objekt, bleibt beim Reiterwechsel erhalten) }
+//        zeigeOrt(zeile), merk (Objekt, bleibt beim Reiterwechsel erhalten),
+//        holeRunden() -> [Zeile] oder null (Tab fehlt noch), setzeRunde(zeile), istFrisch(), schreibe(aktion, daten),
+//        behandleFehler(e), neuLaden(), merkeHaken() }
 
 import { el, leeren, txt } from '../ui/dom.js';
 import { toast } from '../ui/toast.js';
@@ -15,6 +20,7 @@ import { normDatum, datumText, heuteIso } from './todos-rechnen.js';
 import { istAbgeschlossen } from './projekt-rechnen.js';
 import { MATERIALIEN, leseMaterial, lageVon } from '../karte-arten.js';
 import { teileRoute, streckeText } from './karte-route.js';
+import { zeileAusRunde, rundeAusZeile, hakenStand, speichereHaken } from './karte-haken.js';
 
 const BUCHSTABEN = 'ABCDEFGH';
 const MAX_TEILE = 8;
@@ -60,7 +66,8 @@ export function baueRunde(opt) {
   const rechneKnopf = el('button', { class: 'knopf', type: 'button', text: '🧭 Route berechnen', onclick: function () { rechnen(); } });
   const ergebnisBox = el('div', { class: 'karte-runde-ergebnis', 'aria-live': 'polite' });
 
-  const element = el('div', { class: 'karte-runde' },
+  const rundenBox = el('div', { class: 'karte-runden' });
+  const planBox = el('div', null,
     el('h2', { class: 'liste-titel', text: 'Route planen' }),
     el('fieldset', { class: 'karte-form-teil' },
       el('legend', { text: 'Was verteilt ihr?' }),
@@ -72,9 +79,12 @@ export function baueRunde(opt) {
     el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Ende' }), endeWahl),
     el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Aufteilen auf' }), teileWahl),
     fehler,
-    el('div', { class: 'form-knoepfe' }, rechneKnopf),
-    ergebnisBox
+    el('div', { class: 'form-knoepfe' }, rechneKnopf)
   );
+  const element = el('div', { class: 'karte-runde' }, rundenBox, planBox, ergebnisBox);
+
+  let speichert = false;      // gerade läuft „Speichern“
+  let anzeige = null;         // Teile der gezeigten Runde, die sich beim Abhaken ändern
 
   function aktiveOrte() {
     return opt.holeOrte().filter(function (r) { return !istFalsch(r.aktiv) && lageVon(r); });
@@ -198,6 +208,7 @@ export function baueRunde(opt) {
   // ---- Anzeigen ----
 
   function titelText(e) {
+    if (e.titel) return e.titel;
     const p = e.projekt ? opt.holeProjekte().find(function (x) { return String(x.id) === e.projekt; }) : null;
     const was = MATERIALIEN.filter(function (m) { return e.material.indexOf(m.id) >= 0; }).map(function (m) { return m.name; }).join(', ');
     const d = p ? normDatum(p.aktionsdatum) : '';
@@ -206,6 +217,7 @@ export function baueRunde(opt) {
 
   function startName(e) {
     const r = e.startId ? findeOrt(e.startId) : null;
+    if (e.startId && !r) return 'Ort gelöscht';
     return r ? txt(r.name) : 'Mein Standort';
   }
 
@@ -225,6 +237,176 @@ export function baueRunde(opt) {
     return l;
   }
 
+  // Teile mit den Orten, die es noch gibt und die das Material noch nehmen
+  function teileVon(e) {
+    return e.teile.map(function (t) {
+      return {
+        orte: t.ids.map(findeOrt).filter(function (r) {
+          return r && lageVon(r) && !istFalsch(r.aktiv) && Object.keys(gewaehltVon(r, e.material)).length;
+        }),
+        meter: t.meter
+      };
+    }).filter(function (t) { return t.orte.length; });
+  }
+
+  function alleOrte(teile, extra) {
+    return teile.reduce(function (a, t) { return a.concat(t.orte); }, []).concat(extra.map(function (x) { return x.r; }));
+  }
+
+  // ---- Gespeicherte Runden und Haken ----
+
+  function rundeZeile(id) {
+    return id ? (opt.holeRunden() || []).find(function (r) { return String(r.id) === String(id); }) || null : null;
+  }
+
+  function offeneHaken(id) {
+    return merk.haken[id] || {};
+  }
+
+  function standVon(id) {
+    return hakenStand(rundeZeile(id), offeneHaken(id));
+  }
+
+  function zaehle(orte, stand) {
+    return orte.filter(function (r) { return stand[String(r.id)]; }).length;
+  }
+
+  function setzeHaken(rundeId, ortId, an) {
+    const o = Object.assign({}, offeneHaken(rundeId));
+    // Wieder wie im Sheet: nichts zu speichern (während des Speicherns immer merken, dort ändert sich der Stand gerade)
+    if (!speichert && Boolean(hakenStand(rundeZeile(rundeId), {})[ortId]) === an) delete o[ortId];
+    else o[ortId] = an;
+    if (Object.keys(o).length) merk.haken[rundeId] = o;
+    else delete merk.haken[rundeId];
+    opt.merkeHaken();
+    standZeigen();
+  }
+
+  async function hakenSpeichern(rundeId) {
+    const zeile = rundeZeile(rundeId);
+    if (!zeile || speichert) return;
+    const weg = Object.assign({}, offeneHaken(rundeId));
+    speichert = true;
+    standZeigen();
+    let ok = false;
+    try {
+      if (Object.keys(weg).length) {
+        opt.setzeRunde(await speichereHaken(zeile, weg, opt.schreibe));
+        // Nur wegnehmen, was gespeichert ist. Was in der Zwischenzeit anders abgehakt wurde, bleibt offen.
+        const rest = Object.assign({}, offeneHaken(rundeId));
+        Object.keys(weg).forEach(function (id) { if (rest[id] === weg[id]) delete rest[id]; });
+        if (Object.keys(rest).length) merk.haken[rundeId] = rest;
+        else delete merk.haken[rundeId];
+        opt.merkeHaken();
+        toast('Gespeichert. Alle sehen jetzt den Stand.');
+      }
+      ok = true;
+    } catch (e) {
+      if (opt.behandleFehler(e)) return;
+      if (e.code === 'netz') toast('Keine Verbindung. Deine Haken bleiben im Handy. Drücke später noch einmal auf „Speichern“.');
+      else toast(e.code === 'nicht_gefunden' ? 'Diese Runde wurde gelöscht.' : e.message);
+      ok = e.code === 'nicht_gefunden' || e.code === 'konflikt';
+    } finally {
+      speichert = false;
+      standZeigen();
+    }
+    if (ok) await opt.neuLaden();
+  }
+
+  async function rundeSpeichern(e, knopf) {
+    knopf.disabled = true;
+    try {
+      const neu = await opt.schreibe('create', { tabelle: 'Karte_Runden', daten: zeileAusRunde(e, titelText(e)) });
+      opt.setzeRunde(neu);
+      if (merk.ergebnis === e) merk.ergebnis = rundeAusZeile(neu, findeOrt);
+      toast('Runde gespeichert. Jetzt könnt ihr gemeinsam abhaken.');
+      if (merk.modus === 'route') zeichne();
+      await opt.neuLaden();
+    } catch (f) {
+      knopf.disabled = false;
+      if (!opt.behandleFehler(f)) toast(f.message);
+    }
+  }
+
+  async function rundeLoeschen(id) {
+    const zeile = rundeZeile(id);
+    if (!zeile || !window.confirm('Diese Runde für alle in der Gruppe löschen?\n\n„' + txt(zeile.titel) + '“\n\nDie Orte bleiben.')) return;
+    try {
+      await opt.schreibe('delete', { tabelle: 'Karte_Runden', id: zeile.id });
+      delete merk.haken[id];
+      opt.merkeHaken();
+      schliessen();
+      toast('Runde gelöscht.');
+      await opt.neuLaden();
+    } catch (e) {
+      if (!opt.behandleFehler(e)) toast(e.message);
+    }
+  }
+
+  function oeffnen(zeile) {
+    merk.ergebnis = rundeAusZeile(zeile, findeOrt);
+    opt.karte.setzeStandort(null);
+    zeichne(true);
+    if (window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
+      ergebnisBox.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+  }
+
+  function schliessen() {
+    merk.ergebnis = null;
+    opt.karte.setzeStandort(null);
+    zeichne();
+  }
+
+  function rundenZeigen() {
+    leeren(rundenBox);
+    const runden = opt.holeRunden();
+    if (!runden || !runden.length || (merk.ergebnis && merk.ergebnis.rundeId)) return;
+    const liste = el('ul', { class: 'karte-liste' });
+    runden.slice().sort(function (a, b) { return txt(b.erstellt_am).localeCompare(txt(a.erstellt_am)); }).forEach(function (r) {
+      const e = rundeAusZeile(r, findeOrt);
+      const orte = alleOrte(teileVon(e), extraOrte(e));
+      const offen = Object.keys(offeneHaken(e.rundeId)).length;
+      liste.append(el('li', null, el('button', { class: 'karte-eintrag', type: 'button', onclick: function () { oeffnen(r); } },
+        el('span', { class: 'karte-eintrag-text' },
+          el('strong', { text: e.titel || 'Runde' }),
+          el('span', { text: zaehle(orte, standVon(e.rundeId)) + ' von ' + orte.length + ' abgehakt' + (offen ? ' · ' + offen + ' noch nicht gespeichert' : '') }),
+          el('span', { class: 'leise', text: datumText(e.am) + (txt(r.erstellt_von) ? ' · ' + txt(r.erstellt_von) : '') })
+        ))));
+    });
+    rundenBox.append(el('h2', { class: 'liste-titel', text: 'Gespeicherte Runden' }), liste);
+  }
+
+  // Haken, Zahlen und Punkte auf der Karte nachziehen, ohne die Liste neu zu bauen
+  function standZeigen() {
+    if (!anzeige) return;
+    const a = anzeige;
+    const stand = a.rundeId ? standVon(a.rundeId) : {};
+    opt.karte.setzePunkte(a.punkte.map(function (p) {
+      if (!p.ortId || !stand[p.ortId]) return p;
+      return Object.assign({}, p, { zeichen: '✓', klasse: p.klasse + ' karte-punkt-erledigt', titel: p.titel + ' (abgehakt)' });
+    }));
+    if (!a.rundeId) return;
+    a.eintraege.forEach(function (x) {
+      x.box.checked = Boolean(stand[x.id]);
+      x.li.classList.toggle('erledigt', x.box.checked);
+    });
+    a.zahlen.forEach(function (z) { z.element.textContent = zaehle(z.orte, stand) + ' von ' + z.orte.length + ' abgehakt'; });
+    const offen = Object.keys(offeneHaken(a.rundeId)).length;
+    a.leisteText.textContent = offen ? (offen === 1 ? '1 Änderung' : offen + ' Änderungen') + ' noch nicht gespeichert' : 'Alles gespeichert';
+    a.leisteKnopf.textContent = speichert ? 'Speichert …' : (offen ? '💾 Speichern' : '↻ Neuen Stand holen');
+    a.leisteKnopf.disabled = speichert;
+  }
+
+  // Für das Fenster eines Orts: { an, schalte() } oder null, wenn er in keiner offenen, gespeicherten Runde ist
+  function haken(r) {
+    if (!anzeige || !anzeige.rundeId) return null;
+    const id = String(r.id), rundeId = anzeige.rundeId;
+    if (!anzeige.eintraege.some(function (x) { return x.id === id; })) return null;
+    const an = Boolean(standVon(rundeId)[id]);
+    return { an: an, schalte: function () { setzeHaken(rundeId, id, !an); } };
+  }
+
   function summe(zeilen, wahl) {
     const s = {};
     zeilen.forEach(function (r) {
@@ -236,14 +418,18 @@ export function baueRunde(opt) {
 
   function nachrichtText(e, teile, nur) {
     const extra = extraOrte(e);
-    const alle = teile.reduce(function (a, t) { return a.concat(t.orte); }, []).concat(extra.map(function (x) { return x.r; }));
+    const alle = alleOrte(teile, extra);
+    const stand = e.rundeId ? standVon(e.rundeId) : {};
+    const hakenVor = function (r) { return stand[String(r.id)] ? '✅ ' : ''; };
     const zeilen = [];
     zeilen.push('🧭 ' + titelText(e));
-    zeilen.push('Stand ' + datumText(e.am) + ' · Start: ' + startName(e) + (endeName(e) ? ' · Ende: ' + endeName(e) : ''));
+    zeilen.push('Stand ' + datumText(e.rundeId ? heuteIso() : e.am) + ' · Start: ' + startName(e) + (endeName(e) ? ' · Ende: ' + endeName(e) : ''));
     if (nur === undefined) {
       const gesamt = teile.reduce(function (a, t) { return a + t.meter; }, 0);
       zeilen.push('Insgesamt: ' + (alle.length === 1 ? '1 Ort' : alle.length + ' Orte') + ' · ' + materialKurz(summe(alle, e.material)) +
         ' · etwa ' + streckeText(gesamt) + ' (Luftlinie)');
+      const fertig = zaehle(alle, stand);
+      if (fertig) zeilen.push('Schon abgehakt: ' + fertig + ' von ' + alle.length);
     }
     teile.forEach(function (t, ti) {
       if (nur !== undefined && nur !== ti) return;
@@ -253,9 +439,9 @@ export function baueRunde(opt) {
         zeilen.push('Teil ' + BUCHSTABEN[ti] + ' (' + (mit.length === 1 ? '1 Ort' : mit.length + ' Orte') + ', etwa ' + streckeText(t.meter) + '): ' +
           materialKurz(summe(mit, e.material)));
       }
-      if (ti === 0) extra.filter(function (x) { return x.rolle === 'Start'; }).forEach(function (x) { zeilen.push('Start: ' + ortZeile(x.r, e)); });
-      t.orte.forEach(function (r, i) { zeilen.push((i + 1) + '. ' + ortZeile(r, e)); });
-      if (ti === 0) extra.filter(function (x) { return x.rolle === 'Ende'; }).forEach(function (x) { zeilen.push('Ende: ' + ortZeile(x.r, e)); });
+      if (ti === 0) extra.filter(function (x) { return x.rolle === 'Start'; }).forEach(function (x) { zeilen.push('Start: ' + hakenVor(x.r) + ortZeile(x.r, e)); });
+      t.orte.forEach(function (r, i) { zeilen.push((i + 1) + '. ' + hakenVor(r) + ortZeile(r, e)); });
+      if (ti === 0) extra.filter(function (x) { return x.rolle === 'Ende'; }).forEach(function (x) { zeilen.push('Ende: ' + hakenVor(x.r) + ortZeile(x.r, e)); });
     });
     zeilen.push('');
     zeilen.push('Karte: ' + location.origin + location.pathname + '#/g/' + encodeURIComponent(opt.kurzname) + '/mobi/karte');
@@ -270,7 +456,15 @@ export function baueRunde(opt) {
 
   function eintrag(r, zeichen, klasse, e) {
     const zusatz = [txt(r.adresse), txt(r.notiz)].filter(Boolean).join(' · ');
-    return el('li', null,
+    const id = String(r.id);
+    const li = el('li', { class: 'karte-runde-ort' });
+    if (e.rundeId) {
+      const box = el('input', { type: 'checkbox', class: 'auswahl-box', 'aria-label': 'Abhaken: ' + txt(r.name) });
+      box.addEventListener('change', function () { setzeHaken(e.rundeId, id, box.checked); });
+      anzeige.eintraege.push({ id: id, li: li, box: box });
+      li.append(el('label', { class: 'karte-haken' }, box));
+    }
+    li.append(
       el('button', {
         class: 'karte-eintrag', type: 'button',
         onclick: function () { opt.karte.zeige(lageVon(r), Math.max(opt.karte.ansicht().zoom, 17)); opt.zeigeOrt(r); }
@@ -283,26 +477,30 @@ export function baueRunde(opt) {
         )
       )
     );
+    return li;
   }
 
-  // neu: frisch berechnet (Karte auf die Route einstellen)
+  // neu: frisch berechnet oder geöffnet (Karte auf die Route einstellen)
   function zeichne(neu) {
-    auswahlAufbauen();
-    leeren(ergebnisBox);
+    if (merk.ergebnis && merk.ergebnis.rundeId && opt.holeRunden() && !rundeZeile(merk.ergebnis.rundeId) && opt.istFrisch()) {
+      merk.ergebnis = null;
+      toast('Die geöffnete Runde wurde gelöscht.');
+    }
     const e = merk.ergebnis;
+    anzeige = null;
+    auswahlAufbauen();
+    rundenZeigen();
+    planBox.hidden = Boolean(e && e.rundeId);
     if (!e) {
       opt.karte.setzeLinien([]);
       opt.karte.setzePunkte(aktiveOrte().map(function (r) {
         const l = lageVon(r);
         return { id: String(r.id), lat: l.lat, lng: l.lng, zeichen: '•', klasse: 'karte-punkt-leer', titel: txt(r.name) };
       }));
-      ergebnisBox.append(el('p', { class: 'leise', text: 'Wähle oben aus und tippe auf „Route berechnen“. Die App rechnet die kürzeste Reihenfolge selbst, ohne Grenze für die Zahl der Orte.' }));
+      ergebnisBox.replaceChildren(el('p', { class: 'leise', text: 'Wähle oben aus und tippe auf „Route berechnen“. Die App rechnet die kürzeste Reihenfolge selbst, ohne Grenze für die Zahl der Orte.' }));
       return;
     }
-    // Teile mit den Orten, die es noch gibt
-    const teile = e.teile.map(function (t) {
-      return { orte: t.ids.map(findeOrt).filter(Boolean), meter: t.meter };
-    }).filter(function (t) { return t.orte.length; });
+    const teile = teileVon(e);
     const extra = extraOrte(e);
     const mehrere = teile.length > 1;
 
@@ -310,17 +508,17 @@ export function baueRunde(opt) {
     const punkte = [];
     const linien = [];
     const startOrt = e.startId ? findeOrt(e.startId) : null;
-    if (startOrt) punkte.push({ id: 'start', lat: e.start.lat, lng: e.start.lng, zeichen: '★', klasse: 'karte-punkt-treffpunkt', titel: 'Start: ' + txt(startOrt.name) });
-    else opt.karte.setzeStandort(e.start);
+    if (startOrt && e.start) punkte.push({ id: 'start', ortId: e.startId, lat: e.start.lat, lng: e.start.lng, zeichen: '★', klasse: 'karte-punkt-treffpunkt', titel: 'Start: ' + txt(startOrt.name) });
+    else if (e.start) opt.karte.setzeStandort(e.start);
     const endeOrt = e.ende && e.ende !== 'start' ? findeOrt(e.ende) : null;
-    if (endeOrt) punkte.push({ id: 'ende', lat: e.endeLage.lat, lng: e.endeLage.lng, zeichen: '⚑', klasse: 'karte-punkt-ende', titel: 'Ende: ' + txt(endeOrt.name) });
+    if (endeOrt && e.endeLage) punkte.push({ id: 'ende', ortId: e.ende, lat: e.endeLage.lat, lng: e.endeLage.lng, zeichen: '⚑', klasse: 'karte-punkt-ende', titel: 'Ende: ' + txt(endeOrt.name) });
     teile.forEach(function (t, ti) {
-      const lagen = [e.start];
+      const lagen = e.start ? [e.start] : [];
       t.orte.forEach(function (r, i) {
         const l = lageVon(r);
         lagen.push(l);
         punkte.push({
-          id: String(r.id), lat: l.lat, lng: l.lng,
+          id: String(r.id), ortId: String(r.id), lat: l.lat, lng: l.lng,
           zeichen: (mehrere ? BUCHSTABEN[ti] : '') + (i + 1),
           klasse: 'karte-punkt-route karte-teil-' + (ti % 4),
           titel: (mehrere ? 'Teil ' + BUCHSTABEN[ti] + ', ' : '') + 'Nummer ' + (i + 1) + ': ' + txt(r.name)
@@ -330,30 +528,49 @@ export function baueRunde(opt) {
       linien.push({ lagen: lagen, klasse: 'karte-teil-' + (ti % 4) });
     });
     opt.karte.setzeLinien(linien);
-    opt.karte.setzePunkte(punkte);
-    if (neu) opt.karte.passeAn(punkte.map(function (p) { return { lat: p.lat, lng: p.lng }; }).concat([e.start]));
+    if (neu) opt.karte.passeAn(punkte.map(function (p) { return { lat: p.lat, lng: p.lng }; }).concat(e.start ? [e.start] : []));
+    anzeige = { rundeId: e.rundeId || '', punkte: punkte, eintraege: [], zahlen: [], leisteText: null, leisteKnopf: null };
 
     // Liste
-    const alle = teile.reduce(function (a, t) { return a.concat(t.orte); }, []).concat(extra.map(function (x) { return x.r; }));
+    const alle = alleOrte(teile, extra);
     const gesamt = teile.reduce(function (a, t) { return a + t.meter; }, 0);
-    ergebnisBox.append(
+    const zahl = function (orte) {
+      if (!e.rundeId) return null;
+      const z = el('span', { class: 'karte-stand' });
+      anzeige.zahlen.push({ element: z, orte: orte });
+      return z;
+    };
+    const inhalt = [];
+    if (e.rundeId) {
+      inhalt.push(el('button', { class: 'knopf knopf-hell knopf-klein', type: 'button', text: '← Alle Runden', onclick: schliessen }));
+    }
+    inhalt.push(
       el('h3', { class: 'karte-runde-titel', text: titelText(e) }),
       el('p', { class: 'karte-summe' },
         el('strong', { text: (alle.length === 1 ? '1 Ort' : alle.length + ' Orte') + ' · ' + materialKurz(summe(alle, e.material)) }),
         el('br'),
-        el('span', { class: 'leise', text: 'Etwa ' + streckeText(gesamt) + ' in Luftlinie · Start: ' + startName(e) + (endeName(e) ? ' · Ende: ' + endeName(e) : '') })
+        el('span', { class: 'leise', text: 'Etwa ' + streckeText(gesamt) + ' in Luftlinie · Start: ' + startName(e) + (endeName(e) ? ' · Ende: ' + endeName(e) : '') }),
+        e.rundeId ? el('br') : null,
+        zahl(alle)
       ),
       el('div', { class: 'form-knoepfe' },
         el('button', {
           class: 'knopf', type: 'button', text: '📋 Als Nachricht kopieren',
           onclick: function () { kopieren(nachrichtText(e, teile), 'Route kopiert. Du kannst sie jetzt in Signal einfügen.'); }
         }),
+        !e.rundeId && opt.holeRunden() ? el('button', {
+          class: 'knopf knopf-hell', type: 'button', text: '💾 Runde speichern',
+          onclick: function (ev) { rundeSpeichern(e, ev.currentTarget); }
+        }) : null,
         el('button', {
-          class: 'knopf knopf-hell', type: 'button', text: 'Route löschen',
-          onclick: function () { merk.ergebnis = null; opt.karte.setzeStandort(null); zeichne(); }
+          class: 'knopf knopf-hell', type: 'button', text: e.rundeId ? 'Runde löschen' : 'Route löschen',
+          onclick: function () { if (e.rundeId) rundeLoeschen(e.rundeId); else schliessen(); }
         })
       )
     );
+    if (!e.rundeId && opt.holeRunden()) {
+      inhalt.push(el('p', { class: 'leise karte-klein', text: 'Mit „Runde speichern“ sieht die ganze Gruppe die Runde, und ihr könnt unterwegs gemeinsam abhaken.' }));
+    }
     teile.forEach(function (t, ti) {
       const mit = t.orte.concat(ti === 0 ? extra.map(function (x) { return x.r; }) : []);
       const kopf = el('div', { class: 'karte-teil-kopf' },
@@ -369,13 +586,21 @@ export function baueRunde(opt) {
         liste.append(eintrag(r, (mehrere ? BUCHSTABEN[ti] : '') + (i + 1), 'karte-punkt-route karte-teil-' + (ti % 4), e));
       });
       if (ti === 0) extra.filter(function (x) { return x.rolle === 'Ende'; }).forEach(function (x) { liste.append(eintrag(x.r, '⚑', 'karte-punkt-ende', e)); });
-      ergebnisBox.append(el('section', { class: 'karte-teil' },
+      inhalt.push(el('section', { class: 'karte-teil' },
         kopf,
         el('p', { class: 'leise', text: (mit.length === 1 ? '1 Ort' : mit.length + ' Orte') + ' · etwa ' + streckeText(t.meter) + ' · ' + materialKurz(summe(mit, e.material)) }),
+        mehrere ? zahl(mit) : null,
         liste
       ));
     });
+    if (e.rundeId) {
+      anzeige.leisteText = el('span', { role: 'status' });
+      anzeige.leisteKnopf = el('button', { class: 'knopf', type: 'button', onclick: function () { hakenSpeichern(e.rundeId); } });
+      inhalt.push(el('div', { class: 'auswahl-leiste' }, anzeige.leisteText, anzeige.leisteKnopf));
+    }
+    ergebnisBox.replaceChildren(...inhalt);
+    standZeigen();
   }
 
-  return { element: element, zeichne: zeichne };
+  return { element: element, zeichne: zeichne, haken: haken };
 }
