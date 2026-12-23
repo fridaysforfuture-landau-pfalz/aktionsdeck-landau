@@ -4,6 +4,9 @@
 // kurze Stücke an eine bessere Stelle setzen (Or-opt), bis nichts mehr kürzer wird. Für 20 bis 100 Orte dauert das
 // deutlich unter einer Sekunde. Es gibt keine Grenze für die Zahl der Orte.
 //
+// Seit 1.3.5 rechnen berechneRoute und teileRoute auch mit fertigen Entfernungen (echte Wege, js/views/karte-wege.js):
+// entf[i][j] in Metern, Reihenfolge der Punkte: Start, alle Orte, Ende (wenn fest).
+//
 // Lage: { lat, lng }. Ende: null (offen: die Route endet, wo es am kürzesten ist) oder eine Lage (fester Endpunkt,
 // zum Beispiel der Start für eine Rundreise).
 
@@ -90,11 +93,11 @@ function zufall(saat) {
 
 // Reihenfolge für eine Person. orte: [Lage]. versuche: wie oft mit anderer Anfangsfolge gerechnet wird.
 // Gibt { reihenfolge: [Index in orte], meter } zurück.
-export function berechneRoute(start, orte, ende, versuche) {
+export function berechneRoute(start, orte, ende, versuche, entf) {
   const n = orte.length;
-  if (!n) return { reihenfolge: [], meter: ende ? abstand(start, ende) : 0 };
+  if (!n) return { reihenfolge: [], meter: ende ? (entf ? entf[0][1] : abstand(start, ende)) : 0 };
   const knoten = [start].concat(orte, ende ? [ende] : []);
-  const D = matrix(knoten);
+  const D = entf || matrix(knoten);
   const z = zufall(12345);
   const anzahl = Math.max(1, versuche || 20);
   let beste = null;
@@ -137,11 +140,11 @@ export function berechneRoute(start, orte, ende, versuche) {
 // Auf mehrere Personen aufteilen: Orte nach Richtung vom Start aus sortieren (wie Tortenstücke), in gleich große
 // Teile schneiden und jeden Teil für sich rechnen. Probiert verschiedene Schnittstellen und nimmt die, bei der
 // der längste Teil am kürzesten ist. Gibt [{ orte: [Index in orte], meter }] zurück (ohne leere Teile).
-export function teileRoute(start, orte, ende, teile) {
+export function teileRoute(start, orte, ende, teile, entf) {
   const n = orte.length;
   const k = Math.max(1, Math.min(teile || 1, n));
   if (k <= 1) {
-    const r = berechneRoute(start, orte, ende, 30);
+    const r = berechneRoute(start, orte, ende, 30, entf);
     return [{ orte: r.reihenfolge, meter: r.meter }];
   }
   const winkel = orte.map(function (o, i) {
@@ -155,7 +158,12 @@ export function teileRoute(start, orte, ende, teile) {
     for (let t = 0; t < k; t++) {
       const von = Math.round(t * n / k), bis = Math.round((t + 1) * n / k);
       const idx = reihe.slice(von, bis);
-      const r = berechneRoute(start, idx.map(function (i) { return orte[i]; }), ende, 6);
+      let teilEntf = null;
+      if (entf) {
+        const knoten = [0].concat(idx.map(function (i) { return i + 1; }), ende ? [n + 1] : []);
+        teilEntf = knoten.map(function (a) { return knoten.map(function (b) { return entf[a][b]; }); });
+      }
+      const r = berechneRoute(start, idx.map(function (i) { return orte[i]; }), ende, 6, teilEntf);
       teil.push({ orte: r.reihenfolge.map(function (j) { return idx[j]; }), meter: r.meter });
     }
     const groesste = Math.max.apply(null, teil.map(function (t) { return t.meter; }));
