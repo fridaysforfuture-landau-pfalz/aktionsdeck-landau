@@ -4,7 +4,7 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.3.1** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.3.2** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
 - Laufende Etappe: **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“**, Plan in `docs/PLAN-ETAPPE-16.md`.
@@ -102,7 +102,7 @@ Du kannst das Skript nicht ausführen und das Sheet nicht ändern. Das macht die
   3. Welche Funktion im Editor einmal ausgeführt wird (zum Beispiel `formatieren`) und was im Protokoll stehen soll.
   4. Danach: Bereitstellen → Bereitstellungen verwalten → Stift → „Neue Version“ → Bereitstellen.
 - Gibt es keine Änderung an Sheet oder Skript, schreibe ausdrücklich: „Sheet und Skript bleiben unverändert.“
-- Neue Sheet-Spalte oder neuer Tab: erst im Sheet ergänzen (Kopfzeile von Hand tippen, ohne unsichtbare Zeichen),
+- Neue Sheet-Spalte oder neuer Tab: erst im Sheet ergänzen (Kopfzeile von Hand tippen, ohne unsichtbare Zeichen; einen neuen Tab legt seit 1.3.2 `fehlendeTabsAnlegen` an, nachdem `Schema.gs` und `Werkzeuge.gs` im Editor ersetzt sind),
   dann `Schema.gs` (Editor und GitHub), dann `formatieren()` (nur bei neuen Text-Spalten nötig), dann neu bereitstellen.
 - Erfahrung: Kennt die App eine neue Aktion nicht („Bitte neu anmelden“, „Unbekannte Aktion“), ist meist eine alte Fassung von
   `Code.gs` bereitgestellt. Dann `Code.gs` ersetzen und eine neue Version bereitstellen.
@@ -451,7 +451,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   Log älter als 180 Tage, alte Kapazitäten), `testdatenListe` (Aufraeumen.gs); `setupGeheimnis`, `setupPins` (Setup.gs);
   Tests `testenTermine`, `testenTermineSicher`, `testenProtokollDok`, `testenProtokollAnhaengen`, `testenTeam`, `testenWiki`, `testenWikiSicher`,
   `testenFotoOrdner`, `testenFotoSchreiben`, `testenRechte` (Auth.gs, Rechte je Gruppe und Token), `testenAntrag` (Antrag.gs, Regeln für Anträge, schreibt nichts), `gruppeFreischalten` (Antrag.gs, auch im Sheet-Menü „AktionsDeck“), `messenSkript` (Werkzeuge.gs, misst Laufzeiten, schreibt nichts),
-  `tabsSortieren` und `tabsSortierenAZ` (Werkzeuge.gs, ordnen die Tabs nach Wichtigkeit oder Alphabet und färben sie je Bereich; ein neuer Tab gehört in `TAB_BEREICHE`), `kontoTesten`, `kontoAbrufen`, `kontoAusloeserEinrichten`.
+  `fehlendeTabsAnlegen` (Werkzeuge.gs, seit 1.3.2: legt fehlende Tabs mit Spaltenköpfen an, meldet fehlende Spalten in vorhandenen Tabs), `tabsSortieren` und `tabsSortierenAZ` (Werkzeuge.gs, ordnen die Tabs nach Wichtigkeit oder Alphabet und färben sie je Bereich; ein neuer Tab gehört in `TAB_BEREICHE`), `kontoTesten`, `kontoAbrufen`, `kontoAusloeserEinrichten`.
 - **Zwischenspeicher (IndexedDB)** `ladeMitCache(key, ladeFn, anzeigen, zuerstCache)`, Schlüssel `<gruppe_id>:<name>`: todos, projekteliste, startextra,
   startmobi, startfuerdich, projekte, kalender, protokoll, reden, team, wiki, gruppeinfo, uebersicht. Öffentlich: `oeffentlich:termine`,
   `oeffentlich:wiki`, `oeffentlich:wiki:<gruppe>:<adresse>`. Ältere Zwischenspeicher können neue Felder noch nicht enthalten: in `zeigen()` Fehlendes ergänzen.
@@ -555,6 +555,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
 - **Etappe 16** (ab 1.3.0, 20.12.2026): Mobi mit Unterreitern und Karte für Plakate und Flyer.
   - 16.1 (1.3.0): Unterreiter Social Media, Kalender (eingebettet), Karte (Platzhalter).
   - 16.2 (1.3.1): Karte mit Orten (Tab `Karte_Orte`), Adresssuche, Standort, Datenschutztext.
+  - Zwischendurch (1.3.2): Editor-Funktion `fehlendeTabsAnlegen` (neue Tabs nicht mehr von Hand anlegen).
 
 ---
 
