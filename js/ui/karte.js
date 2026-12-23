@@ -4,10 +4,11 @@
 // Verschieben mit Finger oder Maus, zoomen mit zwei Fingern, Mausrad oder + / −, Pfeiltasten und + / − auf der Tastatur.
 // Punkte sind Knöpfe (mit Beschriftung für Bildschirmleser). Lange drücken (am PC rechte Maustaste) meldet die Stelle.
 //
-// baueKarte(opt) -> { element, setzePunkte(liste), setzeStandort(lage|null), zeige(lage, zoom), passeAn(lagen),
-//                     ansicht(), neuZeichnen() }
+// baueKarte(opt) -> { element, setzePunkte(liste), setzeLinien(liste), setzeStandort(lage|null), zeige(lage, zoom),
+//                     passeAn(lagen), ansicht(), neuZeichnen() }
 // opt: { ansicht: { lat, lng, zoom }, beiAnsicht(ansicht), beiLangDruck(lage), beiTipp(lage), beiPunkt(id) }
 // Punkt: { id, lat, lng, zeichen, klasse, titel }
+// Linie (seit 1.3.2, Route): { lagen: [Lage], klasse } – gerade Striche von Lage zu Lage
 // Lage: { lat, lng }
 
 import { el } from './dom.js';
@@ -51,6 +52,10 @@ export function baueKarte(opt) {
 
   const kachelEbene = el('div', { class: 'karte-kacheln', 'aria-hidden': 'true' });
   const punktEbene = el('div', { class: 'karte-punkte' });
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const linienEbene = document.createElementNS(SVG_NS, 'svg');
+  linienEbene.setAttribute('class', 'karte-linien');
+  linienEbene.setAttribute('aria-hidden', 'true');
   const zoomRein = el('button', { class: 'karte-zoom', type: 'button', text: '+', 'aria-label': 'Hineinzoomen' });
   const zoomRaus = el('button', { class: 'karte-zoom', type: 'button', text: '−', 'aria-label': 'Herauszoomen' });
   const hinweis = el('a', {
@@ -60,7 +65,7 @@ export function baueKarte(opt) {
   const flaeche = el('div', {
     class: 'karte-flaeche', tabindex: '0', role: 'region',
     'aria-label': 'Karte. Verschieben mit den Pfeiltasten, zoomen mit Plus und Minus.'
-  }, kachelEbene, punktEbene);
+  }, kachelEbene, linienEbene, punktEbene);
   const element = el('div', { class: 'stadtkarte' },
     flaeche,
     el('div', { class: 'karte-zoomknoepfe' }, zoomRein, zoomRaus),
@@ -68,6 +73,7 @@ export function baueKarte(opt) {
   );
 
   let punkte = [];
+  let linien = [];              // [{ lagen, element }]
   let standort = null;
   const kacheln = new Map();       // "z/x/y" -> img
   const punktKnoepfe = new Map();  // id -> button
@@ -136,6 +142,12 @@ export function baueKarte(opt) {
       if (!p) return;
       const q = punktVon(p.lat, p.lng);
       k.style.transform = 'translate(' + q.x + 'px,' + q.y + 'px)';
+    });
+    linien.forEach(function (l) {
+      l.element.setAttribute('points', l.lagen.map(function (x) {
+        const q = punktVon(x.lat, x.lng);
+        return q.x.toFixed(1) + ',' + q.y.toFixed(1);
+      }).join(' '));
     });
     if (standortPunkt && standort) {
       const q = punktVon(standort.lat, standort.lng);
@@ -324,6 +336,17 @@ export function baueKarte(opt) {
     zeichnenBald();
   }
 
+  function setzeLinien(liste) {
+    while (linienEbene.firstChild) linienEbene.removeChild(linienEbene.firstChild);
+    linien = (liste || []).filter(function (l) { return l.lagen && l.lagen.length > 1; }).map(function (l) {
+      const e = document.createElementNS(SVG_NS, 'polyline');
+      e.setAttribute('class', 'karte-linie ' + (l.klasse || ''));
+      linienEbene.append(e);
+      return { lagen: l.lagen, element: e };
+    });
+    zeichnenBald();
+  }
+
   function setzeStandort(lage) {
     standort = lage || null;
     if (!standort) {
@@ -379,6 +402,7 @@ export function baueKarte(opt) {
   return {
     element: element,
     setzePunkte: setzePunkte,
+    setzeLinien: setzeLinien,
     setzeStandort: setzeStandort,
     zeige: zeige,
     passeAn: passeAn,

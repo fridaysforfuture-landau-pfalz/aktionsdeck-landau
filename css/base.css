@@ -84,6 +84,12 @@
   --karte-standort: #1a73e8;
   --karte-punkt-text: #ffffff;
   --karte-grund: #e5e3df;
+  /* Route (seit 1.3.3): eine Farbe je Teil, Ende der Route */
+  --karte-teil-0: #1a5fc8;
+  --karte-teil-1: #c2185b;
+  --karte-teil-2: #2e7d32;
+  --karte-teil-3: #b35500;
+  --karte-ende: #1a1e20;
 }
 
 /* Dunkelmodus: Die Klasse „dunkel“ am <html> setzt js/darstellung-start.js (beim Öffnen) und js/ui/darstellung.js (Schalter).
@@ -162,6 +168,11 @@
     --karte-standort: #7ab4ff;
     --karte-punkt-text: #111816;
     --karte-grund: #2a312e;
+    --karte-teil-0: #7ab4ff;
+    --karte-teil-1: #f48fb1;
+    --karte-teil-2: #81c784;
+    --karte-teil-3: #f5a54a;
+    --karte-ende: #e3e8e6;
   }
 }
 

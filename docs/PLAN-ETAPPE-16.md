@@ -1,6 +1,6 @@
 # Plan: Mobi mit Unterreitern und Karte für Plakate und Flyer
 
-Stand: 21.12.2026 · **Etappe 16** · Alle Antworten der Person sind eingearbeitet (Abschnitt 7). 16.1 gebaut (PR #100).
+Stand: 21.12.2026 · **Etappe 16** · Alle Antworten der Person sind eingearbeitet (Abschnitt 7). 16.1 und 16.2 gemergt (PR #100, #101).
 
 ## 1. Worum es geht
 
@@ -59,11 +59,12 @@ Bei 20 bis 100 Orten dauert das unter einer Sekunde. **Keine Grenze von 20 Punkt
 ## 6. Schritte (je ein Zweig und ein Pull Request)
 
 - **16.1 Mobi mit Unterreitern** (1.3.0, PR #100).
-- **16.2 Karte und Orte** (1.3.1): Kartenbaustein, Tab `Karte_Orte`, Orte anlegen (lange tippen, Adresse, Standort), ändern, löschen, Datenschutz.
-- **16.3 Route und Liste** (1.3.2): Auswahl, Projekt, Start und Ende, Reihenfolge (Luftlinie), Nummern und Linie, Liste, Summen, Nachricht, Aufteilen.
-- **16.4 Runden speichern und abhaken** (1.3.3): Tab `Karte_Runden`, Abhaken im Handy, „Speichern“, alle sehen den Stand.
-- **16.5 Echte Wege** (1.3.4): zu Fuß oder mit dem Rad über `routing.openstreetmap.de`, Linie entlang der Straßen.
-- **16.6 Abschluss** (1.3.5): Anleitung, Entwicklung App, Plan in `docs/STAND.md`.
+- **16.2 Karte und Orte** (1.3.1, PR #101): Kartenbaustein, Tab `Karte_Orte`, Orte anlegen (lange tippen, Adresse, Standort), ändern, löschen, Datenschutz.
+- Zwischendurch (1.3.2, PR #102): Editor-Funktion `fehlendeTabsAnlegen`.
+- **16.3 Route und Liste** (1.3.3): Auswahl, Projekt, Start und Ende, Reihenfolge (Luftlinie), Nummern und Linie, Liste, Summen, Nachricht, Aufteilen.
+- **16.4 Runden speichern und abhaken** (1.3.4): Tab `Karte_Runden`, Abhaken im Handy, „Speichern“, alle sehen den Stand.
+- **16.5 Echte Wege** (1.3.5): zu Fuß oder mit dem Rad über `routing.openstreetmap.de`, Linie entlang der Straßen.
+- **16.6 Abschluss** (1.3.6): Anleitung, Entwicklung App, Plan in `docs/STAND.md`.
 
 ## 7. Antworten der Person (20.12.2026)
 
