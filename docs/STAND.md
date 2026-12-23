@@ -368,6 +368,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   In `Karte_Runden.meter` steht der Weg davor (`fuss;1830|2100`), ohne = Luftlinie. Linien werden nicht gespeichert, sondern beim Öffnen neu geholt.
   **Standard-Route** (seit 1.3.6): Beim Öffnen der Karte erscheint die Route zu Fuß durch alle aktiven Orte mit Material ab dem ersten Ort der Art „Treffpunkt“
   (`standard` in `karte-runde.js`, gemerkt in IndexedDB `<gruppe>:karte-standard`, neu gerechnet nur bei geänderten Orten). Ohne Treffpunkt: Liste aller Orte.
+  Haken „Schulen auslassen“: Orte mit `ort_art` = `uni` fallen weg, auch beim eigenen Planen (`merk.ohneSchulen`, je Gerät gemerkt). Start und Ende bleiben.
   Die Reihenfolge rechnet das Gerät (nächster Ort, dann 2-opt und Or-opt, 30 Versuche mit festen Zufallszahlen: gleiche Orte = gleiche Route).
   Nur aktive Orte, die gewähltes Material nehmen. Start- oder End-Ort mit Material zählt einmal (im Teil A). Ungespeichert liegt die Route nur im Gerät (`merk.ergebnis`).
   **Runden** (seit 1.3.4, `js/views/karte-haken.js`): „Runde speichern“ legt eine Zeile im Tab `Karte_Runden` an

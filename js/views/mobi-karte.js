@@ -172,7 +172,8 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
     neuLaden: function () { return laden(false); },
     merkeHaken: function () { return cacheSet(hakenSchluessel, merk.haken); },
     holeStandard: function () { return cacheGet(s.gruppe_id + ':karte-standard'); },
-    merkeStandard: function (e) { return cacheSet(s.gruppe_id + ':karte-standard', e); }
+    merkeStandard: function (e) { return cacheSet(s.gruppe_id + ':karte-standard', e); },
+    merkeOhneSchulen: function () { return cacheSet(s.gruppe_id + ':karte-ohne-schulen', merk.ohneSchulen); }
   });
 
   container.append(el('div', { class: 'seite' },
@@ -573,8 +574,9 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
 
   ctx.setzeRefresh(function () { return laden(false); });
   if (hakenLesen) {
-    const haken = merk.haken;
+    const m = merk, haken = merk.haken;
     const alt = await cacheGet(hakenSchluessel);
+    if (m.ohneSchulen === undefined) m.ohneSchulen = (await cacheGet(s.gruppe_id + ':karte-ohne-schulen')) === true;
     if (alt) Object.assign(haken, Object.assign({}, alt, haken));
   }
   await laden(true);
