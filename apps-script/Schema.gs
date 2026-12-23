@@ -62,7 +62,10 @@ var TABELLEN = {
   // Karte_Orte: Orte auf der Karte in Mobi (seit 1.3.1). ort_art und material: feste Listen in js/karte-arten.js.
   //   lat, lng = Lage als Text mit Punkt (z. B. 49.198512). material = "plakat_a3=2;flyer_a5=20;kreide=1".
   //   aktiv = FALSE: Ort ist pausiert und kommt in keine Route.
-  Karte_Orte: ['name', 'ort_art', 'adresse', 'lat', 'lng', 'material', 'notiz', 'aktiv']
+  Karte_Orte: ['name', 'ort_art', 'adresse', 'lat', 'lng', 'material', 'notiz', 'aktiv'],
+  // Karte_Runden: gespeicherte Runden der Karte (seit 1.3.4), Aufbau der Texte siehe js/views/karte-haken.js.
+  //   teile = "id,id|id,id" (Orte in Reihenfolge, ein Abschnitt je Teil). abgehakt = "id,id".
+  Karte_Runden: ['projekt_id', 'titel', 'material', 'start', 'ende', 'teile', 'meter', 'abgehakt']
 };
 
 // System-Tabs (über die API nicht direkt änderbar)
@@ -89,7 +92,8 @@ var MAX_TEXT_AUSNAHMEN = {
   'Gruppen_Rollen.name': 40, 'Gruppen_Rollen.beschreibung': 300, 'Kapazitaet.notiz': 120,
   'Wiki.bereich': 20, 'Wiki.thema': 40, 'Wiki.titel': 80, 'Wiki.adresse': 60, 'Wiki.text': 20000,
   'Karte_Orte.name': 200, 'Karte_Orte.ort_art': 20, 'Karte_Orte.adresse': 200, 'Karte_Orte.lat': 20, 'Karte_Orte.lng': 20,
-  'Karte_Orte.material': 300, 'Karte_Orte.notiz': 500
+  'Karte_Orte.material': 300, 'Karte_Orte.notiz': 500,
+  'Karte_Runden.titel': 300, 'Karte_Runden.teile': 20000, 'Karte_Runden.abgehakt': 20000
 };
 
 function maxLaenge(tab, sp) {
