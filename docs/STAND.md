@@ -4,12 +4,12 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.3.4** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.3.5** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
 - Laufende Etappe: **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“**, Plan in `docs/PLAN-ETAPPE-16.md`.
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
-- Nächster Schritt: **16.5 Echte Wege zu Fuß oder mit dem Rad** (Plan Abschnitte 4 und 6). Vorher die Nutzungsregeln von `routing.openstreetmap.de` prüfen.
+- Nächster Schritt: **16.6 Abschluss** der Etappe 16 (Plan in diese Datei einarbeiten, `docs/PLAN-ETAPPE-16.md` löschen).
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte · Anhang A Standard-ToDos · Anhang B Mobi-Standard-Beiträge
@@ -213,7 +213,7 @@ Hinweis für die Person in jeder Prüfliste: Nach dem Merge die Action grün abw
   (`schreibeSpalten`, `teamZellenSchreiben`). Neue Schreibstellen immer mit `schuetzen`.
 - **Content-Security-Policy** als `<meta>` in `index.html`: Skripte und Stile nur von der eigenen Seite, Bilder von allen `https:`-Adressen (Google leitet Drive-Vorschaubilder auf wechselnde Adressen um; nur Drive und
   `googleusercontent.com` blockierte die Fotos in 0.34.1),
-  Verbindungen nur zum Skript (seit 1.3.1 auch zur Adresssuche `nominatim.openstreetmap.org`). Neue Adressen nach außen hier eintragen, sonst blockiert der Browser sie. Kein Inline-Skript, kein `style="…"` im HTML.
+  Verbindungen nur zum Skript (seit 1.3.1 auch zur Adresssuche `nominatim.openstreetmap.org`, seit 1.3.5 zum Routendienst `routing.openstreetmap.de`). Neue Adressen nach außen hier eintragen, sonst blockiert der Browser sie. Kein Inline-Skript, kein `style="…"` im HTML.
   **Link-Vorschau (seit 1.1.4):** `index.html` hat `description`, Open-Graph-Tags (`og:…`) und `twitter:card`; Bild `icons/vorschau.png` (1200 x 630).
   Bild und `og:url` brauchen die volle Adresse mit `https://`. Zieht die App um, beide Adressen anpassen. Das Bild steht nicht in `HUELLE` (die App braucht es nicht).
   `404.html` (seit 0.34.10) hat eine eigene, engere Policy und `<base href="/aktionsdeck-landau/">`: Zieht die App in einen anderen Ordner, dort anpassen.
@@ -362,7 +362,11 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   Adresssuche über `nominatim.openstreetmap.org` nur beim Knopfdruck (in `connect-src` der Content-Security-Policy). Standort bleibt im Gerät.
   **Route** (seit 1.3.3, `js/views/karte-runde.js`, Rechnen in `js/views/karte-route.js`): Material wählen (Kreide als eigene Runde), Projekt nur für die
   Überschrift, Start (Ort oder eigener Standort), Ende (offen, zurück zum Start, ein Ort), Aufteilen auf 1 bis 8 (Tortenstücke vom Start aus).
-  Reihenfolge in Luftlinie im Gerät (nächster Ort, dann 2-opt und Or-opt, 30 Versuche mit festen Zufallszahlen: gleiche Orte = gleiche Route).
+  **Echte Wege** (seit 1.3.5, `js/views/karte-wege.js`): Wahl „Unterwegs“ (zu Fuß, Rad, Luftlinie). Entfernungen (Tabelle) und Linien kommen vom OSRM-Dienst des
+  FOSSGIS auf `routing.openstreetmap.de`. Regeln dort: höchstens eine Anfrage pro Sekunde, keine starke Nutzung, Hinweis auf OpenStreetMap und Link „fixthemap“.
+  Alle Anfragen laufen darum nacheinander mit Pause (1,1 s). Bis 200 Punkte. Fehler im Dienst: Luftlinie. Zeit geschätzt (75 bzw. 195 m je Minute, wie der Dienst).
+  In `Karte_Runden.meter` steht der Weg davor (`fuss;1830|2100`), ohne = Luftlinie. Linien werden nicht gespeichert, sondern beim Öffnen neu geholt.
+  Die Reihenfolge rechnet das Gerät (nächster Ort, dann 2-opt und Or-opt, 30 Versuche mit festen Zufallszahlen: gleiche Orte = gleiche Route).
   Nur aktive Orte, die gewähltes Material nehmen. Start- oder End-Ort mit Material zählt einmal (im Teil A). Ungespeichert liegt die Route nur im Gerät (`merk.ergebnis`).
   **Runden** (seit 1.3.4, `js/views/karte-haken.js`): „Runde speichern“ legt eine Zeile im Tab `Karte_Runden` an
   (`projekt_id, titel, material, start, ende, teile, meter, abgehakt`; `teile` = „id,id|id,id“, `abgehakt` = „id,id“). Alle in der Gruppe sehen sie und haken ab.
@@ -507,7 +511,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   todos, todos-rechnen, todos-abhaken, todos-hut,
   projekte, projekt-rechnen, projekt-zeitplan, projekt-todos, projekt-material, projekt-finanzen, projekt-learnings, projekt-reden, projekt-team, uebersicht, uebersicht-rechnen,
   kalender, kalender-rechnen, kalender-vorlagen, termine, termine-liste,
-  mobi, mobi-plan, mobi-eintrag, mobi-rechnen, mobi-kachel, mobi-sammlung, mobi-todo, mobi-zeitstrahl, mobi-karte, karte-runde, karte-route, karte-haken,
+  mobi, mobi-plan, mobi-eintrag, mobi-rechnen, mobi-kachel, mobi-sammlung, mobi-todo, mobi-zeitstrahl, mobi-karte, karte-runde, karte-route, karte-haken, karte-wege,
   protokoll, protokoll-rechnen, protokoll-eintrag, protokoll-marken, protokoll-vorschlaege, tops, reden, rede-eintrag, rede-text,
   team, team-rechnen, team-rollen, team-eintrag, team-berg, team-namen,
   wiki, wiki-rechnen, wiki-eintrag, wiki-oeffentlich, cloud, erinnerungen-rechnen.
@@ -566,6 +570,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - Zwischendurch (1.3.2): Editor-Funktion `fehlendeTabsAnlegen` (neue Tabs nicht mehr von Hand anlegen).
   - 16.3 (1.3.3): Route planen mit kürzester Reihenfolge, Aufteilen, Summen und Nachricht zum Kopieren.
   - 16.4 (1.3.4): Runden speichern und gemeinsam abhaken (Tab `Karte_Runden`).
+  - 16.5 (1.3.5): Echte Wege zu Fuß oder mit dem Rad, Linie entlang der Straßen, geschätzte Zeit.
 
 ---
 

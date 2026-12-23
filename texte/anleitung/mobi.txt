@@ -26,7 +26,9 @@ Tippe auf „🧭 Route planen“. Hake an, was ihr verteilt, zum Beispiel Plaka
 
 „Route berechnen“ sucht die kürzeste Reihenfolge, auch für viele Orte und so oft ihr wollt. Auf der Karte stehen dann Nummern und Linien. Darunter siehst du die Liste in der richtigen Reihenfolge und die Summen, also wie viele Plakate und Flyer ihr druckt. Mit „Aufteilen auf“ bekommt jede Person oder Gruppe einen eigenen Teil (A, B, C …).
 
-„📋 Als Nachricht kopieren“ legt die ganze Liste in die Zwischenablage, „Teil B kopieren“ nur einen Teil. Dann fügst du sie in Signal ein. Die Strecke ist in Luftlinie gerechnet, zu Fuß ist sie etwas länger.
+„📋 Als Nachricht kopieren“ legt die ganze Liste in die Zwischenablage, „Teil B kopieren“ nur einen Teil. Dann fügst du sie in Signal ein.
+
+Bei „Unterwegs“ wählst du „Zu Fuß“ oder „Mit dem Rad“. Dann rechnet die App mit echten Wegen, und die Linie folgt den Straßen. Die Zeit ist geschätzt und zählt nur den Weg, nicht die Halte. Ohne Netz oder mit „Luftlinie“ rechnet die App mit geraden Strecken, der echte Weg ist dann länger.
 
 ## Runde speichern und abhaken
 

@@ -1,7 +1,7 @@
 // js/views/karte-runde.js
 // Teil „Route planen“ im Unterreiter Karte von Mobi (seit 1.3.3, Etappe 16).
 // Auswahl: was verteilt wird (Material), Projekt (für die Überschrift), Start, Ende, auf wie viele Personen.
-// Ergebnis: schnellste Reihenfolge (js/views/karte-route.js, Luftlinie), Nummern und Linien auf der Karte,
+// Ergebnis: schnellste Reihenfolge (js/views/karte-route.js), seit 1.3.5 auf echten Wegen (js/views/karte-wege.js), Nummern und Linien auf der Karte,
 // Liste je Teil mit Summen und „Als Nachricht kopieren“.
 //
 // Seit 1.3.4: Runde speichern, wieder öffnen und gemeinsam abhaken (Tab Karte_Runden, js/views/karte-haken.js).
@@ -20,6 +20,7 @@ import { normDatum, datumText, heuteIso } from './todos-rechnen.js';
 import { istAbgeschlossen } from './projekt-rechnen.js';
 import { MATERIALIEN, leseMaterial, lageVon } from '../karte-arten.js';
 import { teileRoute, streckeText } from './karte-route.js';
+import { WEGE, MAX_PUNKTE, holeEntfernungen, holeLinie, linienSchluessel, zeitSchaetzung } from './karte-wege.js';
 import { zeileAusRunde, rundeAusZeile, hakenStand, speichereHaken } from './karte-haken.js';
 
 const BUCHSTABEN = 'ABCDEFGH';
@@ -50,13 +51,19 @@ function materialKurz(obj) {
 
 export function baueRunde(opt) {
   const merk = opt.merk;
-  if (!merk.runde) merk.runde = { material: [], projekt: '', start: '', ende: 'offen', teile: 1 };
+  if (!merk.runde) merk.runde = { material: [], projekt: '', start: '', ende: 'offen', teile: 1, weg: 'fuss' };
+  if (!merk.wege) merk.wege = {};      // Linien entlang der Straßen, je Schlüssel aus Weg und Punkten
   const w = merk.runde;
 
   const matBox = el('div', { class: 'karte-runde-material' });
   const projektWahl = el('select', { class: 'feld', name: 'projekt' });
   const startWahl = el('select', { class: 'feld', name: 'start' });
   const endeWahl = el('select', { class: 'feld', name: 'ende' });
+  const wegWahl = el('select', { class: 'feld', name: 'weg' },
+    ...WEGE.map(function (x) { return el('option', { value: x.id, text: x.name }); }),
+    el('option', { value: '', text: 'Luftlinie (ohne Routendienst)' })
+  );
+  wegWahl.value = w.weg;
   const teileWahl = el('select', { class: 'feld', name: 'teile' });
   for (let k = 1; k <= MAX_TEILE; k++) {
     teileWahl.append(el('option', { value: String(k), text: k === 1 ? '1 Person (eine Route)' : k + ' Personen oder Gruppen' }));
@@ -77,6 +84,7 @@ export function baueRunde(opt) {
     el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Projekt (für die Überschrift)' }), projektWahl),
     el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Start' }), startWahl),
     el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Ende' }), endeWahl),
+    el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Unterwegs' }), wegWahl),
     el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Aufteilen auf' }), teileWahl),
     fehler,
     el('div', { class: 'form-knoepfe' }, rechneKnopf)
@@ -154,6 +162,7 @@ export function baueRunde(opt) {
     w.start = startWahl.value;
     w.ende = endeWahl.value;
     w.teile = Number(teileWahl.value) || 1;
+    w.weg = wegWahl.value;
     if (!w.material.length) { fehler.textContent = 'Bitte oben anhaken, was ihr verteilt.'; return; }
 
     let startLage = null;
@@ -188,10 +197,30 @@ export function baueRunde(opt) {
         Object.keys(gewaehltVon(r, w.material)).length > 0;
     });
     if (!halte.length) { fehler.textContent = 'Kein aktiver Ort nimmt das gewählte Material.'; return; }
-    const teile = teileRoute(startLage, halte.map(lageVon), endeLage, w.teile);
+    // Echte Wege. Klappt das nicht, geht es mit Luftlinie weiter.
+    const lagen = halte.map(lageVon);
+    const punkte = [startLage].concat(lagen, endeLage ? [endeLage] : []);
+    let weg = w.weg;
+    let entf = null;
+    if (weg && punkte.length > MAX_PUNKTE) {
+      weg = '';
+      toast('Mehr als ' + MAX_PUNKTE + ' Punkte: gerechnet in Luftlinie.');
+    } else if (weg) {
+      rechneKnopf.disabled = true;
+      rechneKnopf.textContent = 'Rechnet …';
+      try {
+        entf = await holeEntfernungen(weg, punkte);
+      } catch (e) {
+        weg = '';
+        toast('Der Routendienst ist gerade nicht erreichbar. Gerechnet in Luftlinie.');
+      }
+      rechneKnopf.disabled = false;
+      rechneKnopf.textContent = '🧭 Route berechnen';
+    }
+    const teile = teileRoute(startLage, lagen, endeLage, w.teile, entf);
     merk.ergebnis = {
       material: w.material.slice(),
-      projekt: w.projekt,
+      projekt: w.projekt, weg: weg,
       start: startLage, startId: startId,
       ende: w.ende === 'start' ? 'start' : (endeId ? endeId : ''), endeLage: endeLage,
       teile: teile.map(function (t) {
@@ -199,6 +228,7 @@ export function baueRunde(opt) {
       }),
       am: heuteIso()
     };
+    if (merk.modus !== 'route') return;       // inzwischen zurück zu „Alle Orte“
     zeichne(true);
     if (window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
       ergebnisBox.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -213,6 +243,31 @@ export function baueRunde(opt) {
     const was = MATERIALIEN.filter(function (m) { return e.material.indexOf(m.id) >= 0; }).map(function (m) { return m.name; }).join(', ');
     const d = p ? normDatum(p.aktionsdatum) : '';
     return (p ? txt(p.titel) + (d ? ' (Aktion ' + datumText(d) + ')' : '') + ': ' : '') + was;
+  }
+
+  function streckeInfo(e, meter) {
+    return 'etwa ' + streckeText(meter) + (e.weg ? ', ' + zeitSchaetzung(e.weg, meter) : ' (Luftlinie)');
+  }
+
+  // Linien auf der Karte: zuerst gerade Striche, dann nach und nach entlang der Straßen
+  function linienZeigen(e, linien) {
+    const zeigen = function () {
+      opt.karte.setzeLinien(linien.map(function (l) {
+        return { lagen: (e.weg && merk.wege[linienSchluessel(e.weg, l.lagen)]) || l.lagen, klasse: l.klasse };
+      }));
+    };
+    zeigen();
+    if (!e.weg) return;
+    linien.forEach(function (l) {
+      if (l.lagen.length < 2) return;
+      const k = linienSchluessel(e.weg, l.lagen);
+      if (k in merk.wege) return;
+      merk.wege[k] = null;                    // läuft gerade
+      holeLinie(e.weg, l.lagen).then(function (lagen) {
+        merk.wege[k] = lagen;
+        if (merk.ergebnis === e && merk.modus === 'route') zeigen();
+      }, function () { delete merk.wege[k]; });    // gerade Linie bleibt, nächster Versuch beim nächsten Öffnen
+    });
   }
 
   function startName(e) {
@@ -427,7 +482,7 @@ export function baueRunde(opt) {
     if (nur === undefined) {
       const gesamt = teile.reduce(function (a, t) { return a + t.meter; }, 0);
       zeilen.push('Insgesamt: ' + (alle.length === 1 ? '1 Ort' : alle.length + ' Orte') + ' · ' + materialKurz(summe(alle, e.material)) +
-        ' · etwa ' + streckeText(gesamt) + ' (Luftlinie)');
+        ' · ' + streckeInfo(e, gesamt));
       const fertig = zaehle(alle, stand);
       if (fertig) zeilen.push('Schon abgehakt: ' + fertig + ' von ' + alle.length);
     }
@@ -436,7 +491,7 @@ export function baueRunde(opt) {
       zeilen.push('');
       if (teile.length > 1) {
         const mit = t.orte.concat(ti === 0 ? extra.map(function (x) { return x.r; }) : []);
-        zeilen.push('Teil ' + BUCHSTABEN[ti] + ' (' + (mit.length === 1 ? '1 Ort' : mit.length + ' Orte') + ', etwa ' + streckeText(t.meter) + '): ' +
+        zeilen.push('Teil ' + BUCHSTABEN[ti] + ' (' + (mit.length === 1 ? '1 Ort' : mit.length + ' Orte') + ', ' + streckeInfo(e, t.meter) + '): ' +
           materialKurz(summe(mit, e.material)));
       }
       if (ti === 0) extra.filter(function (x) { return x.rolle === 'Start'; }).forEach(function (x) { zeilen.push('Start: ' + hakenVor(x.r) + ortZeile(x.r, e)); });
@@ -527,7 +582,7 @@ export function baueRunde(opt) {
       if (e.endeLage) lagen.push(e.endeLage);
       linien.push({ lagen: lagen, klasse: 'karte-teil-' + (ti % 4) });
     });
-    opt.karte.setzeLinien(linien);
+    linienZeigen(e, linien);
     if (neu) opt.karte.passeAn(punkte.map(function (p) { return { lat: p.lat, lng: p.lng }; }).concat(e.start ? [e.start] : []));
     anzeige = { rundeId: e.rundeId || '', punkte: punkte, eintraege: [], zahlen: [], leisteText: null, leisteKnopf: null };
 
@@ -549,7 +604,7 @@ export function baueRunde(opt) {
       el('p', { class: 'karte-summe' },
         el('strong', { text: (alle.length === 1 ? '1 Ort' : alle.length + ' Orte') + ' · ' + materialKurz(summe(alle, e.material)) }),
         el('br'),
-        el('span', { class: 'leise', text: 'Etwa ' + streckeText(gesamt) + ' in Luftlinie · Start: ' + startName(e) + (endeName(e) ? ' · Ende: ' + endeName(e) : '') }),
+        el('span', { class: 'leise', text: streckeInfo(e, gesamt).replace(/^e/, 'E') + ' · Start: ' + startName(e) + (endeName(e) ? ' · Ende: ' + endeName(e) : '') }),
         e.rundeId ? el('br') : null,
         zahl(alle)
       ),
@@ -571,6 +626,10 @@ export function baueRunde(opt) {
     if (!e.rundeId && opt.holeRunden()) {
       inhalt.push(el('p', { class: 'leise karte-klein', text: 'Mit „Runde speichern“ sieht die ganze Gruppe die Runde, und ihr könnt unterwegs gemeinsam abhaken.' }));
     }
+    if (e.weg) {
+      inhalt.push(el('p', { class: 'leise karte-klein' }, 'Reine Wegzeit ohne Halt. Wege: FOSSGIS mit Daten von OpenStreetMap. ',
+        el('a', { href: 'https://www.openstreetmap.org/fixthemap', target: '_blank', rel: 'noopener', text: 'Fehler in der Karte melden' })));
+    }
     teile.forEach(function (t, ti) {
       const mit = t.orte.concat(ti === 0 ? extra.map(function (x) { return x.r; }) : []);
       const kopf = el('div', { class: 'karte-teil-kopf' },
@@ -588,7 +647,7 @@ export function baueRunde(opt) {
       if (ti === 0) extra.filter(function (x) { return x.rolle === 'Ende'; }).forEach(function (x) { liste.append(eintrag(x.r, '⚑', 'karte-punkt-ende', e)); });
       inhalt.push(el('section', { class: 'karte-teil' },
         kopf,
-        el('p', { class: 'leise', text: (mit.length === 1 ? '1 Ort' : mit.length + ' Orte') + ' · etwa ' + streckeText(t.meter) + ' · ' + materialKurz(summe(mit, e.material)) }),
+        el('p', { class: 'leise', text: (mit.length === 1 ? '1 Ort' : mit.length + ' Orte') + ' · ' + streckeInfo(e, t.meter) + ' · ' + materialKurz(summe(mit, e.material)) }),
         mehrere ? zahl(mit) : null,
         liste
       ));

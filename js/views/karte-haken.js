@@ -2,7 +2,7 @@
 // Gespeicherte Runden der Karte in Mobi (Tab Karte_Runden, seit 1.3.4, Etappe 16): Umwandeln und gemeinsam abhaken.
 //
 // Zeile im Sheet: projekt_id, titel, material ("plakat_a3;flyer_a5"), start ("o:<id>" oder "standort"),
-// ende ("offen", "start" oder "o:<id>"), teile ("id,id|id,id", ein Abschnitt je Teil), meter ("1830|2100"), abgehakt ("id,id").
+// ende ("offen", "start" oder "o:<id>"), teile ("id,id|id,id", ein Abschnitt je Teil), meter ("fuss;1830|2100", vor dem Strichpunkt fuss oder rad, ohne = Luftlinie), abgehakt ("id,id").
 // Der eigene Standort wird nie mitgespeichert, nur das Wort „standort“.
 //
 // Abhaken: Jedes Handy merkt sich nur seine eigenen Änderungen ({ ortId: true|false }), bis man speichert.
@@ -10,6 +10,7 @@
 
 import { txt } from '../ui/dom.js';
 import { lageVon } from '../karte-arten.js';
+import { wegInfo } from './karte-wege.js';
 
 const VERSUCHE = 4;
 
@@ -26,7 +27,7 @@ export function zeileAusRunde(e, titel) {
     start: e.startId ? 'o:' + e.startId : 'standort',
     ende: e.ende === 'start' ? 'start' : (e.ende ? 'o:' + e.ende : 'offen'),
     teile: e.teile.map(function (t) { return t.ids.join(','); }).join('|'),
-    meter: e.teile.map(function (t) { return String(Math.round(t.meter)); }).join('|'),
+    meter: (e.weg ? e.weg + ';' : '') + e.teile.map(function (t) { return String(Math.round(t.meter)); }).join('|'),
     abgehakt: ''
   };
 }
@@ -39,12 +40,14 @@ export function rundeAusZeile(r, findeOrt) {
   const startOrt = startId ? findeOrt(startId) : null;
   const endeOrt = endeId ? findeOrt(endeId) : null;
   const startLage = startOrt ? lageVon(startOrt) : null;
-  const meter = txt(r.meter).split('|');
+  const strecke = txt(r.meter).split(';');
+  const meter = strecke[strecke.length - 1].split('|');
   return {
     rundeId: String(r.id),
     titel: txt(r.titel),
     material: teileListe(r.material, ';'),
     projekt: txt(r.projekt_id),
+    weg: strecke.length > 1 && wegInfo(strecke[0]) ? strecke[0] : '',
     start: startLage, startId: startId,
     ende: ende === 'start' ? 'start' : endeId,
     endeLage: ende === 'start' ? startLage : (endeOrt ? lageVon(endeOrt) : null),
