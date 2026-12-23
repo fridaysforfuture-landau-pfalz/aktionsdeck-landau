@@ -4,6 +4,9 @@
 // und Zeitstrahl (je Projekt oder Veranstaltung eine Bahn je Kanal, js/views/mobi-zeitstrahl.js).
 // Filter, Sammelbearbeitung (Status, Verantwortliche), Archiv, Zählzeile mit Wochenzahl.
 // Die Ansicht bleibt beim Reiterwechsel erhalten (Merker außerhalb von render).
+// Seit 1.3.0 hat Mobi drei Unterreiter (Knöpfe oben): Social Media (alles oben Genannte), Kalender (Mobi-Kalender aus
+// js/views/kalender.js, eingebettet) und Karte. Adressen #/g/<kurz>/mobi/social, …/mobi/kalender, …/mobi/karte;
+// #/g/<kurz>/mobi öffnet den zuletzt gewählten Unterreiter.
 
 import { el, leeren, txt } from '../ui/dom.js';
 import { api } from '../api.js';
@@ -15,7 +18,8 @@ import { toast } from '../ui/toast.js';
 import { getName } from '../store.js';
 import { zeitText } from './material-rechnen.js';
 import { normDatum, datumText, heuteIso, wochenEnde, istMeins, kurz, kommentarMarke } from './todos-rechnen.js';
-import { addTage, setzeMobiKalender } from './kalender-rechnen.js';
+import { addTage } from './kalender-rechnen.js';
+import { render as kalenderRender } from './kalender.js';
 import { istAbgeschlossen } from './projekt-rechnen.js';
 import {
   kanaeleFuer, kanalInfo, FORMAT_TEXT, KANALGRUPPEN, kanaeleDerGruppe, SCHRITTE_STANDARD, SCHRITTE_VIDEO
@@ -32,16 +36,57 @@ import { baueZeitstrahl } from './mobi-zeitstrahl.js';
 import { namenMitRollen, ladeTeamKlein } from './team-namen.js';
 
 // Bleibt beim Reiterwechsel erhalten. Neue Anmeldung (anderes Token) = zurückgesetzt.
-let merk = { token: '', ansicht: 'liste' };
+let merk = { token: '', ansicht: 'liste', unter: 'social' };
+
+// Unterreiter von Mobi: [Kennung, Text]
+const UNTERREITER = [
+  ['social', 'Social Media'],
+  ['kalender', 'Kalender'],
+  ['karte', 'Karte']
+];
+
+// Knöpfe der Unterreiter (Links, der aktive mit aria-current)
+function baueUnterreiter(kurzname, aktiv) {
+  const basis = '#/g/' + encodeURIComponent(kurzname) + '/mobi/';
+  return el('nav', { class: 'mobi-bereiche', 'aria-label': 'Bereiche von Mobi' },
+    ...UNTERREITER.map(function (u) {
+      const a = el('a', {
+        class: 'mobi-bereich' + (u[0] === aktiv ? ' aktiv' : ''), href: basis + u[0], text: u[1]
+      });
+      if (u[0] === aktiv) a.setAttribute('aria-current', 'page');
+      return a;
+    })
+  );
+}
 
 export async function render(container, ctx) {
   const s = ctx.session;
-  ladeTeamKlein(s);   // Team-Namen für die Vorschläge bei „Verantwortlich“ (9.7)
   leeren(container);
 
-  if (merk.token !== s.token) merk = { token: s.token, ansicht: 'liste' };
-  // Vorgabe aus einem Sammel-ToDo (Projekt, Kanal, Ansicht). Wird nur einmal benutzt.
+  if (merk.token !== s.token) merk = { token: s.token, ansicht: 'liste', unter: 'social' };
+  // Vorgabe aus einem Sammel-ToDo (Projekt, Kanal, Ansicht). Wird nur einmal benutzt und öffnet Social Media.
   const vorgabe = nimmMobiVorgabe();
+  const gewuenscht = UNTERREITER.some(function (u) { return u[0] === ctx.unter; }) ? ctx.unter : '';
+  if (vorgabe) merk.unter = 'social';
+  else if (gewuenscht) merk.unter = gewuenscht;
+  const unterreiter = baueUnterreiter(s.kurzname, merk.unter);
+
+  // Unterreiter Kalender: der Mobi-Kalender aus dem Reiter Kalender, hier eingebettet
+  if (merk.unter === 'kalender') {
+    await kalenderRender(container, Object.assign({}, ctx, { mobiUnterreiter: unterreiter }));
+    return;
+  }
+  // Unterreiter Karte: kommt mit Schritt 16.2
+  if (merk.unter === 'karte') {
+    container.append(el('div', { class: 'seite' },
+      el('h1', { text: 'Mobi' }),
+      unterreiter,
+      el('p', { class: 'leise', text: 'Hier entsteht die Karte für Plakate und Flyer: Orte der Gruppe, schnellste Route und eine Liste zum Kopieren. Sie kommt mit der nächsten Version.' })
+    ));
+    return;
+  }
+
+  ladeTeamKlein(s);   // Team-Namen für die Vorschläge bei „Verantwortlich“ (9.7)
   let vorgabeBezug = '';
   if (vorgabe) {
     merk.ansicht = vorgabe.ansicht || merk.ansicht;
@@ -105,14 +150,6 @@ export async function render(container, ctx) {
   const zeitKnopf = el('button', {
     class: 'knopf knopf-hell', type: 'button', text: 'Zeitstrahl',
     onclick: function () { ansichtSetzen('zeitstrahl'); }
-  });
-  // Kalender: öffnet den Reiter Kalender als Mobi-Kalender (Beiträge, Aktionen, Deadlines)
-  const kalenderKnopf = el('button', {
-    class: 'knopf knopf-hell', type: 'button', text: 'Kalender',
-    onclick: function () {
-      setzeMobiKalender();
-      location.hash = '#/g/' + encodeURIComponent(s.kurzname) + '/kalender';
-    }
   });
   const archivKnopf = el('button', {
     class: 'knopf knopf-hell', type: 'button', text: 'Archiv',
@@ -180,7 +217,8 @@ export async function render(container, ctx) {
       el('h1', { text: 'Mobi' }),
       el('div', { class: 'kopf-knoepfe' }, archivKnopf, mehrereKnopf, sammelKnopf, neuKnopf)
     ),
-    el('div', { class: 'mobi-ansicht' }, listenKnopf, kanbanKnopf, zeitKnopf, kalenderKnopf),
+    unterreiter,
+    el('div', { class: 'mobi-ansicht' }, listenKnopf, kanbanKnopf, zeitKnopf),
     zahlen,
     warnBox,
     el('div', { class: 'filterzeile filter-todos' },

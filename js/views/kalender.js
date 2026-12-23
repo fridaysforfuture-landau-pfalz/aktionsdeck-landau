@@ -4,6 +4,8 @@
 // Veranstaltungen anlegen, ändern und löschen (mit Uhrzeit und mehreren Tagen).
 // Die Termine werden in kalender-rechnen.js berechnet, hier wird nur angezeigt und gespeichert.
 // Die Filter bleiben beim Reiterwechsel erhalten (Merker außerhalb von render).
+// Seit 1.3.0 zeigt der Reiter Mobi diese Ansicht als Unterreiter „Kalender“ (ctx.mobiUnterreiter = Knöpfe der Unterreiter):
+// dann immer als Mobi-Kalender, Überschrift „Mobi“. Im Reiter Kalender selbst ist der Mobi-Kalender danach wieder aus.
 
 import { el, leeren, txt } from '../ui/dom.js';
 import { api } from '../api.js';
@@ -123,7 +125,16 @@ export async function render(container, ctx) {
     merk.mobiModus = false;
     merk.vorMobi = null;
   }
-  if (nimmMobiKalender()) mobiModusAn();
+  const eingebettet = !!ctx.mobiUnterreiter;
+  if (eingebettet) {
+    mobiModusAn();
+    merk.mobiEingebettet = true;
+  } else if (nimmMobiKalender()) {
+    mobiModusAn();
+  } else if (merk.mobiEingebettet) {
+    mobiModusAus();
+    merk.mobiEingebettet = false;
+  }
   const basis = '#/g/' + encodeURIComponent(s.kurzname) + '/';
 
   let daten = { veranstaltungen: [], projekte: [], meilensteine: [], todos: [], mobi: [], oeffentlich: [] };
@@ -222,7 +233,7 @@ export async function render(container, ctx) {
   // Hinweis-Leiste im Mobi-Kalender
   const mobiLeiste = el('div', { class: 'kal-mobi-leiste' },
     el('span', { text: '📣 Mobi-Kalender: Mobi-Beiträge, Projekt-Aktionen und Deadlines.' }),
-    el('span', { class: 'kal-mobi-knoepfe' },
+    eingebettet ? null : el('span', { class: 'kal-mobi-knoepfe' },
       el('button', {
         class: 'knopf knopf-hell knopf-klein', type: 'button', text: 'Alle Termine zeigen',
         onclick: function () { mobiModusAus(); schalterAbgleichen(); zeichne(); }
@@ -251,7 +262,8 @@ export async function render(container, ctx) {
   let aktionInhalt = null;
 
   container.append(el('div', { class: 'seite' },
-    el('div', { class: 'kopfzeile' }, el('h1', { text: 'Kalender' }), archivKnopf),
+    el('div', { class: 'kopfzeile' }, el('h1', { text: eingebettet ? 'Mobi' : 'Kalender' }), archivKnopf),
+    eingebettet ? ctx.mobiUnterreiter : null,
     kalenderBox,
     aktionBox
   ));

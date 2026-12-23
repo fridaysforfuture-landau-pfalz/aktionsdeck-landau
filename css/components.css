@@ -1619,6 +1619,25 @@ p.notiz.erledigt {
 .mobi-zaehler.ueber { color: var(--fehler); font-weight: 600; }
 .mobi-analyse dd { white-space: pre-wrap; }
 .mobi-ansicht { display: flex; gap: 8px; margin-bottom: 12px; }
+/* Unterreiter von Mobi (Social Media, Kalender, Karte): drei Knöpfe über die ganze Breite */
+.mobi-bereiche { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; }
+.mobi-bereich {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.mobi-bereich.aktiv { border: 2px solid var(--text); background: var(--gruen-hell); }
+.mobi-bereich:focus-visible { outline: 2px solid var(--gruppe); outline-offset: 2px; }
 .tabelle .mobi-punkt { display: inline-block; margin: 0 8px 0 0; vertical-align: middle; }
 .kanban {
   display: flex;
@@ -1853,6 +1872,7 @@ p.notiz.erledigt {
   .mobi-ansicht { flex-wrap: nowrap; gap: 6px; }
   .mobi-kopf .kopf-knoepfe .knopf { padding: 0 10px; font-size: 14px; white-space: nowrap; }
   .mobi-ansicht .knopf { flex: 1 1 auto; min-width: 0; padding: 0 6px; font-size: 14px; }
+  .mobi-bereich { font-size: 14px; padding: 6px 4px; }
 }
 
 @media (min-width: 960px) {
