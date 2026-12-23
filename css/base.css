@@ -76,6 +76,14 @@
   --hover-dunkel: rgba(0, 0, 0, 0.12);
   --hover-hell: rgba(255, 255, 255, 0.55);
   --link: #276650;
+  /* Karte in Mobi (seit 1.3.1): Punkte je Material, eigener Standort, Grund ohne Kartenbild */
+  --karte-plakat: #7a4fb5;
+  --karte-flyer: #b35500;
+  --karte-kreide: #8a5a2b;
+  --karte-treffpunkt: #1b7340;
+  --karte-standort: #1a73e8;
+  --karte-punkt-text: #ffffff;
+  --karte-grund: #e5e3df;
 }
 
 /* Dunkelmodus: Die Klasse „dunkel“ am <html> setzt js/darstellung-start.js (beim Öffnen) und js/ui/darstellung.js (Schalter).
@@ -147,6 +155,13 @@
     --hover-dunkel: rgba(0, 0, 0, 0.18);
     --hover-hell: rgba(255, 255, 255, 0.08);
     --link: #6cc4a1;
+    --karte-plakat: #c3a2f0;
+    --karte-flyer: #f5a54a;
+    --karte-kreide: #d8a878;
+    --karte-treffpunkt: #6cc4a1;
+    --karte-standort: #7ab4ff;
+    --karte-punkt-text: #111816;
+    --karte-grund: #2a312e;
   }
 }
 

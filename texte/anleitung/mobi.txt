@@ -10,7 +10,15 @@ Ein Beitrag geht Schritt für Schritt voran: von der Idee über den Entwurf, das
 
 ## Social Media, Kalender und Karte
 
-Oben in Mobi stehen drei Knöpfe. „Social Media“ zeigt die Beiträge mit Liste, Kanban und Zeitstrahl. „Kalender“ zeigt den Kalender nur mit den Mobi-Beiträgen, Projekt-Aktionen und Deadlines. Unter „Karte“ entsteht eine Karte für Plakate und Flyer.
+Oben in Mobi stehen drei Knöpfe. „Social Media“ zeigt die Beiträge mit Liste, Kanban und Zeitstrahl. „Kalender“ zeigt den Kalender nur mit den Mobi-Beiträgen, Projekt-Aktionen und Deadlines. „Karte“ zeigt die Orte eurer Gruppe für Plakate, Flyer und Kreide.
+
+## Karte: Orte für Plakate, Flyer und Kreide
+
+Jeder Punkt ist ein Ort. Der Buchstabe sagt, was er nimmt: P Plakate, F Flyer, K Kreide, ★ Treffpunkt. Blasse Punkte sind pausiert und kommen in keine Route. Tippe auf einen Punkt, dann siehst du Adresse, Notiz und wie viele Plakate oder Flyer dort hinkommen. „Navigation“ öffnet den Weg dorthin.
+
+Einen neuen Ort legst du an, indem du lange auf die Karte drückst (am PC mit der rechten Maustaste). Oder du tippst auf „+ Ort“ und suchst die Adresse, nimmst deinen Standort oder tippst auf die Karte. Unter „Was der Ort nimmt“ hakst du die Plakate und Flyer an und trägst die Anzahl ein. Nimmt ein Laden etwas nicht mehr, änderst du es mit „Bearbeiten“.
+
+Verschieben geht mit einem Finger, zoomen mit zwei Fingern oder mit + und −. Jede Gruppe sieht nur ihre eigenen Orte.
 
 ## Ansichten und Filter
 

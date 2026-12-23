@@ -1,6 +1,6 @@
 # Plan: Mobi mit Unterreitern und Karte für Plakate und Flyer
 
-Stand: 20.12.2026 · **Etappe 16** · Antworten der Person vom 20.12.2026 sind eingearbeitet (Abschnitt 7). Neue Rückfragen in Abschnitt 8.
+Stand: 21.12.2026 · **Etappe 16** · Alle Antworten der Person sind eingearbeitet (Abschnitt 7). 16.1 gebaut (PR #100).
 
 ## 1. Worum es geht
 
@@ -26,85 +26,52 @@ Stand: 20.12.2026 · **Etappe 16** · Antworten der Person vom 20.12.2026 sind e
 ## 3. Karte
 
 - **Kartenbild live** von OpenStreetMap über den Server des Vereins FOSSGIS in Deutschland (`tile.openstreetmap.de`).
-  Eigener kleiner Kartenbaustein `js/ui/karte.js` **ohne Bibliothek** (die App lädt keine fremden Skripte): Kacheln nebeneinander,
-  verschieben mit Finger oder Maus, zoomen mit zwei Fingern, Mausrad oder + / −. Unten rechts „© OpenStreetMap-Mitwirkende“ (Pflicht).
-  Der Datenschutztext (`texte/datenschutz.txt`) bekommt einen Absatz dazu. Die Nutzungsbedingungen von FOSSGIS prüfe ich vor dem Bau.
-- **Punkte:** Farbe je Art (Plakat lila wie der Mobi-Kanal, Flyer orange, beides zweifarbig). Antippen zeigt ein kleines Fenster mit Name,
-  Adresse, was und wie viele, „Bearbeiten“ und „Navigation“ (öffnet die Karten-App des Handys mit diesem Ziel).
-- **Ort anlegen:** lange auf die Karte tippen, oder „📍 Hier“ (eigener Standort, nur nach Erlaubnis im Browser), dann Formular.
-- **Daten im Sheet:** neuer Daten-Tab `Karte_Orte` (mit den üblichen Spalten `id, gruppe_id, erstellt_am, …, geloescht`):
-
-| Spalte | Inhalt |
-|---|---|
-| `name` | zum Beispiel „Bäckerei am Rathausplatz“ oder „Laterne Ostring / Ecke Xylanderstraße“ |
-| `adresse` | frei, für die Nachricht |
-| `lat`, `lng` | Lage (Zahlen) |
-| `ort_art` | Laden, Café, Restaurant, Plakatstelle, Schwarzes Brett, Sonstiges |
-| `plakate` | Anzahl Plakate an diesem Ort (0 = keine) |
-| `flyer` | Anzahl Flyer an diesem Ort (0 = keine, Vorschlag beim Anlegen: 5) |
-| `notiz` | zum Beispiel „nur nach Absprache“ |
-| `aktiv` | ja/nein (Ort vorübergehend auslassen, ohne ihn zu löschen) |
-
-  Das Skript braucht nur den Eintrag in `apps-script/Schema.gs`. Lesen und Schreiben über die vorhandenen Aktionen.
+  Eigener kleiner Kartenbaustein `js/ui/karte.js` **ohne Bibliothek**: verschieben mit Finger oder Maus, zoomen mit zwei Fingern,
+  Mausrad oder + / −. Unten rechts „© OpenStreetMap-Mitwirkende“ (Pflicht). Datenschutztext ergänzt.
+- **Punkte** mit Buchstaben: P (Plakate), F (Flyer), K (Kreide), ★ (Treffpunkt). Antippen zeigt ein Fenster mit Name, Adresse,
+  was und wie viele, „Bearbeiten“ und „Navigation“ (Google Maps mit diesem Ziel, zu Fuß).
+- **Ort anlegen:** lange auf die Karte tippen (am PC rechte Maustaste), oder „+ Ort“ und dann **Adresse suchen** (Dienst Nominatim
+  von OpenStreetMap, nur beim Knopfdruck), „📍 Mein Standort“ oder „Auf der Karte tippen“.
+- **Ort bearbeiten:** alles änderbar, auch was der Ort nimmt (zum Beispiel nur noch Flyer oder nur A4-Plakate), Punkt neu setzen, pausieren, löschen.
+- **Was ein Ort nimmt** (feste Liste in `js/karte-arten.js`): Plakat A1, A2, A3, A4, Flyer A5, A6, Kreide; je Material eine Anzahl.
+- **Daten im Sheet:** neuer Daten-Tab `Karte_Orte`: `name, ort_art, adresse, lat, lng, material, notiz, aktiv`
+  (`material` als Text, zum Beispiel `plakat_a3=2;flyer_a5=20`). Nur `Schema.gs` ändert sich. Jede Gruppe sieht nur ihre Orte.
 
 ## 4. Route (schnellste Reihenfolge)
 
-Das ist ein bekanntes Rechenproblem („Problem des Handlungsreisenden“). Für einige hundert Orte rechnet das Handy selbst eine sehr gute
-Reihenfolge in unter einer Sekunde (erst immer zum nächsten Ort, dann so lange Teilstücke umdrehen und Orte umsetzen, bis nichts mehr kürzer wird).
-Es gibt dabei **keine Grenze von 20 Punkten und keine Grenze, wie oft man rechnet**, weil kein fremder Dienst zählt.
+Das Handy rechnet selbst (erst immer zum nächsten Ort, dann Teilstücke umdrehen und Orte umsetzen, bis nichts mehr kürzer wird).
+Bei 20 bis 100 Orten dauert das unter einer Sekunde. **Keine Grenze von 20 Punkten, keine Grenze, wie oft man rechnet.**
 
-- **Stufe 1 (für den Anfang): Entfernung in Luftlinie.** Läuft ganz im Gerät, ohne Anfrage nach außen.
-  In einer Innenstadt wie Landau ist die Reihenfolge damit fast immer dieselbe wie mit echten Wegen. Auf der Karte erscheinen gerade
-  Linien mit Nummern, die Liste zeigt die ungefähre Strecke.
-- **Stufe 2 (eigener Schritt): echte Wege zu Fuß oder mit dem Rad.** Die App fragt beim Knopfdruck **einmal** beim
-  Routing-Server von FOSSGIS (`routing.openstreetmap.de`) eine Tabelle aller Wegzeiten ab und rechnet dann selbst wie in Stufe 1.
-  Die Linie folgt dann den Straßen. Klappt die Anfrage nicht (offline, zu viele Orte), nimmt die App Luftlinie.
-  Vorher prüfe ich die Nutzungsbedingungen und die Höchstzahl an Orten je Anfrage.
-- **Start:** ein gewählter Ort (zum Beispiel euer Treffpunkt) oder „📍 Mein Standort“. Wahl: zurück zum Start oder nicht.
+- Auswahl „Was verteilen?“: ein oder mehrere Materialien (zum Beispiel Plakat A3 und Flyer A5) **oder Kreide als eigene Runde**.
+  Es kommen nur Orte, die eins davon nehmen. Projekt wählbar (Überschrift der Nachricht).
+- **Start:** ein Treffpunkt (Vorschlag: Ort „Drucker / Poolraum Uni“ mit Art Treffpunkt) oder „📍 Mein Standort“.
+  **Ende:** offen (Route endet, wo es am kürzesten ist) oder an einem gewählten Ort (zum Beispiel in der Innenstadt). Zurück zum Start ist möglich.
+- Zuerst Luftlinie (16.3), dann echte Wege zu Fuß (Standard) oder mit dem Rad (16.5).
+- **Aufteilen auf mehrere Leute:** „In 2, 3, 4 … Teile teilen“, je Teil eine eigene, kurze Route und Liste.
 
-## 5. Liste und Nachricht
+## 5. Liste, Nachricht und Abhaken
 
-- Unter der Karte (am PC daneben): Auswahl „Was verteilen?“ (Plakate, Flyer, beides), Startpunkt, Knopf „Route berechnen“.
-- Liste in der Reihenfolge der Route: Nummer, Name, Adresse, „2 Plakate“, „5 Flyer“, Notiz. Oben die Summen.
-- **„📋 Als Nachricht kopieren“**, Beispiel:
-
-```
-Flyer-Runde (20.12.) – 12 Orte, 60 Flyer, etwa 4,2 km
-1. Bäckerei am Rathausplatz, Rathausplatz 3 – 5 Flyer
-2. Café am Markt, Marktstraße 10 – 5 Flyer
-…
-Karte: https://fridaysforfuture-landau.de/aktionsdeck-landau/#/g/fff/mobi/karte
-```
+- Liste in der Reihenfolge der Route: Nummer, Name, Adresse, „2 × Plakat A3“, „20 × Flyer A5“, Notiz. Oben die Summen
+  (so viele Plakate druckt ihr). „📋 Als Nachricht kopieren“ für Signal.
+- **Runden speichern und gemeinsam abhaken:** Eine Runde (Auswahl, Reihenfolge, Teile) wird gespeichert. Unterwegs hakt man im Handy ab
+  und drückt zwischendurch „Speichern“. Dann sehen alle den Stand. Dafür kommt ein zweiter Tab `Karte_Runden` dazu.
 
 ## 6. Schritte (je ein Zweig und ein Pull Request)
 
-Version: Die Karte kommt vor dem Bollerwagen. Darum bekommt sie **1.3.0**. Pull Request #99 (Bollerwagen, jetzt 1.3.0) zähle ich
-später auf die dann nächste Version um, bevor er gemergt wird.
-
-- **16.1 Mobi mit Unterreitern** (1.3.0): Knöpfe Social Media, Kalender, Karte; Karte zeigt zunächst „kommt im nächsten Schritt“.
-  Sheet und Skript unverändert.
-- **16.2 Karte und Orte** (1.3.1): Kartenbaustein, Tab `Karte_Orte`, Orte anlegen, ändern, löschen, Datenschutztext.
-- **16.3 Route und Liste** (1.3.2): Auswahl, Reihenfolge (Luftlinie), Nummern auf der Karte, Liste, Summen, Nachricht kopieren, Navigation je Ort.
-- **16.4 Echte Wege** (1.3.3): zu Fuß oder mit dem Rad über den Routing-Server, Linie entlang der Straßen (nur wenn die Nutzungsbedingungen passen).
-- **16.5 Abschluss** (1.3.4): Anleitung (`texte/anleitung/`), `texte/entwicklung.txt`, Plan in `docs/STAND.md`.
+- **16.1 Mobi mit Unterreitern** (1.3.0, PR #100).
+- **16.2 Karte und Orte** (1.3.1): Kartenbaustein, Tab `Karte_Orte`, Orte anlegen (lange tippen, Adresse, Standort), ändern, löschen, Datenschutz.
+- **16.3 Route und Liste** (1.3.2): Auswahl, Projekt, Start und Ende, Reihenfolge (Luftlinie), Nummern und Linie, Liste, Summen, Nachricht, Aufteilen.
+- **16.4 Runden speichern und abhaken** (1.3.3): Tab `Karte_Runden`, Abhaken im Handy, „Speichern“, alle sehen den Stand.
+- **16.5 Echte Wege** (1.3.4): zu Fuß oder mit dem Rad über `routing.openstreetmap.de`, Linie entlang der Straßen.
+- **16.6 Abschluss** (1.3.5): Anleitung, Entwicklung App, Plan in `docs/STAND.md`.
 
 ## 7. Antworten der Person (20.12.2026)
 
-- Mobi mit Unterreitern Social Media (Liste, Zeitstrahl, Kanban), Kalender, Karte.
-- Interaktive Karte (Weg A, OpenStreetMap), kein Bild. Punkte ergänzbar.
-- Schnellste Route für viele Punkte je nach dem, was man verteilt; bekannte Werkzeuge schaffen nur 20 Punkte und wenige Berechnungen.
-- Liste der Orte in der richtigen Reihenfolge, als Nachricht kopierbar; je Ort, was und wie viele; Summe zum Drucken.
-- Erst Plakate und Flyer in Läden und Restaurants. Keine Briefkasten-Gebiete.
+- Mobi mit Unterreitern Social Media (Liste, Zeitstrahl, Kanban), Kalender, Karte. Interaktive Karte (OpenStreetMap), Punkte ergänzbar.
+- Schnellste Route für viele Punkte je nach dem, was man verteilt; Liste in Reihenfolge, als Nachricht kopierbar, je Ort was und wie viele, Summe.
+- Erst Plakate und Flyer (DIN A5) in Läden und Restaurants, keine Briefkasten-Gebiete. Kreidemalen als eigene Route.
 - Bollerwagen (#99) bleibt offen, die Karte kommt zuerst. Jede Gruppe sieht nur ihre eigene Karte.
-
-## 8. Neue Rückfragen
-
-1. **Zu Fuß oder mit dem Rad** unterwegs (wichtig für Stufe 2)?
-2. **Startpunkt:** Gibt es einen festen Treffpunkt? Soll die Route zum Start zurückführen?
-3. **Wie viele Orte** werden es ungefähr (20, 100, 300)?
-4. **Unterwegs abhaken:** nur im eigenen Handy (einfach), oder gespeichert, sodass alle sehen, was erledigt ist (braucht einen zweiten Tab)?
-5. **Auf mehrere Leute aufteilen** („Runde in 3 Teile teilen“, je Teil eine eigene Liste)? Vorschlag: ja, in 16.3.
-6. **Adresse suchen** beim Anlegen (Adresse tippen, Punkt erscheint)? Das bräuchte einen weiteren Dienst von OpenStreetMap (Nominatim).
-   Vorschlag: zuerst nur Tippen auf die Karte und „📍 Hier“.
-7. **Anzahl:** Heißt „5 Flyer“: 5 je Laden als Vorschlag beim Anlegen? Und bei Plakaten 1 je Ort?
-8. **Projekt:** Soll man ein Projekt wählen können (für die Überschrift der Nachricht und einen Knopf aus dem Mobi-Beitrag „Plakate und Flyer“)?
+- Rückfragen (20./21.12.2026): 1 beides, meist zu Fuß. 2 Start meist Drucker / Poolraum an der Uni, Ende gern in der Innenstadt, nicht zurück.
+  3 zwischen 20 und 100 Orte. 4 gemeinsam abhaken wäre super, im Handy mit „Speichern“ zwischendurch geht auch. 5 Aufteilen ja.
+  6 Hinzufügen mit Adresse ja. 7 „5 Flyer“ hieß „DIN A5 Flyer“. 8 Projekt ja, für Überschrift und welche Plakate.
+  Dazu: Orte bearbeiten (zum Beispiel Laden nimmt nur noch Flyer oder A4-Plakate).

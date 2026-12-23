@@ -1638,6 +1638,165 @@ p.notiz.erledigt {
 }
 .mobi-bereich.aktiv { border: 2px solid var(--text); background: var(--gruen-hell); }
 .mobi-bereich:focus-visible { outline: 2px solid var(--gruppe); outline-offset: 2px; }
+
+/* Karte in Mobi: Kartenbaustein (js/ui/karte.js) und Unterreiter Karte (js/views/mobi-karte.js) */
+.karte-leiste { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.karte-leiste .feld { flex: 1 1 160px; width: auto; }
+.karte-banner[hidden] { display: none; }
+.karte-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--hinweis-rand);
+  border-radius: var(--radius);
+  background: var(--hinweis-flaeche);
+  color: var(--hinweis-text);
+  font-weight: 600;
+}
+.karte-bereich { display: grid; gap: 12px; }
+.stadtkarte { position: relative; }
+.karte-flaeche {
+  position: relative;
+  height: 60vh;
+  min-height: 320px;
+  max-height: 640px;
+  overflow: hidden;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--karte-grund);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.karte-flaeche.zieht { cursor: grabbing; }
+.karte-flaeche:focus-visible { outline: 2px solid var(--gruppe); outline-offset: 2px; }
+.karte-kacheln, .karte-punkte { position: absolute; inset: 0; }
+.karte-punkte { pointer-events: none; }
+.karte-kachel { position: absolute; top: 0; left: 0; max-width: none; pointer-events: none; }
+.karte-kachel.fehlt { visibility: hidden; }
+:root.dunkel .karte-kachel { filter: brightness(0.8); }
+.karte-punkt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  padding: 0 6px;
+  border: 2px solid var(--flaeche);
+  border-radius: 15px;
+  background: var(--grau-marke);
+  color: var(--karte-punkt-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 26px;
+  box-shadow: 0 1px 4px var(--schatten);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.karte-punkt:focus-visible { outline: 3px solid var(--text); outline-offset: 1px; }
+.karte-punkt-plakat { background: var(--karte-plakat); }
+.karte-punkt-flyer { background: var(--karte-flyer); }
+.karte-punkt-kreide { background: var(--karte-kreide); }
+.karte-punkt-treffpunkt { background: var(--karte-treffpunkt); }
+.karte-punkt-leer { background: var(--grau-marke); }
+.karte-punkt-aus { opacity: 0.55; }
+.karte-standort {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 3px solid var(--flaeche);
+  border-radius: 50%;
+  background: var(--karte-standort);
+  box-shadow: 0 0 0 6px var(--schatten-ring);
+}
+.karte-zoomknoepfe { position: absolute; top: 8px; right: 8px; display: grid; gap: 6px; }
+.karte-zoom {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.karte-zoom:disabled { opacity: 0.5; cursor: default; }
+.karte-hinweis {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  padding: 1px 6px;
+  border-radius: 6px 0 var(--radius) 0;
+  background: var(--flaeche);
+  font-size: 12px;
+}
+.karte-tipp { margin: 6px 0 0; font-size: 14px; }
+.karte-liste-spalte .liste-titel { margin-top: 0; }
+.karte-liste { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.karte-eintrag {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.karte-eintrag.aus { opacity: 0.7; }
+.karte-eintrag-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.karte-punkt-mini {
+  flex: none;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border-radius: 13px;
+  color: var(--karte-punkt-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+}
+.karte-ort-info { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 12px; }
+.karte-ort-info dt { font-weight: 600; }
+.karte-ort-info dd { margin: 0; white-space: pre-wrap; }
+.karte-form-teil { margin: 0 0 12px; padding: 8px 12px 12px; border: 1px solid var(--rand); border-radius: var(--radius); }
+.karte-form-teil legend { padding: 0 4px; font-weight: 600; }
+.karte-material { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.karte-anzahl { width: 96px; flex: none; }
+.karte-treffer { display: grid; gap: 6px; margin-top: 8px; }
+.karte-treffer-knopf {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche-leise);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.karte-warn { color: var(--hinweis-text); font-weight: 600; }
 .tabelle .mobi-punkt { display: inline-block; margin: 0 8px 0 0; vertical-align: middle; }
 .kanban {
   display: flex;
@@ -1889,6 +2048,11 @@ p.notiz.erledigt {
   /* Wieder eine Reihe; die untere Leiste ist ausgeblendet, die obere bleibt */
   .kanban::-webkit-scrollbar { display: none; }
   .kanban-leiste:not([hidden]) { display: block; }
+
+  /* Karte links, Liste der Orte rechts */
+  .karte-bereich { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); align-items: start; }
+  .karte-flaeche { height: 70vh; max-height: 760px; }
+  .karte-liste-spalte { max-height: calc(70vh + 40px); overflow-y: auto; }
 }
 
 /* ==== 10. Kalender: Liste, Woche, Monat, Kacheln ==== */

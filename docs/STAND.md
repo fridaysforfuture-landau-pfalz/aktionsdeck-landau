@@ -4,12 +4,12 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.3.0** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.3.1** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
 - Laufende Etappe: **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“**, Plan in `docs/PLAN-ETAPPE-16.md`.
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
-- Nächster Schritt: **16.2 Karte und Orte** (nach den Antworten auf die Rückfragen im Plan, Abschnitt 8).
+- Nächster Schritt: **16.3 Route und Liste** (Plan Abschnitte 4 bis 6).
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte · Anhang A Standard-ToDos · Anhang B Mobi-Standard-Beiträge
@@ -213,7 +213,7 @@ Hinweis für die Person in jeder Prüfliste: Nach dem Merge die Action grün abw
   (`schreibeSpalten`, `teamZellenSchreiben`). Neue Schreibstellen immer mit `schuetzen`.
 - **Content-Security-Policy** als `<meta>` in `index.html`: Skripte und Stile nur von der eigenen Seite, Bilder von allen `https:`-Adressen (Google leitet Drive-Vorschaubilder auf wechselnde Adressen um; nur Drive und
   `googleusercontent.com` blockierte die Fotos in 0.34.1),
-  Verbindungen nur zum Skript. Neue Adressen nach außen hier eintragen, sonst blockiert der Browser sie. Kein Inline-Skript, kein `style="…"` im HTML.
+  Verbindungen nur zum Skript (seit 1.3.1 auch zur Adresssuche `nominatim.openstreetmap.org`). Neue Adressen nach außen hier eintragen, sonst blockiert der Browser sie. Kein Inline-Skript, kein `style="…"` im HTML.
   **Link-Vorschau (seit 1.1.4):** `index.html` hat `description`, Open-Graph-Tags (`og:…`) und `twitter:card`; Bild `icons/vorschau.png` (1200 x 630).
   Bild und `og:url` brauchen die volle Adresse mit `https://`. Zieht die App um, beide Adressen anpassen. Das Bild steht nicht in `HUELLE` (die App braucht es nicht).
   `404.html` (seit 0.34.10) hat eine eigene, engere Policy und `<base href="/aktionsdeck-landau/">`: Zieht die App in einen anderen Ordner, dort anpassen.
@@ -236,7 +236,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   Die Spalte `Gruppen.sortierung` wird seit 1.1.0 nicht mehr gebraucht (Startseite alphabetisch).
 - Daten-Tabs (Spalten siehe `Schema.gs`): Personen, Material, Ausleihe, ToDos, Projekte, Meilensteine, Projekt_Material, Finanzen,
   Protokolle, Reden, TOPs, Kommentare, Learnings, Umfragen, Umfrage_Antworten, Mitteilungen, Ideen,
-  Veranstaltungen, Termin_Vorlagen, Mobi_Plan, Gruppen_Rollen, Kapazitaet, Wiki.
+  Veranstaltungen, Termin_Vorlagen, Mobi_Plan, Gruppen_Rollen, Kapazitaet, Wiki, Karte_Orte (seit 1.3.1).
 - Seit 0.34.6 nicht mehr im Skript (waren ungenutzt): Tabs `Posts`, `Projekt_Team`, `Vorlagen_ToDo`, `Einstellungen`, Spalten
   `ToDos.post_id` und `Projekte.kanaele`. Die Person löscht sie im Sheet (siehe 3.2). Das Skript braucht sie nicht, auch solange sie noch da sind.
 - Höchstlänge für Textfelder 5000 Zeichen, Ausnahmen 20 000 (`MAX_TEXT`, `MAX_TEXT_AUSNAHMEN` in `Schema.gs`).
@@ -355,7 +355,11 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 - Reiter Mobi hat seit 1.3.0 drei Unterreiter (`baueUnterreiter` in `js/views/mobi.js`, Adressen `…/mobi/social`, `…/mobi/kalender`, `…/mobi/karte`;
   `…/mobi` öffnet den zuletzt gewählten, ein Sammel-ToDo immer Social Media):
   **Social Media** mit Liste (Kacheln), Kanban (eine Reihe, Seitenknöpfe), Zeitstrahl (ohne Status „Idee“);
-  **Kalender** = `js/views/kalender.js` eingebettet (`ctx.mobiUnterreiter`), immer im Mobi-Modus, Überschrift „Mobi“; **Karte** (Etappe 16).
+  **Kalender** = `js/views/kalender.js` eingebettet (`ctx.mobiUnterreiter`), immer im Mobi-Modus, Überschrift „Mobi“;
+  **Karte** (`js/views/mobi-karte.js`, seit 1.3.1): Orte der Gruppe im Tab `Karte_Orte` (`name, ort_art, adresse, lat, lng, material, notiz, aktiv`).
+  Feste Listen (Arten, Material Plakat A1 bis A4, Flyer A5 und A6, Kreide) in `js/karte-arten.js`; `material` als Text `plakat_a3=2;flyer_a5=20`.
+  Kartenbaustein `js/ui/karte.js` ohne Bibliothek, Kacheln von `tile.openstreetmap.de` (FOSSGIS), Hinweis „© OpenStreetMap-Mitwirkende“ ist Pflicht.
+  Adresssuche über `nominatim.openstreetmap.org` nur beim Knopfdruck (in `connect-src` der Content-Security-Policy). Standort bleibt im Gerät.
   Im Projekt: Balken statt Zeitstrahl.
 - „+ Beiträge planen“: Standard-Beiträge je Kanal (Anhang B, `STANDARD_BEITRAEGE`), Bezugsdatum = Aktionsdatum, nichts doppelt.
 - Warnungen: „Projekt ohne Mobi“ (Aktion in 21 Tagen), „Beiträge ohne Datum“. Kein Drag-and-Drop.
@@ -424,7 +428,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 - **Hilfsmodule, die du vor dem Neubauen suchst und wiederverwendest:** `js/ui/dom.js` (`el`, `leeren`, `txt`; seit 0.34.6 `txt` nur noch dort), `js/ui/fenster.js` (`zeigeFenster`),
   `js/ui/form.js` (`baueFormular`; Feldtypen text, zahl, datum, zeit, farbe, langtext, auswahl, bool, foto; Vorschlag darf `{ wert, label }` sein),
   `js/ui/table.js` (`zeigeListe`), `js/ui/toast.js`, `js/ui/kommentare.js` (`baueKommentare`), `js/views/todos-rechnen.js`,
-  `js/views/kalender-rechnen.js`, `js/views/mobi-rechnen.js`, `js/views/mobi-zeitstrahl.js` (`beschriftungen`, `kurzDatum`: Zeitachse, auch im Zeitplan), `js/wiki-format.js` (`zeichneText`), `js/views/wiki-rechnen.js`,
+  `js/views/kalender-rechnen.js`, `js/views/mobi-rechnen.js`, `js/views/mobi-zeitstrahl.js` (`beschriftungen`, `kurzDatum`: Zeitachse, auch im Zeitplan), `js/ui/karte.js` (`baueKarte`: Karte mit Punkten), `js/wiki-format.js` (`zeichneText`), `js/views/wiki-rechnen.js`,
   `js/gruppeninfo.js` (Kontostand und Cloud-Link), `js/views/erinnerungen-rechnen.js`, `js/views/uebersicht-rechnen.js`,
   `js/ui/druck.js` (`drucke`), `js/ui/darstellung.js` (`istDunkel`), `js/views/team-namen.js` (Namen mit Rollen für andere Reiter).
   Lies die Datei, bevor du sie benutzt. Rate keine Signaturen.
@@ -488,14 +492,14 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 - `css/`: `base.css` (alle Farb-Variablen, hell und dunkel), `layout.css` (Gerüst), `components.css` (alle übrigen Regeln, nach Themen).
 - `apps-script/`: Code.gs, Auth.gs, Daten.gs, Schema.gs, Util.gs, Ausleihe.gs, Upload.gs, Aufraeumen.gs, Termine.gs, Mobi.gs, Protokoll.gs,
   Team.gs, Wiki.gs, Konto.gs, Signal.gs, Antrag.gs (Anträge neuer Gruppen, seit 1.1.0), Setup.gs, Werkzeuge.gs (nur Editor-Werkzeuge, keine Bereitstellung nötig).
-- `js/`: app, config, api, store, cache, schema, vorlagen, kanaele, wiki-format, gruppeninfo, darstellung-start (normales Skript).
-- `js/ui/`: dom, toast, modal, nav, table, detail, form, logo, kopf, bild, lightbox, fenster, balken, kommentare, neu-seit, druck, darstellung, signal.
+- `js/`: app, config, api, store, cache, schema, vorlagen, kanaele, karte-arten, wiki-format, gruppeninfo, darstellung-start (normales Skript).
+- `js/ui/`: dom, toast, modal, nav, table, detail, form, logo, kopf, bild, lightbox, fenster, balken, kommentare, neu-seit, druck, darstellung, signal, karte.
 - `js/views/`: gruppen, neue-gruppe, login, nicht-gefunden, start, start-umfragen, start-brett, mehr, info, platzhalter, ideen,
   material, material-detail, material-rechnen, material-buchen, material-vormerken,
   todos, todos-rechnen, todos-abhaken, todos-hut,
   projekte, projekt-rechnen, projekt-zeitplan, projekt-todos, projekt-material, projekt-finanzen, projekt-learnings, projekt-reden, projekt-team, uebersicht, uebersicht-rechnen,
   kalender, kalender-rechnen, kalender-vorlagen, termine, termine-liste,
-  mobi, mobi-plan, mobi-eintrag, mobi-rechnen, mobi-kachel, mobi-sammlung, mobi-todo, mobi-zeitstrahl,
+  mobi, mobi-plan, mobi-eintrag, mobi-rechnen, mobi-kachel, mobi-sammlung, mobi-todo, mobi-zeitstrahl, mobi-karte,
   protokoll, protokoll-rechnen, protokoll-eintrag, protokoll-marken, protokoll-vorschlaege, tops, reden, rede-eintrag, rede-text,
   team, team-rechnen, team-rollen, team-eintrag, team-berg, team-namen,
   wiki, wiki-rechnen, wiki-eintrag, wiki-oeffentlich, cloud, erinnerungen-rechnen.
@@ -550,6 +554,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 14.3 (1.2.2): Zeitplan drucken (quer, mit Farben), Plan eingearbeitet und gelöscht.
 - **Etappe 16** (ab 1.3.0, 20.12.2026): Mobi mit Unterreitern und Karte für Plakate und Flyer.
   - 16.1 (1.3.0): Unterreiter Social Media, Kalender (eingebettet), Karte (Platzhalter).
+  - 16.2 (1.3.1): Karte mit Orten (Tab `Karte_Orte`), Adresssuche, Standort, Datenschutztext.
 
 ---
 
