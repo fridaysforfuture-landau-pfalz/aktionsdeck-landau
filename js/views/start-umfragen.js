@@ -2,7 +2,8 @@
 // Umfragen auf dem Start: In der Kachel steht nur eine Zeile je Umfrage. Ein Klick öffnet ein Fenster
 // (Abstimmen und Ergebnis). Beendet wird von Hand, dann steht die Umfrage im Archiv.
 // Die Frist färbt die Zeile (heute = orange, vorbei = rot), beendet aber nichts.
-// Jede Person (nach Anzeigename) hat eine Stimme. In der App sieht man nur Zahlen, keine Namen.
+// Jede Person (nach Anzeigename) hat eine Stimme. Ohne „namentlich“ ist sie anonym und lässt sich nicht mehr ändern (seit 1.4.2):
+// Das Skript schickt dann nur, wer abgestimmt hat, und je Umfrage eine Zeile mit den Zahlen (summe = "3|0|5"), siehe apps-script/Umfragen.gs.
 // Tabs: Umfragen (frage, optionen, ablauf_am, mehrfach, beendet), Umfrage_Antworten (umfrage_id, person, auswahl).
 // opt: { ctx, token, holeDaten() -> { umfragen, antworten }, neuLaden() -> Promise }
 
@@ -82,8 +83,15 @@ function finde(id, opt) {
   return opt.holeDaten().umfragen.find(function (u) { return String(u.id) === String(id); }) || null;
 }
 
+// Eine Zeile je Person, die abgestimmt hat (ohne die Zeile mit den Zahlen)
 function stimmenVon(u, antworten) {
-  return antworten.filter(function (a) { return String(a.umfrage_id) === String(u.id); });
+  return antworten.filter(function (a) { return String(a.umfrage_id) === String(u.id) && a.summe === undefined; });
+}
+
+// Zahlen je Antwort vom Skript (anonyme Umfrage) oder null (namentlich, oder das Skript ist noch das alte)
+function summeVon(u, antworten) {
+  const z = antworten.find(function (a) { return String(a.umfrage_id) === String(u.id) && a.summe !== undefined; });
+  return z ? String(z.summe).split('|').map(function (n) { return Number(n) || 0; }) : null;
 }
 
 function meineStimme(u, antworten) {
@@ -143,7 +151,9 @@ function umfrageBlock(u, opt, neuZeichnen) {
   const mehrfach = istWahr(u.mehrfach);
   const alle = stimmenVon(u, antworten);
   const zaehler = optionen.map(function () { return 0; });
-  alle.forEach(function (a) {
+  const summe = summeVon(u, antworten);
+  if (summe) summe.forEach(function (n, i) { if (i < zaehler.length) zaehler[i] = n; });
+  else alle.forEach(function (a) {
     auswahlVon(a).forEach(function (i) {
       if (i >= 0 && i < zaehler.length) zaehler[i] += 1;
     });
@@ -151,6 +161,7 @@ function umfrageBlock(u, opt, neuZeichnen) {
   const personen = alle.length;
   const mein = meineStimme(u, antworten);
   const meine = mein ? auswahlVon(mein) : [];
+  const fest = !!mein && !!summe;   // anonym: Die abgegebene Stimme bleibt
   const eingaben = [];
   const textZeilen = [];   // für "Ergebnis kopieren"
   const fehler = el('p', { class: 'fehler', role: 'alert' });
@@ -184,7 +195,9 @@ function umfrageBlock(u, opt, neuZeichnen) {
     });
     inp.checked = meine.indexOf(i) >= 0;
     eingaben.push({ i: i, inp: inp });
-    const zeile = el('label', { class: 'umfrage-option-zeile' }, inp, el('span', { text: text }));
+    const zeile = fest
+      ? el('p', { class: 'umfrage-option-zeile' }, el('span', { text: text }))
+      : el('label', { class: 'umfrage-option-zeile' }, inp, el('span', { text: text }));
     return el('div', { class: 'umfrage-option' }, zeile, balken);
   });
 
@@ -221,13 +234,13 @@ function umfrageBlock(u, opt, neuZeichnen) {
 
   const meta = [
     aus ? 'Beendet' : '',
-    istWahr(u.namentlich) ? 'Namentlich' : 'Ohne Namen in der App',
+    istWahr(u.namentlich) ? 'Namentlich' : (summe ? 'Anonym' : 'Ohne Namen in der App'),
     mehrfach ? 'Mehrere Antworten möglich' : 'Eine Antwort',
     personen + (personen === 1 ? ' Person' : ' Personen') + ' abgestimmt'
   ].filter(Boolean).join(' · ') + ' · ';
 
   const knoepfe = el('div', { class: 'form-knoepfe' });
-  if (!aus) knoepfe.append(abstimmen);
+  if (!aus && !fest) knoepfe.append(abstimmen);
   knoepfe.append(el('button', {
     class: 'knopf knopf-hell', type: 'button', text: 'Bearbeiten',
     onclick: function () { formZeigen(u, opt, neuZeichnen); }
@@ -268,7 +281,9 @@ function umfrageBlock(u, opt, neuZeichnen) {
     (!aus && !istWahr(u.namentlich))
       ? el('p', {
         class: 'leise',
-        text: 'Die App zeigt nicht, wer was gewählt hat. Gespeichert wird dein Name aber mit deiner Stimme.'
+        text: !summe ? 'Die App zeigt nicht, wer was gewählt hat. Gespeichert wird dein Name aber mit deiner Stimme.'
+          : fest ? 'Du hast abgestimmt. Gespeichert ist nur, dass du dabei warst, nicht was du gewählt hast.'
+            : 'Gespeichert wird, dass du abgestimmt hast, aber nicht, was du wählst. Darum lässt sich deine Stimme danach nicht mehr ändern.'
       })
       : null,
     knoepfe,

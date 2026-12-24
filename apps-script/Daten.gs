@@ -143,7 +143,7 @@ function schreibeSpalten(t, zeilen, felder) {
 // ---- Lesen ----
 
 function listeFuerGruppe(tab, gid, seit) {
-  return liesGemerkt(tab).zeilen.filter(function (z) {   // 12.6: aus dem Zwischenspeicher (2 Minuten)
+  var liste = liesGemerkt(tab).zeilen.filter(function (z) {   // 12.6: aus dem Zwischenspeicher (2 Minuten)
     if (String(z.gruppe_id) !== String(gid)) return false;
     if (seit) return String(z.geaendert_am) >= seit;   // inkl. gelöschter, damit die App sie entfernen kann
     return !truthy(z.geloescht);
@@ -152,6 +152,8 @@ function listeFuerGruppe(tab, gid, seit) {
     if (truthy(z.geloescht)) return { id: z.id, gruppe_id: z.gruppe_id, geaendert_am: z.geaendert_am, geloescht: true };
     return sauber(z);
   });
+  // Seit 1.4.2: bei anonymen Umfragen nie Name und Auswahl zusammen (Umfragen.gs)
+  return tab === 'Umfrage_Antworten' ? umfrageListe(gid, liste) : liste;
 }
 
 function aktionList(ctx, p) {
@@ -187,6 +189,8 @@ function aktionListMehrere(ctx, p) {
 function aktionCreate(ctx, p) {
   var tab = tabelleCheck(p.tabelle);
   nurPerBuchen(tab);
+  if (tab === 'Umfrage_Antworten') return aktionAbstimmen(ctx, p);   // Umfragen.gs, seit 1.4.2
+  if (tab === 'Protokolle' && p.daten && truthy(p.daten.im_dokument)) fehler('ungueltig', '„Im Dokument“ setzt nur das Skript.');
   var anzeige = anzeigename(p);
   return mitSperre(function () {
     var sh = blatt(tab);
@@ -209,6 +213,7 @@ function aktionCreate(ctx, p) {
 function aktionBatchCreate(ctx, p) {
   var tab = tabelleCheck(p.tabelle);
   nurPerBuchen(tab);
+  if (tab === 'Umfrage_Antworten' || tab === 'Protokolle') fehler('ungueltig', 'In "' + tab + '" geht nur ein Eintrag auf einmal.');
   var anzeige = anzeigename(p);
   if (!Array.isArray(p.liste) || p.liste.length < 1 || p.liste.length > 200) {
     fehler('ungueltig', 'Die Liste muss 1 bis 200 Einträge haben.');
@@ -253,6 +258,11 @@ function aktionUpdate(ctx, p) {
       if (String(wert) !== String(z[sp])) neu[sp] = wert;
     });
     if (!Object.keys(neu).length) return { eintrag: sauber(z), geaendert: false };
+
+    // Seit 1.4.2: Diese Regeln galten vorher nur in der App
+    if (tab === 'Umfrage_Antworten') umfrageStimmePruefen(ctx, z, neu, anzeige);   // Umfragen.gs
+    if (tab === 'Umfragen') umfrageAenderungPruefen(ctx, z, neu);
+    if (tab === 'Protokolle') protokollAenderungPruefen(z, neu);                    // Protokoll.gs
 
     // Ändert sich Projekt oder Meilenstein, muss der neue Bezug stimmen
     if (neu.hasOwnProperty('projekt_id') || neu.hasOwnProperty('meilenstein_id')) {
@@ -301,6 +311,7 @@ function aktionUpdate(ctx, p) {
 function aktionDelete(ctx, p) {
   var tab = tabelleCheck(p.tabelle);
   nurWennAenderbar(tab);
+  if (tab === 'Umfrage_Antworten') fehler('ungueltig', 'Eine Stimme lässt sich nicht löschen.');
   if (tab === 'Projekte') {
     fehler('ungueltig', 'Projekte werden mit "projektLoeschen" gelöscht, damit alles dazu mitgelöscht wird.');
   }

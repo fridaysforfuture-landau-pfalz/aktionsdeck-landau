@@ -63,7 +63,7 @@ Den Anzeigenamen wählt jede Person selbst. Die App prüft ihn nicht.
 
 Nur für die eigene Gruppe sichtbar sind zum Beispiel Projekte, ToDos, Material und Ausleihe, Mobi-Beiträge, Termine, Protokolle, Reden, Umfragen, Kommentare und Wiki-Seiten.
 Bei jedem Eintrag speichert die App den Anzeigenamen und die Zeit (wer hat angelegt, wer hat zuletzt geändert). Namen stehen auch dort, wo ihr sie selbst eintragt, zum Beispiel bei Verantwortlichen, bei der Ausleihe von Material oder im Protokoll.
-Bei Umfragen speichert die App deinen Anzeigenamen mit deiner Stimme, damit jede Person nur einmal abstimmt. Ohne „namentlich“ zeigt die App nur Zahlen. Technisch sind die Namen aber für die Gruppe und die Admins abrufbar.
+Bei Umfragen speichert die App, wer abgestimmt hat, damit jede Person nur einmal abstimmt. Bei Umfragen mit „namentlich“ steht deine Auswahl dabei. Bei allen anderen speichert sie die Auswahl getrennt und nur als Zahl je Antwort. Bei sehr wenigen Stimmen oder über den Versionsverlauf der Tabelle lässt sich eine Wahl im Einzelfall trotzdem erschließen.
 
 ## Protokoll der Änderungen (Log)
 

@@ -8,7 +8,7 @@ Gibt es etwas, das du erledigen solltest, steht ganz oben die Kachel „Für dic
 
 ## Umfragen
 
-Mit „+ Umfrage“ stellst du der Gruppe eine Frage mit mehreren Antworten. Normalerweise zeigt die App nur Zahlen und keine Namen. Ganz anonym ist das nicht: Der Name wird mit der Stimme gespeichert. Stellt deshalb keine heiklen Fragen. Mit „namentlich“ sieht man nach dem Beenden, wer was gewählt hat, und mit „mehrere“ darf jede Person mehr als eine Antwort wählen. Jeder Anzeigename hat eine Stimme.
+Mit „+ Umfrage“ stellst du der Gruppe eine Frage mit mehreren Antworten. Normalerweise ist eine Umfrage anonym: Gespeichert wird nur, wer abgestimmt hat, und getrennt davon, wie oft jede Antwort gewählt wurde. Eine anonyme Stimme lässt sich danach nicht mehr ändern. Bei nur ein oder zwei Stimmen kann man die Wahl trotzdem erraten. Mit „namentlich“ sieht man nach dem Beenden, wer was gewählt hat, und mit „mehrere“ darf jede Person mehr als eine Antwort wählen. Jeder Anzeigename hat eine Stimme.
 
 Eine Frist färbt die Umfrage: Am letzten Tag wird sie orange, danach rot. Beendet wird eine Umfrage aber nur von Hand. Danach steht sie im Archiv. Dort kannst du das Ergebnis kopieren oder die Umfrage wieder öffnen.
 

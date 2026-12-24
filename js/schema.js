@@ -91,7 +91,7 @@ export const SCHEMA = {
       { name: 'optionen', label: 'Antworten (eine pro Zeile, mindestens zwei)', typ: 'langtext', pflicht: true },
       { name: 'ablauf_am', label: 'Frist (freiwillig, beendet wird von Hand)', typ: 'datum' },
       { name: 'mehrfach', label: 'Mehrere Antworten erlaubt', typ: 'bool' },
-      { name: 'namentlich', label: 'Namentlich abstimmen (Namen stehen nach dem Beenden in der Auswertung)', typ: 'bool' }
+      { name: 'namentlich', label: 'Namentlich abstimmen (Namen stehen nach dem Beenden in der Auswertung). Sonst ist die Umfrage anonym.', typ: 'bool' }
     ]
   },
   Mitteilungen: {
