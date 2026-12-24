@@ -489,7 +489,7 @@ export async function render(container, ctx) {
     if (alt) {
       return el('div', { class: 'karte team-hinweis' },
         el('p', { text: 'Deine Team-Karte heißt noch „' + txt(alt.name) + '“. Auf „' + name + '“ umbenennen?' }),
-        el('p', { class: 'leise', text: 'Der Name wird auch in ToDos, Meilensteinen, Mobi-Beiträgen und Umfrage-Antworten geändert.' }),
+        el('p', { class: 'leise', text: 'Der Name wird auch in ToDos, Meilensteinen, Mobi-Beiträgen, Umfrage-Antworten und in der Ausleihe geändert.' }),
         el('div', { class: 'form-knoepfe' },
           el('button', {
             class: 'knopf', type: 'button', text: 'Umbenennen',

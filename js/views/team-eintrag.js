@@ -4,7 +4,7 @@
 //   (2 Wochen, 4 Wochen, 3 Monate; höchstens 6 Monate), kurze Notiz. Jede Angabe ist eine neue Zeile in Kapazitaet.
 // - Gruppen-Rollen wählen (gewählte Rollen, die jemand anderes hat, sind gesperrt), „+ Rolle“ legt eine neue an.
 // - Name, Notiz, Dabei/Pause. Ein neuer Name wird vom Skript auch in ToDos, Meilensteinen, Mobi-Beiträgen und
-//   Umfrage-Antworten ersetzt (Team.gs). Bei der eigenen Karte wird der Anzeigename im Gerät mit umgestellt.
+//   Umfrage-Antworten und in der Ausleihe ersetzt (Team.gs). Bei der eigenen Karte wird der Anzeigename im Gerät mit umgestellt.
 // - Verlauf mit „Löschen“ je Angabe, „Austragen“ (das Skript löscht die Kapazität mit).
 // Ändern mit Konfliktprüfung (bekannt = geaendert_am). Keine Offline-Schreibzugriffe.
 //
