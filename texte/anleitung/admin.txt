@@ -31,7 +31,7 @@ Für eine neue Gruppe muss das Skript nicht neu bereitgestellt werden.
 Die PINs stehen nirgends im Klartext. Im Tab `Zugang` steht je Gruppe eine Zeile mit `zugang_id`, `gruppe_id`, `pin_salt`, `pin_hash`, `aktiv` und `gueltig_bis`. Die App vergleicht den eingegebenen PIN mit `pin_salt` und `pin_hash`.
 
 - **Zugang sperren:** In der Zeile `aktiv` auf `FALSE` setzen. Alle, die mit diesem Zugang angemeldet sind, fliegen beim nächsten Aufruf raus. Mit `TRUE` geht der Zugang wieder.
-- **Zugang nur bis zu einem Datum:** In `gueltig_bis` ein Datum eintragen (zum Beispiel `2026-12-31`). Danach gilt der Zugang nicht mehr. Leer heißt: ohne Ende.
+- **Zugang nur bis zu einem Datum:** In `gueltig_bis` ein Datum eintragen, immer genau in der Form Jahr-Monat-Tag (zum Beispiel `2026-12-31`). Danach gilt der Zugang nicht mehr. Leer heißt: ohne Ende.
 - Der PIN hat mindestens 6 Zeichen. Besser sind 8 oder mehr Zeichen aus Buchstaben und Ziffern, zum Beispiel `wiese7linde3`. Gib ihn nur persönlich oder auf einem sicheren Weg weiter, nie in einer öffentlichen Gruppe.
 
 ## Einen neuen PIN setzen

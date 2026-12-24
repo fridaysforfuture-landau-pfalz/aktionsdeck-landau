@@ -8,7 +8,9 @@ import { getName } from './store.js';
 export async function api(aktion, params, token) {
   const body = Object.assign({}, params || {}, { aktion: aktion });
   if (token) body.token = token;
-  const name = getName();
+  // Seit 1.4.0: Den Namen nur mitschicken, wenn das Skript ihn braucht (Anmeldung und Aufrufe mit Anmeldung),
+  // nicht auf den öffentlichen Seiten.
+  const name = token || aktion === 'login' ? getName() : '';
   if (name && !body.anzeigename) body.anzeigename = name;
 
   let antwort;

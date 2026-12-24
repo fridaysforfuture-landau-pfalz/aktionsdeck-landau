@@ -221,7 +221,7 @@ function umfrageBlock(u, opt, neuZeichnen) {
 
   const meta = [
     aus ? 'Beendet' : '',
-    istWahr(u.namentlich) ? 'Namentlich' : 'Anonym',
+    istWahr(u.namentlich) ? 'Namentlich' : 'Ohne Namen in der App',
     mehrfach ? 'Mehrere Antworten möglich' : 'Eine Antwort',
     personen + (personen === 1 ? ' Person' : ' Personen') + ' abgestimmt'
   ].filter(Boolean).join(' · ') + ' · ';
@@ -265,6 +265,12 @@ function umfrageBlock(u, opt, neuZeichnen) {
         text: 'Namentliche Umfrage: Dein Name steht nach dem Beenden in der Auswertung.'
       })
       : null,
+    (!aus && !istWahr(u.namentlich))
+      ? el('p', {
+        class: 'leise',
+        text: 'Die App zeigt nicht, wer was gewählt hat. Gespeichert wird dein Name aber mit deiner Stimme.'
+      })
+      : null,
     knoepfe,
     fehler
   );
@@ -306,7 +312,7 @@ function formZeigen(u, opt, nachher) {
   let fenster = null;
   const hatStimmen = !!u && stimmenVon(u, opt.holeDaten().antworten).length > 0;
   // Schon abgestimmt: Antworten und "namentlich" bleiben fest
-  // (sonst stimmen die Nummern nicht mehr, und eine anonyme Umfrage könnte Namen zeigen)
+  // (sonst stimmen die Nummern nicht mehr, und eine Umfrage ohne Namen könnte nachträglich Namen zeigen)
   const felder = SCHEMA.Umfragen.felder.filter(function (f) {
     return !(hatStimmen && (f.name === 'optionen' || f.name === 'namentlich'));
   });

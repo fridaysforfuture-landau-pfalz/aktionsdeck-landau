@@ -8,7 +8,7 @@
 
 Die Anmeldung gilt 14 Tage. Danach gibst du den PIN noch einmal ein.
 
-> Es gibt keine einzelnen Konten. Dein Name ist nur auf deinem Gerät gespeichert und steht bei allem, was du einträgst.
+> Es gibt keine einzelnen Konten. Dein Name ist nur auf deinem Gerät gespeichert und steht bei allem, was du einträgst. Die App prüft Namen nicht: Alle mit dem PIN können jeden Namen eintragen.
 
 ## App aufs Handy legen
 

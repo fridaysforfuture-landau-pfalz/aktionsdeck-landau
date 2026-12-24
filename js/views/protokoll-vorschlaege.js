@@ -208,7 +208,7 @@ export function baueVorschlaege(opt) {
     });
   }
 
-  // Umfragen (Standard: anonym, eine Antwort, ohne Frist)
+  // Umfragen (Standard: ohne Namen, eine Antwort, ohne Frist)
   if (r.umfragen.length) {
     const teil = abschnitt('Umfragen', r.umfragen.length);
     r.umfragen.forEach(function (u) {
