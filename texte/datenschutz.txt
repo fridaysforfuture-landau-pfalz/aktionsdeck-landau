@@ -21,7 +21,7 @@ Datenschutzerklärung von GitHub: https://docs.github.com/site-policy/privacy-po
 
 Die App schickt Daten an ein Google-Skript (Google Apps Script). Es speichert sie in einer Google-Tabelle (Google Sheet). Anbieter ist Google Ireland Limited in Irland, die Daten können auch in den USA verarbeitet werden.
 Dabei erhält Google deine IP-Adresse. Das gilt auch für öffentliche Seiten wie die Termine.
-Fotos von Material und Bilder im Wiki liegen in Google Drive. Wer den Link kennt, kann sie ansehen. Beim Ansehen lädt dein Browser das Bild direkt von Google.
+Fotos von Material und Bilder im Wiki liegen in Google Drive. Wer den Link kennt, kann sie ansehen. Angaben zu Ort und Kamera, die im Bild stecken, werden vor dem Speichern entfernt. Beim Ansehen lädt dein Browser das Bild direkt von Google.
 Hat eine Gruppe ein Google-Dokument für Protokolle eingerichtet, schreibt das Skript fertige Protokolle auch dort hinein: Titel, Datum, Rollen, Anwesende und Text. Lesen können es alle, die Zugriff auf dieses Dokument haben.
 Datenschutzerklärung von Google: https://policies.google.com/privacy
 
