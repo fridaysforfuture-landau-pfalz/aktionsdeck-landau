@@ -4,12 +4,12 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.3.6** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.3.7** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“**, Plan in `docs/PLAN-ETAPPE-16.md`.
+- Laufende Etappe: keine. **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“** ist fertig (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
-- Nächster Schritt: **16.6 Abschluss** der Etappe 16 (Plan in diese Datei einarbeiten, `docs/PLAN-ETAPPE-16.md` löschen).
+- Nächster Schritt: Anpassungen zu **Sicherheit und Datenschutz**, danach **Optimierung des Layouts** (Reihenfolge der Person, 24.12.2026). Beides beginnt mit einem Plan.
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte · Anhang A Standard-ToDos · Anhang B Mobi-Standard-Beiträge
@@ -254,6 +254,8 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
 - Etappe 13 „Gruppen eröffnen sich selbst“ ist fertig (1.1.0 bis 1.1.2, 01.11.2026): Antrag auf der Startseite, Freischalten im Sheet-Menü, Hinweis für Admins. Die Person prüft noch 13.3 im echten Sheet.
 - Etappe 14 „Zeitplan pro Projekt“ ist fertig (1.2.0 bis 1.2.2, 06. und 07.11.2026): Teil „Zeitplan“ im Projekt, Bearbeiten und Abhaken daraus, Drucken quer. Sheet unverändert. Die Person prüft noch 14.3.
   Berichte zu Sicherheit, Geschwindigkeit, Ungenutztem, Barrierefreiheit und CSS liegen nur in den Projektdateien im Chat (`pruefung/`), nicht im Repo.
+- Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“ ist fertig (1.3.0 bis 1.3.7, 20. bis 24.12.2026). `Schema.gs` und `Werkzeuge.gs` mit
+  `Karte_Orte` und `Karte_Runden` hat die Person eingespielt. Für FFF stehen 42 Orte im Sheet (2 davon pausiert). Auf einem echten Handy prüft die Person.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -375,6 +377,8 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   (`projekt_id, titel, material, start, ende, teile, meter, abgehakt`; `teile` = „id,id|id,id“, `abgehakt` = „id,id“). Alle in der Gruppe sehen sie und haken ab.
   Offene Haken liegen im Gerät (`merk.haken`, IndexedDB `<gruppe>:karte-haken`) bis „Speichern“. Bei einem Konflikt kommen sie zum neuen Stand dazu.
   Der eigene Standort als Start wird nie gespeichert (nur das Wort `standort`). Fehlt der Tab noch, lädt die Karte ohne Runden.
+  **Entschieden (Etappe 16):** Jede Gruppe sieht nur ihre eigene Karte. Keine Gebiete für Flyer in Briefkästen, nur einzelne Orte. Kreide ist eine eigene Runde.
+  Meist zu Fuß, Start meist „Uni (Drucker / Poolraum)“, Ende offen. „Flyer“ heißt DIN A5.
   Im Projekt: Balken statt Zeitstrahl.
 - „+ Beiträge planen“: Standard-Beiträge je Kanal (Anhang B, `STANDARD_BEITRAEGE`), Bezugsdatum = Aktionsdatum, nichts doppelt.
 - Warnungen: „Projekt ohne Mobi“ (Aktion in 21 Tagen), „Beiträge ohne Datum“. Kein Drag-and-Drop.
@@ -526,7 +530,8 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 ## 7. Pläne
 
-- **Jetzt:** Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“ (`docs/PLAN-ETAPPE-16.md`), danach Etappe 15 Bollerwagen (#99) weiter.
+- **Jetzt:** erst Sicherheit und Datenschutz (aus zwei Prüfberichten der Person), dann Optimierung des Layouts, je mit eigenem Plan.
+  Offen bleibt Etappe 15 Bollerwagen (#99).
   Ideen sammelt die Person. Jede neue Etappe beginnt mit einem Plan mit Rückfragen
   (`docs/PLAN-ETAPPE-<n>.md`), dann Schritt für Schritt je ein Pull Request; nach jedem Schritt prüft die Person am Handy und am PC.
 - **Mögliche Aufgaben nach 1.0** (aus Etappe 12, Einzelheiten in 3.2): Schriftgrößen in `rem`, gemeinsamer Baustein für ähnliche Listen,
@@ -567,7 +572,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 14.1 (1.2.0): Teil „Zeitplan“ im Projekt, Anleitung ergänzt.
   - 14.2 (1.2.1): Bearbeiten und Abhaken von ToDos und Meilensteinen aus dem Zeitplan.
   - 14.3 (1.2.2): Zeitplan drucken (quer, mit Farben), Plan eingearbeitet und gelöscht.
-- **Etappe 16** (ab 1.3.0, 20.12.2026): Mobi mit Unterreitern und Karte für Plakate und Flyer.
+- **Etappe 16** (1.3.0 bis 1.3.7, 20. bis 24.12.2026, Pull Requests ab #100): Mobi mit Unterreitern und Karte für Plakate und Flyer.
   - 16.1 (1.3.0): Unterreiter Social Media, Kalender (eingebettet), Karte (Platzhalter).
   - 16.2 (1.3.1): Karte mit Orten (Tab `Karte_Orte`), Adresssuche, Standort, Datenschutztext.
   - Zwischendurch (1.3.2): Editor-Funktion `fehlendeTabsAnlegen` (neue Tabs nicht mehr von Hand anlegen).
@@ -575,6 +580,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 16.4 (1.3.4): Runden speichern und gemeinsam abhaken (Tab `Karte_Runden`).
   - 16.5 (1.3.5): Echte Wege zu Fuß oder mit dem Rad, Linie entlang der Straßen, geschätzte Zeit.
   - Zwischendurch (1.3.6): Route durch alle Orte beim Öffnen der Karte. 42 Orte für FFF direkt im Sheet eingetragen.
+  - 16.6 (1.3.7): Abschluss, Plan eingearbeitet und gelöscht, Anleitung ergänzt.
 
 ---
 
