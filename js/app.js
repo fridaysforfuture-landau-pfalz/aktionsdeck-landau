@@ -150,11 +150,16 @@ function seiteFertig(nummer, schluessel, titel, bereich) {
   h1.focus({ preventScroll: true });
 }
 
+// Teil einer Adresse lesen. Ein kaputtes Prozentzeichen (z. B. #/g/%E0) bleibt stehen, statt die App anzuhalten (seit 1.4.0).
+function adressTeil(t) {
+  try { return decodeURIComponent(t); } catch (e) { return t; }
+}
+
 async function route() {
   const nummer = ++laufNummer;
   refreshFn = null;
   const container = document.getElementById('app');
-  const teile = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  const teile = location.hash.replace(/^#\/?/, '').split('/').map(adressTeil);
 
   const ctx = {
     ladeGruppen: ladeGruppen,

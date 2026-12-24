@@ -4,12 +4,14 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.3.7** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.4.0** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: keine. **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“** ist fertig (1.3.0 bis 1.3.7).
+- Laufende Etappe: **Etappe 17 „Sicherheit und Datenschutz“**. Der Plan liegt nur in den Projektdateien im Chat
+  (`plaene/sicherheit-plan-etappe-17.md`), nicht im Repo (Regel 1.9). Schritt 17.1 (1.4.0) ist gebaut.
+  **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“** ist fertig (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
-- Nächster Schritt: Anpassungen zu **Sicherheit und Datenschutz**, danach **Optimierung des Layouts** (Reihenfolge der Person, 24.12.2026). Beides beginnt mit einem Plan.
+- Nächster Schritt: 17.2 nach Freigabe durch die Person. Nach Etappe 17 folgt **Optimierung des Layouts** (Reihenfolge der Person, 24.12.2026), wieder mit einem Plan.
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte · Anhang A Standard-ToDos · Anhang B Mobi-Standard-Beiträge
@@ -208,7 +210,7 @@ Hinweis für die Person in jeder Prüfliste: Nach dem Merge die Action grün abw
   Ein neuer PIN macht damit alle alten Anmeldungen der Gruppe ungültig.
   Geheimnis nur in den Skripteigenschaften (`TOKEN_GEHEIMNIS`). Jeder Aufruf prüft Token, Gruppe und ob der Zugang aktiv ist.
   Ein Token sieht nur Daten seiner Gruppe. Sperre pro Gruppe: 8 Fehlversuche in 15 Minuten → 15 Minuten gesperrt.
-- **Anzeigename:** „Wer bist du?“ wird nur im Gerät gespeichert und landet im Log. Das Skript entfernt Steuerzeichen und vorne `= + - @` (höchstens 60 Zeichen).
+- **Anzeigename:** „Wer bist du?“ wird nur im Gerät gespeichert und landet im Log. Die App schickt ihn nur beim Anmelden und bei Aufrufen mit Anmeldung mit (seit 1.4.0). Das Skript entfernt Steuerzeichen und vorne `= + - @` (höchstens 60 Zeichen).
 - **Schutz vor Formeln:** Jeder Text, der ins Sheet geht, läuft durch `schuetzen` (Util.gs), auch beim Zurückschreiben ganzer Blöcke
   (`schreibeSpalten`, `teamZellenSchreiben`). Neue Schreibstellen immer mit `schuetzen`.
 - **Content-Security-Policy** als `<meta>` in `index.html`: Skripte und Stile nur von der eigenen Seite, Bilder von allen `https:`-Adressen (Google leitet Drive-Vorschaubilder auf wechselnde Adressen um; nur Drive und
@@ -256,6 +258,8 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   Berichte zu Sicherheit, Geschwindigkeit, Ungenutztem, Barrierefreiheit und CSS liegen nur in den Projektdateien im Chat (`pruefung/`), nicht im Repo.
 - Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“ ist fertig (1.3.0 bis 1.3.7, 20. bis 24.12.2026). `Schema.gs` und `Werkzeuge.gs` mit
   `Karte_Orte` und `Karte_Runden` hat die Person eingespielt. Für FFF stehen 42 Orte im Sheet (2 davon pausiert). Auf einem echten Handy prüft die Person.
+- Etappe 17 „Sicherheit und Datenschutz“ läuft. 17.1 (1.4.0): genauere Texte zu Umfragen und Datenschutz, Speichern nach dem Abmelden verhindert,
+  Anzeigename nur noch bei Aufrufen mit Anmeldung. Sheet und Skript unverändert.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -292,7 +296,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   selbst mitgenommenes Material eines Projekts, dessen Aktion vorbei ist, fehlende oder abgelaufene Kapazität (✕ blendet 7 Tage aus). Zahl am App-Symbol
   (`navigator.setAppBadge`), nur auf dem Start neu berechnet, beim Abmelden gelöscht.
 - Umfragen (`js/views/start-umfragen.js`): Kachel zeigt nur laufende. Beendet wird **nur von Hand** (Spalte `beendet`). Frist sperrt nur in der App.
-  Anonym ist Standard. Nach der ersten Stimme sind Antworten und „namentlich“ fest. Eine Stimme je Anzeigename.
+  Standard ist „ohne Namen in der App“; der Name wird trotzdem mit der Stimme gespeichert, darum heißt das nie „anonym“ (seit 1.4.0). Nach der ersten Stimme sind Antworten und „namentlich“ fest. Eine Stimme je Anzeigename.
 - Schwarzes Brett (`js/views/start-brett.js`): Kachel zeigt nur angeheftete Mitteilungen, neue sind angeheftet, übrige im Archiv.
 - Pinnwand (Kommentare mit `bezug_art pinnwand`), unter den Kacheln Projekte und ToDos (rechte Spalte ToDos und TOPs).
   „Als Mitteilung anheften“. Kommentare mit Farbe sind angeheftete Veranstaltungen.
@@ -473,7 +477,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   `fehlendeTabsAnlegen` (Werkzeuge.gs, seit 1.3.2: legt fehlende Tabs mit Spaltenköpfen an, meldet fehlende Spalten in vorhandenen Tabs), `tabsSortieren` und `tabsSortierenAZ` (Werkzeuge.gs, ordnen die Tabs nach Wichtigkeit oder Alphabet und färben sie je Bereich; ein neuer Tab gehört in `TAB_BEREICHE`), `kontoTesten`, `kontoAbrufen`, `kontoAusloeserEinrichten`.
 - **Zwischenspeicher (IndexedDB)** `ladeMitCache(key, ladeFn, anzeigen, zuerstCache)`, Schlüssel `<gruppe_id>:<name>`: todos, projekteliste, startextra,
   startmobi, startfuerdich, projekte, kalender, protokoll, reden, team, wiki, gruppeinfo, uebersicht. Öffentlich: `oeffentlich:termine`,
-  `oeffentlich:wiki`, `oeffentlich:wiki:<gruppe>:<adresse>`. Ältere Zwischenspeicher können neue Felder noch nicht enthalten: in `zeigen()` Fehlendes ergänzen.
+  `oeffentlich:wiki`, `oeffentlich:wiki:<gruppe>:<adresse>`. `cacheSet` speichert Gruppendaten nur, solange das Gerät bei dieser Gruppe angemeldet ist (seit 1.4.0). Ältere Zwischenspeicher können neue Felder noch nicht enthalten: in `zeigen()` Fehlendes ergänzen.
 - **Im Gerät (localStorage, `js/store.js`):** `aktionsdeck_session`, `aktionsdeck_name`, `aktionsdeck_gruppen`, `aktionsdeck_besuch_…` (Was ist neu?), `aktionsdeck_name_vorher`, `aktionsdeck_teamhinweis_<gruppe_id>`,
   `aktionsdeck_darstellung`, Entwürfe `aktionsdeck_entwurf_protokoll_<gruppe_id>`, `…_rede_<gruppe_id>`, `…_wiki_<gruppe_id>`.
   Abmelden löscht Sitzung und Zwischenspeicher, eine Anmeldung bei einer anderen Gruppe löscht den Zwischenspeicher auch; der Knopf „Abmelden“ löscht außerdem die Entwürfe (vorher Warnung). Die Darstellung bleibt.
@@ -530,7 +534,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 ## 7. Pläne
 
-- **Jetzt:** erst Sicherheit und Datenschutz (aus zwei Prüfberichten der Person), dann Optimierung des Layouts, je mit eigenem Plan.
+- **Jetzt:** Etappe 17 Sicherheit und Datenschutz (aus zwei Prüfberichten der Person, Plan nur in den Projektdateien), dann Optimierung des Layouts, je mit eigenem Plan.
   Offen bleibt Etappe 15 Bollerwagen (#99).
   Ideen sammelt die Person. Jede neue Etappe beginnt mit einem Plan mit Rückfragen
   (`docs/PLAN-ETAPPE-<n>.md`), dann Schritt für Schritt je ein Pull Request; nach jedem Schritt prüft die Person am Handy und am PC.
@@ -581,6 +585,8 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 16.5 (1.3.5): Echte Wege zu Fuß oder mit dem Rad, Linie entlang der Straßen, geschätzte Zeit.
   - Zwischendurch (1.3.6): Route durch alle Orte beim Öffnen der Karte. 42 Orte für FFF direkt im Sheet eingetragen.
   - 16.6 (1.3.7): Abschluss, Plan eingearbeitet und gelöscht, Anleitung ergänzt.
+- **Etappe 17** (seit 1.4.0, 24.12.2026): Sicherheit und Datenschutz, Plan nur in den Projektdateien.
+  - 17.1 (1.4.0): Texte zu Umfragen und Datenschutz, Gerätespeicher nach dem Abmelden, Name nur bei Aufrufen mit Anmeldung, kaputte Links.
 
 ---
 
