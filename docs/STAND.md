@@ -4,14 +4,14 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.4.0** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.4.1** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
 - Laufende Etappe: **Etappe 17 „Sicherheit und Datenschutz“**. Der Plan liegt nur in den Projektdateien im Chat
-  (`plaene/sicherheit-plan-etappe-17.md`), nicht im Repo (Regel 1.9). Schritt 17.1 (1.4.0) ist gebaut.
+  (`plaene/sicherheit-plan-etappe-17.md`), nicht im Repo (Regel 1.9). 17.1 (1.4.0) und 17.2 (1.4.1) sind gebaut.
   **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“** ist fertig (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
-- Nächster Schritt: 17.2 nach Freigabe durch die Person. Nach Etappe 17 folgt **Optimierung des Layouts** (Reihenfolge der Person, 24.12.2026), wieder mit einem Plan.
+- Nächster Schritt: 17.3 (Umfragen, Regeln im Skript), von der Person freigegeben am 24.12.2026. Nach Etappe 17 folgt **Optimierung des Layouts** (Reihenfolge der Person, 24.12.2026), wieder mit einem Plan.
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte · Anhang A Standard-ToDos · Anhang B Mobi-Standard-Beiträge
@@ -205,11 +205,13 @@ Hinweis für die Person in jeder Prüfliste: Nach dem Merge die Action grün abw
   `uploadImage`, `buchen`, `projektLoeschen`, `protokollSpeichern`, `protokollInsDokument`, `protokollInfo`, `gruppeInfo`, `kontoAktualisieren`.
   Ohne Login: `gruppen` (seit 1.1.0 alphabetisch nach Name), `termine` (auch als GET, mit `format=ics`), `wiki` (nur öffentliche Daten, keine Namen), `signal`
   (Rechenaufgabe, danach der Signal-Link aus der Skripteigenschaft `SIGNAL_LINK`), `gruppeBeantragen` (seit 1.1.0, `Antrag.gs`: Rechenaufgabe, dann Antrag in `Antraege`).
-- **Zugang:** Ein PIN pro Gruppe (mindestens 6 Zeichen), kein Admin-PIN, keine Einzelkonten. Das Skript prüft den PIN
-  (SHA-256 mit Salt, Hash im Tab `Zugang`) und gibt ein signiertes Token (HMAC, 14 Tage) mit `gruppe_id`, `zugang_id` und `v` (Stand des PINs, aus Salt und Hash).
+- **Zugang:** Ein PIN pro Gruppe (neue seit 1.4.1 mindestens 12 Zeichen, „neu“ im Fenster = das Skript erzeugt einen), kein Admin-PIN, keine Einzelkonten. Das Skript prüft den PIN
+  (Prüfwert im Tab `Zugang`: seit 1.4.1 HMAC mit Salt und `PIN_GEHEIMNIS`, Vorsatz `h2:`; ältere ohne Vorsatz gelten weiter) und gibt ein signiertes Token (HMAC, 14 Tage) mit `gruppe_id`, `zugang_id` und `v` (Stand des PINs, aus Salt und Hash).
   Ein neuer PIN macht damit alle alten Anmeldungen der Gruppe ungültig.
   Geheimnis nur in den Skripteigenschaften (`TOKEN_GEHEIMNIS`). Jeder Aufruf prüft Token, Gruppe und ob der Zugang aktiv ist.
   Ein Token sieht nur Daten seiner Gruppe. Sperre pro Gruppe: 8 Fehlversuche in 15 Minuten → 15 Minuten gesperrt.
+  Seit 1.4.1: Geräte mit gültigem Merkzeichen (`geraet` aus der Anmeldung, gebunden an den PIN-Stand, 180 Tage) zählen für sich und werden nicht mitgesperrt.
+  Bei einer Sperre geht höchstens eine E-Mail je Gruppe und Tag an `ADMIN_EMAIL`. `gueltig_bis`: JJJJ-MM-TT oder TT.MM.JJJJ, Unlesbares gilt als abgelaufen.
 - **Anzeigename:** „Wer bist du?“ wird nur im Gerät gespeichert und landet im Log. Die App schickt ihn nur beim Anmelden und bei Aufrufen mit Anmeldung mit (seit 1.4.0). Das Skript entfernt Steuerzeichen und vorne `= + - @` (höchstens 60 Zeichen).
 - **Schutz vor Formeln:** Jeder Text, der ins Sheet geht, läuft durch `schuetzen` (Util.gs), auch beim Zurückschreiben ganzer Blöcke
   (`schreibeSpalten`, `teamZellenSchreiben`). Neue Schreibstellen immer mit `schuetzen`.
@@ -220,7 +222,7 @@ Hinweis für die Person in jeder Prüfliste: Nach dem Merge die Action grün abw
   Bild und `og:url` brauchen die volle Adresse mit `https://`. Zieht die App um, beide Adressen anpassen. Das Bild steht nicht in `HUELLE` (die App braucht es nicht).
   `404.html` (seit 0.34.10) hat eine eigene, engere Policy und `<base href="/aktionsdeck-landau/">`: Zieht die App in einen anderen Ordner, dort anpassen.
 - **Gleichzeitiges Arbeiten:** Beim Ändern schickt die App den bekannten Wert `geaendert_am` als `bekannt` mit.
-  Weicht er ab, zeigt sie einen Hinweis statt zu überschreiben. Löschen ist weich (`geloescht = TRUE`).
+  Weicht er ab, zeigt sie einen Hinweis statt zu überschreiben. Löschen ist weich (`geloescht = TRUE`). Mit `seit` kommen gelöschte Zeilen nur als `id, gruppe_id, geaendert_am, geloescht` (seit 1.4.1).
   Offene Seiten laden alle 30 bis 60 Sekunden neu. Zwischenspeicher: IndexedDB (`js/cache.js`, `ladeMitCache`).
 - Fotos: Drive-Ordner je Gruppe mit Link-Freigabe, im Sheet steht nur die `foto_id`. Keine Personen auf Fotos.
 
@@ -260,6 +262,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   `Karte_Orte` und `Karte_Runden` hat die Person eingespielt. Für FFF stehen 42 Orte im Sheet (2 davon pausiert). Auf einem echten Handy prüft die Person.
 - Etappe 17 „Sicherheit und Datenschutz“ läuft. 17.1 (1.4.0): genauere Texte zu Umfragen und Datenschutz, Speichern nach dem Abmelden verhindert,
   Anzeigename nur noch bei Aufrufen mit Anmeldung. Sheet und Skript unverändert.
+  17.2 (1.4.1): Anmeldung und Speichern im Skript. Die Person spielt das Skript ein und setzt danach neue PINs für alle Gruppen.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -276,8 +279,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
 - **Möglich nach 1.0 (aus 12.7, D4):** Ähnlicher, aber nicht gleicher Code: `ideen.js` und `projekt-learnings.js` und das Muster „Liste mit
   Formular, Speichern, Löschen, Meldung bei Konflikt“ (auch `start-brett.js`, `start-umfragen.js`, `mobi-eintrag.js`) könnten einen
   gemeinsamen Baustein bekommen. Dazu kleine ähnliche Helfer (`zahl`, `euro`, `kopieren` u. a.). Nur mit Bildschirmfoto-Vergleich.
-- **Bewusst offen aus 12.3:** Mit falschen PINs kann jemand, der den Gruppennamen kennt, die Anmeldung immer wieder 15 Minuten sperren
-  (Notweg in der Admin-Anleitung). Der Service Worker gilt nur für den App-Ordner; die Hauptseite auf derselben Adresse lädt nur OpenCollective-Daten (nach 1.0 ansehen).
+- **Bewusst offen aus 12.3:** Der Service Worker gilt nur für den App-Ordner; die Hauptseite auf derselben Adresse lädt nur OpenCollective-Daten (nach 1.0 ansehen).
 - Der alte Signal-Link steht noch in der Geschichte des Repos (0.33.11). Der aktuelle Link steht nur in der Skripteigenschaft.
 - Wenn `formatieren` wieder mit „Ein unbekannter Fehler ist aufgetreten“ abbricht: Pull Request #52 (nicht übernommen) enthält einen fertigen Notweg.
 
@@ -469,17 +471,18 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   Text aus einem Wert: `textVon(v)`, zum Vergleichen `textKlein(v)` (beide `Util.gs`, seit 0.34.6); nicht in jeder Datei neu schreiben.
 - **Skripteigenschaften** (nur im Editor): `TOKEN_GEHEIMNIS`, `FOTO_ORDNER_g1/g2/g3`, `PROTOKOLL_DOK_g1`, `PROTOKOLL_DOK_g2`,
   freiwillig `PROTOKOLL_LINK_<gruppe_id>`, `OC_KONTO_<gruppe_id>`, `KONTO_STAND_<gruppe_id>` (nur vom Skript), `CLOUD_LINK_<gruppe_id>`, `SIGNAL_LINK`;
-  seit Etappe 13 `GRUPPEN_ORDNER`, `ADMIN_GRUPPE`, `ADMIN_NAME` und `antraege_tag` (nur vom Skript: Zähler der Anträge heute).
+  seit Etappe 13 `GRUPPEN_ORDNER`, `ADMIN_GRUPPE`, `ADMIN_NAME` und `antraege_tag` (nur vom Skript: Zähler der Anträge heute);
+  seit 1.4.1 `PIN_GEHEIMNIS` (legt das Skript an, nie löschen), `ADMIN_EMAIL` (Adresse nie ins Repo) und `meldung_<gruppe_id>` (nur vom Skript).
 - **Editor-Funktionen:** `formatieren` (Schema.gs); `aufraeumenTesten`, `aufraeumen` (löscht `geloescht=TRUE` älter als 90 Tage,
   Log älter als 180 Tage, alte Kapazitäten), `testdatenListe` (Aufraeumen.gs); `setupGeheimnis`, `setupPins` (Setup.gs);
   Tests `testenTermine`, `testenTermineSicher`, `testenProtokollDok`, `testenProtokollAnhaengen`, `testenTeam`, `testenWiki`, `testenWikiSicher`,
-  `testenFotoOrdner`, `testenFotoSchreiben`, `testenRechte` (Auth.gs, Rechte je Gruppe und Token), `testenAntrag` (Antrag.gs, Regeln für Anträge, schreibt nichts), `gruppeFreischalten` (Antrag.gs, auch im Sheet-Menü „AktionsDeck“), `messenSkript` (Werkzeuge.gs, misst Laufzeiten, schreibt nichts),
+  `testenFotoOrdner`, `testenFotoSchreiben`, `testenRechte` (Auth.gs, Rechte je Gruppe und Token), `testenZugang` (Auth.gs, Ablaufdatum und Form der PINs), `testenMeldung` (Auth.gs, Test-E-Mail, holt die Erlaubnis zum Senden), `testenAntrag` (Antrag.gs, Regeln für Anträge, schreibt nichts), `gruppeFreischalten` (Antrag.gs, auch im Sheet-Menü „AktionsDeck“), `messenSkript` (Werkzeuge.gs, misst Laufzeiten, schreibt nichts),
   `fehlendeTabsAnlegen` (Werkzeuge.gs, seit 1.3.2: legt fehlende Tabs mit Spaltenköpfen an, meldet fehlende Spalten in vorhandenen Tabs), `tabsSortieren` und `tabsSortierenAZ` (Werkzeuge.gs, ordnen die Tabs nach Wichtigkeit oder Alphabet und färben sie je Bereich; ein neuer Tab gehört in `TAB_BEREICHE`), `kontoTesten`, `kontoAbrufen`, `kontoAusloeserEinrichten`.
 - **Zwischenspeicher (IndexedDB)** `ladeMitCache(key, ladeFn, anzeigen, zuerstCache)`, Schlüssel `<gruppe_id>:<name>`: todos, projekteliste, startextra,
   startmobi, startfuerdich, projekte, kalender, protokoll, reden, team, wiki, gruppeinfo, uebersicht. Öffentlich: `oeffentlich:termine`,
   `oeffentlich:wiki`, `oeffentlich:wiki:<gruppe>:<adresse>`. `cacheSet` speichert Gruppendaten nur, solange das Gerät bei dieser Gruppe angemeldet ist (seit 1.4.0). Ältere Zwischenspeicher können neue Felder noch nicht enthalten: in `zeigen()` Fehlendes ergänzen.
 - **Im Gerät (localStorage, `js/store.js`):** `aktionsdeck_session`, `aktionsdeck_name`, `aktionsdeck_gruppen`, `aktionsdeck_besuch_…` (Was ist neu?), `aktionsdeck_name_vorher`, `aktionsdeck_teamhinweis_<gruppe_id>`,
-  `aktionsdeck_darstellung`, Entwürfe `aktionsdeck_entwurf_protokoll_<gruppe_id>`, `…_rede_<gruppe_id>`, `…_wiki_<gruppe_id>`.
+  `aktionsdeck_darstellung`, `aktionsdeck_geraet_<gruppe_id>` (seit 1.4.1, bleibt nach dem Abmelden), Entwürfe `aktionsdeck_entwurf_protokoll_<gruppe_id>`, `…_rede_<gruppe_id>`, `…_wiki_<gruppe_id>`.
   Abmelden löscht Sitzung und Zwischenspeicher, eine Anmeldung bei einer anderen Gruppe löscht den Zwischenspeicher auch; der Knopf „Abmelden“ löscht außerdem die Entwürfe (vorher Warnung). Die Darstellung bleibt.
 - **Service Worker** (`sw.js`): App-Dateien zuerst aus dem Netz, sonst Zwischenspeicher (`aktionsdeck-<VERSION>`). Daten nicht im Service Worker.
   Nur Dateien im App-Ordner, gespeichert ohne `?…`; offline gibt es `index.html` nur für Seitenaufrufe.
@@ -587,6 +590,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 16.6 (1.3.7): Abschluss, Plan eingearbeitet und gelöscht, Anleitung ergänzt.
 - **Etappe 17** (seit 1.4.0, 24.12.2026): Sicherheit und Datenschutz, Plan nur in den Projektdateien.
   - 17.1 (1.4.0): Texte zu Umfragen und Datenschutz, Gerätespeicher nach dem Abmelden, Name nur bei Aufrufen mit Anmeldung, kaputte Links.
+  - 17.2 (1.4.1): Anmeldung (bekannte Geräte, längere PINs, E-Mail bei Sperre, Ablaufdatum) und sicheres Speichern im Skript.
 
 ---
 

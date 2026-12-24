@@ -147,7 +147,11 @@ function listeFuerGruppe(tab, gid, seit) {
     if (String(z.gruppe_id) !== String(gid)) return false;
     if (seit) return String(z.geaendert_am) >= seit;   // inkl. gelöschter, damit die App sie entfernen kann
     return !truthy(z.geloescht);
-  }).map(sauber);
+  }).map(function (z) {
+    // Seit 1.4.1: Von Gelöschtem nur, dass es gelöscht ist, nicht den Inhalt
+    if (truthy(z.geloescht)) return { id: z.id, gruppe_id: z.gruppe_id, geaendert_am: z.geaendert_am, geloescht: true };
+    return sauber(z);
+  });
 }
 
 function aktionList(ctx, p) {

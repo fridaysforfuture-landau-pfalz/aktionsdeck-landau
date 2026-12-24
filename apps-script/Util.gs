@@ -115,8 +115,22 @@ function sha256(text) {
   return hex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8));
 }
 
+// Prüfwert eines PINs. Seit 1.4.1 mit einem eigenen Geheimnis aus den Skripteigenschaften (PIN_GEHEIMNIS), Vorsatz "h2:".
+// Ältere Prüfwerte (ohne Vorsatz) gelten weiter, bis die Gruppe einen neuen PIN bekommt.
+var PIN_VORSATZ = 'h2:';
+
 function pinHash(salt, pin) {
-  return sha256(salt + ':' + pin);
+  var geheimnis = PropertiesService.getScriptProperties().getProperty('PIN_GEHEIMNIS');
+  if (!geheimnis) fehler('intern', 'PIN_GEHEIMNIS fehlt in den Skripteigenschaften. Bitte neue PINs setzen (setupPins).');
+  return PIN_VORSATZ + hex(Utilities.computeHmacSha256Signature(salt + ':' + pin, geheimnis));
+}
+
+// Passt der PIN zur Zeile z aus dem Tab "Zugang"?
+function pinPasst(z, pin) {
+  if (!z.pin_salt || !z.pin_hash) return false;
+  var salt = String(z.pin_salt);
+  var neu = String(z.pin_hash).indexOf(PIN_VORSATZ) === 0;
+  return gleich(neu ? pinHash(salt, pin) : sha256(salt + ':' + pin), z.pin_hash);
 }
 
 function gleich(a, b) {
@@ -133,14 +147,21 @@ function signiere(text) {
   return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(text, geheimnis));
 }
 
-// Nur eine Änderung gleichzeitig
-function mitSperre(fn) {
+// Nur eine Änderung gleichzeitig. nurLog = true (seit 1.4.1): fn schreibt höchstens ins Log, der Zwischenspeicher bleibt gültig.
+function mitSperre(fn, nurLog) {
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); }
   catch (e) { fehler('beschaeftigt', 'Gerade ist viel los. Bitte gleich noch einmal versuchen.'); }
-  try { return fn(); }
-  finally {
-    merkenVergessen();   // 12.6: Wer schreibt, macht den Zwischenspeicher ungültig
+  try {
+    var ergebnis = fn();
+    // Seit 1.4.1: Erst alles wirklich ins Sheet schreiben, dann die Sperre freigeben (Empfehlung von Google)
+    SpreadsheetApp.flush();
+    return ergebnis;
+  } catch (err) {
+    try { SpreadsheetApp.flush(); } catch (e2) { /* der erste Fehler zählt */ }
+    throw err;
+  } finally {
+    if (!nurLog) merkenVergessen();   // 12.6: Wer schreibt, macht den Zwischenspeicher ungültig
     lock.releaseLock();
   }
 }
