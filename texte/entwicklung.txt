@@ -27,6 +27,7 @@ Jede Etappe beginnt mit einem Plan und Rückfragen. Nach jedem Schritt prüft ei
 
 Ab Version 1.0 steht hier jede neue Version mit einer kurzen Zeile, die neueste oben.
 
+- **1.4.3** (24.12.2026): Das Aufräumen läuft einmal im Monat von selbst. Es entfernt alte Namen aus der Ausleihe und Fotos, die niemand mehr braucht. Mit einem Eintrag gehen auch seine Kommentare.
 - **1.4.2** (24.12.2026): Umfragen ohne „namentlich“ sind jetzt wirklich anonym. Dafür lässt sich eine anonyme Stimme nicht mehr ändern.
 - **1.4.1** (24.12.2026): Die Anmeldung ist besser geschützt. Neue PINs haben mindestens 12 Zeichen, und wer schon einmal angemeldet war, wird von falschen PINs anderer nicht mehr ausgesperrt.
 - **1.4.0** (24.12.2026): Mehr Klarheit beim Datenschutz: Umfragen sagen genau, was gespeichert wird, und der Datenschutztext ist vollständiger. Auf öffentlichen Seiten schickt die App deinen Namen nicht mehr mit.

@@ -227,7 +227,7 @@ export function zeigeEintrag(o) {
     el('div', { class: 'team-neue-rolle' }, neueRolle, knopfRolle),
     el('h3', { text: 'Name und Notiz' }),
     el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Name' }), name),
-    el('p', { class: 'leise', text: 'Ein neuer Name wird auch in ToDos, Meilensteinen, Mobi-Beiträgen und Umfrage-Antworten geändert.' }),
+    el('p', { class: 'leise', text: 'Ein neuer Name wird auch in ToDos, Meilensteinen, Mobi-Beiträgen, Umfrage-Antworten und in der Ausleihe geändert.' }),
     el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Notiz (freiwillig, kurz)' }), notiz),
     el('p', { class: 'leise', text: DATENSCHUTZ }),
     el('label', { class: 'formfeld-bool' }, dabei, el('span', { text: 'Dabei (ohne Haken = Pause: Die Karte steht unten und zählt nicht im Berg)' })),
@@ -242,7 +242,7 @@ export function zeigeEintrag(o) {
     if (neuName.length < 2) { fehlerP.textContent = 'Bitte einen Namen mit mindestens 2 Zeichen.'; name.focus(); return; }
     const umbenannt = neuName !== txt(p.name);
     if (umbenannt && !window.confirm('Aus „' + txt(p.name) + '“ wird „' + neuName + '“.\n\n' +
-      'Der Name wird auch in ToDos, Meilensteinen, Mobi-Beiträgen und Umfrage-Antworten geändert. Weiter?')) return;
+      'Der Name wird auch in ToDos, Meilensteinen, Mobi-Beiträgen, Umfrage-Antworten und in der Ausleihe geändert. Weiter?')) return;
     knopfP.disabled = true;
     try {
       const r = await api('update', {

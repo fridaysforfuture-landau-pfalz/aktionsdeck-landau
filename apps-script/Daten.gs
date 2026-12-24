@@ -140,6 +140,29 @@ function schreibeSpalten(t, zeilen, felder) {
   });
 }
 
+// Kommentare weich mitlöschen (innerhalb der Sperre). bezuege = { todo: [Zeilen], mobi: [Zeilen], … } (seit 1.4.3)
+function kommentareLoeschen(ctx, bezuege, zeit, anzeige) {
+  var ids = {};
+  Object.keys(bezuege).forEach(function (art) {
+    bezuege[art].forEach(function (z) { ids[art + '|' + z.id] = true; });
+  });
+  if (!Object.keys(ids).length) return 0;
+  return mitloeschen(ctx, 'Kommentare', function (r) { return ids[textVon(r.bezug_art) + '|' + r.bezug_id] === true; }, zeit, anzeige);
+}
+
+// Passende Zeilen eines Tabs weich löschen (nur eigene Gruppe). Gibt die Anzahl zurück.
+function mitloeschen(ctx, tab, passt, zeit, anzeige) {
+  var t = lies(tab);
+  pruefeKopf(tab, t.kopf);
+  var weg = t.zeilen.filter(function (r) {
+    return String(r.gruppe_id) === String(ctx.gruppe_id) && !truthy(r.geloescht) && passt(r);
+  });
+  if (!weg.length) return 0;
+  schreibeSpalten(t, weg, { geloescht: true, geaendert_am: zeit, geaendert_von: schuetzen(anzeige) });
+  protokoll(ctx, 'delete', tab, weg.map(function (r) { return r.id; }), anzeige);
+  return weg.length;
+}
+
 // ---- Lesen ----
 
 function listeFuerGruppe(tab, gid, seit) {
@@ -341,6 +364,11 @@ function aktionDelete(ctx, p) {
     // Wiki: Seite gelöscht = ihre Kommentare gehen mit
     wikiKaskade(ctx, tab, z, zeit, anzeige);
 
+    // Seit 1.4.3: ToDo oder Rede gelöscht = ihre Kommentare gehen mit, Umfrage gelöscht = ihre Stimmen
+    if (tab === 'ToDos') kommentareLoeschen(ctx, { todo: [z] }, zeit, anzeige);
+    if (tab === 'Reden') kommentareLoeschen(ctx, { rede: [z] }, zeit, anzeige);
+    if (tab === 'Umfragen') mitloeschen(ctx, 'Umfrage_Antworten', function (r) { return String(r.umfrage_id) === String(z.id); }, zeit, anzeige);
+
     // Meilenstein gelöscht: seine ToDos bleiben, verlieren nur den Verweis
     if (tab === 'Meilensteine') {
       var td = lies('ToDos');
@@ -427,6 +455,8 @@ function aktionProjektLoeschen(ctx, p) {
       schreibeSpalten(tabs[tab], liste, felder);
       protokoll(ctx, 'delete', tab, liste.map(function (r) { return r.id; }), anzeige);
     });
+    // Seit 1.4.3: Kommentare an den ToDos und Beiträgen des Projekts (ohne eigene projekt_id)
+    gezaehlt.Kommentare += kommentareLoeschen(ctx, { todo: treffer.ToDos, mobi: treffer.Mobi_Plan }, zeit, anzeige);
     schreibeSpalten(pt, [z], felder);
     protokoll(ctx, 'delete', 'Projekte', [z.id], anzeige);
 

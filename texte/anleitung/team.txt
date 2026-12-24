@@ -34,7 +34,7 @@ Alle Angaben sieht nur deine Gruppe mit dem Gruppen-PIN. Nichts davon ist öffen
 
 ## Namen ändern
 
-Änderst du deinen Namen auf deiner Karte, ändert die App ihn auch in ToDos, Meilensteinen, Mobi-Beiträgen und Umfrage-Antworten. Protokolle und Reden bleiben, wie sie sind. Änderst du oben nur „Name ändern“, fragt der Reiter Team, ob deine Karte mit umbenannt werden soll.
+Änderst du deinen Namen auf deiner Karte, ändert die App ihn auch in ToDos, Meilensteinen, Mobi-Beiträgen, Umfrage-Antworten und in der Ausleihe. Protokolle und Reden bleiben, wie sie sind. Änderst du oben nur „Name ändern“, fragt der Reiter Team, ob deine Karte mit umbenannt werden soll.
 
 ## Austragen und Datenschutz
 

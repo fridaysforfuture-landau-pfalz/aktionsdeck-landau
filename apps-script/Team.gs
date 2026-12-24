@@ -9,7 +9,7 @@
 //   höchstens 183 Tage). Wird nur angelegt oder gelöscht, nicht geändert.
 // - Person gelöscht: ihre Kapazitäts-Angaben gehen mit. Rolle gelöscht: sie wird bei allen Personen ausgetragen.
 // - Name einer Person geändert: der Name wird auch in ToDos, Meilensteinen, Mobi-Beiträgen (verantwortlich)
-//   und Umfrage-Antworten (person) ersetzt. Protokolle, Reden und das Log bleiben, wie sie sind.
+//   Umfrage-Antworten und in der Ausleihe (person, seit 1.4.3) ersetzt. Protokolle, Reden und das Log bleiben, wie sie sind.
 
 var TEAM_MAX_ROLLEN = 12;
 var TEAM_MAX_TAGE = 183;
@@ -17,7 +17,8 @@ var TEAM_UMBENENNEN = {
   ToDos: 'verantwortlich',
   Meilensteine: 'verantwortlich',
   Mobi_Plan: 'verantwortlich',
-  Umfrage_Antworten: 'person'
+  Umfrage_Antworten: 'person',
+  Ausleihe: 'person'
 };
 
 // "id1\nid2" -> ['id1', 'id2'] (Zeilenumbruch, Komma und Strichpunkt trennen)

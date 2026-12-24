@@ -369,7 +369,7 @@ export async function render(container, ctx) {
   async function loeschen(m) {
     const frage = '„' + String(m.name) + '“ wirklich löschen? ' +
       'Das Material verschwindet aus der Liste. Die Ausleihe-Einträge bleiben erhalten. ' +
-      (String(m.foto_id || '').trim() ? 'Das Foto bleibt in Google Drive liegen. ' : '') +
+      (String(m.foto_id || '').trim() ? 'Das Foto bleibt noch einige Monate in Google Drive, bis zum Aufräumen. ' : '') +
       'Tipp: Zum Ausblenden reicht es, „Aktiv“ abzuhaken.';
     if (!window.confirm(frage)) return;
     try {

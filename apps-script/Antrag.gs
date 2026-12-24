@@ -180,6 +180,7 @@ function antraegeFuerAdmin(ctx, p) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('AktionsDeck')
     .addItem('Gruppe freischalten', 'gruppeFreischalten')
+    .addItem('Person entfernen', 'personEntfernen')   // Personen.gs, seit 1.4.3
     .addToUi();
 }
 
