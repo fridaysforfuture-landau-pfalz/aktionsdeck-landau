@@ -2,11 +2,11 @@
 
 ## Ansichten
 
-Die Liste zeigt die kommenden Termine nach Monaten. Im Monat siehst du einen ganzen Monat auf einen Blick. Tippst du auf einen Tag, zeigt die App alle Termine dieses Tages. Die Woche zeigt Montag bis Sonntag. Am Handy stehen die Knöpfe für Liste, Monat und Woche direkt über dem Kalender. Der Aktionskalender zeigt die öffentlichen Termine aller Gruppen. Oben wählst du einen Veranstalter und ob die Termine nach Veranstalter oder nach Datum sortiert sind. Mit dem Filter-Symbol neben der Suche blendest du einzelne Arten von Terminen ein und aus.
+Oben wählst du zwischen „Unser Kalender“ und „Aktionskalender“. Unser Kalender hat drei Ansichten. Die Liste zeigt die kommenden Termine nach Monaten. Im Monat siehst du einen ganzen Monat auf einen Blick. Tippst du auf einen Tag, zeigt die App alle Termine dieses Tages. Die Woche zeigt Montag bis Sonntag. Der Trichter neben der Suche blendet einzelne Arten von Terminen ein und aus. Im Archiv stehen die vergangenen Termine. Der Aktionskalender zeigt die öffentlichen Termine aller Gruppen. Dort wählst du einen Veranstalter und ob die Termine nach Veranstalter oder nach Datum sortiert sind.
 
 ## Veranstaltungen
 
-Mit „+ Veranstaltung“ legst du einen Termin an. Du gibst Titel, Datum (auch über mehrere Tage), Uhrzeit, Ort, Beschreibung, Link und Farbe an. Dazu wählst du, ob er intern ist (nur für die Gruppe) oder extern (zum Beispiel eine Demo). Externe Veranstaltungen kannst du veröffentlichen. Dann stehen sie bei den öffentlichen Terminen und im Kalender-Abo.
+Mit „+ Neu“ legst du einen Termin an, ganz neu oder aus einer Vorlage. Du gibst Titel, Datum (auch über mehrere Tage), Uhrzeit, Ort, Beschreibung, Link und Farbe an. Dazu wählst du, ob er intern ist (nur für die Gruppe) oder extern (zum Beispiel eine Demo). Externe Veranstaltungen kannst du veröffentlichen. Dann stehen sie bei den öffentlichen Terminen und im Kalender-Abo.
 
 Für Termine, die oft wiederkommen, wie das Plenum, gibt es Vorlagen. Bei einer Veranstaltung findest du außerdem die Knöpfe „In Mobi einplanen“ und „Protokoll schreiben“.
 
