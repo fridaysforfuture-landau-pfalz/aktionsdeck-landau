@@ -1,6 +1,6 @@
 # Plan Etappe 18: Optimierung des Layouts
 
-Stand: 25.12.2026, App-Version 1.5.6.
+Stand: 25.12.2026, App-Version 1.5.7.
 
 **Ziel (Wunsch der Person, 25.12.2026):** Alle Funktionen bleiben, aber es sind weniger Knöpfe und Filter auf einmal zu sehen.
 **Ablauf:** Seite für Seite. Je Seite: Vorschlag mit Bildern, besprechen, bestätigen, dann ein Pull Request. Sheet und Skript bleiben unverändert.
@@ -21,7 +21,7 @@ Stand: 25.12.2026, App-Version 1.5.6.
 | 18.4 | Material | 4 Knöpfe, Suche, 3 Auswahlfelder | bestätigt am 25.12.2026, gebaut (1.5.4) |
 | 18.5 | Kalender | bis zu 10 Häkchen am PC, mehrere Knopfreihen | bestätigt am 25.12.2026, gebaut (1.5.5) |
 | 18.5b | Karte in Mobi | „+ Ort“ in die Zeile der Überschrift, alles unter der Karte neu ordnen | bestätigt am 25.12.2026, gebaut (1.5.6) |
-| 18.6 | Start | sehr lang am Handy, viele kleine Knöpfe, leere Lücken | offen |
+| 18.6 | Start | sehr lang am Handy, viele kleine Knöpfe, leere Lücken | bestätigt am 25.12.2026, gebaut (1.5.7) |
 | 18.7 | Dokumentation, Team, Wiki | Umschalter sehen verschieden aus, Auswahlfelder | offen |
 | 18.8 | Seitenleiste am PC und „Mehr“ | Team, Wiki, Cloud rutschen am PC in „Mehr“ | offen |
 | 18.9 | Allgemein, nach allen Reitern | Hinweis „Neue Version“ breiter, möglichst über den ganzen Bildschirm; Wischen nach links und rechts wechselt den Reiter | Wunsch der Person vom 25.12.2026 |
@@ -75,6 +75,15 @@ Stand: 25.12.2026, App-Version 1.5.6.
 - Route: ein Kasten mit Titel, Menge und Strecke, darin „Kopieren“, „Speichern“ (oder „Löschen“) und „Andere Route“ in einer Reihe. Gespeicherte Runden zum Aufklappen darüber.
 - Orte: die Auswahl steht neben der Überschrift „Orte“.
 - „Andere Route“: kürzeres Formular, Material ohne Ort wird nicht angeboten.
+
+## 18.6 Start (bestätigt mit Änderungen)
+
+- Oben „+ Umfrage“, „+ Mitteilung“ und die Glocke im Stil der anderen Reiter, am Handy neben dem Logo. „+ Neu“ und „Archiv“ stehen dort nicht (Wunsch der Person).
+- „Archiv (n)“ ist ein kleiner Link unter Umfragen und Schwarzem Brett, damit beendete Umfragen und gelöste Mitteilungen erreichbar bleiben.
+- Schwarzes Brett: ein Stift statt „Lösen“ und „Bearbeiten“. Gelöst wird im Fenster mit „Angeheftet“.
+- Projekte, ToDos, TOPs: ein Pfeil rechts in der Überschrift führt zum Reiter. „Alle aufklappen“ ist ein Symbol daneben.
+- Pinnwand: „Senden“ neben dem Textfeld, Nadel und Papierkorb statt Knöpfen mit Text.
+- Nicht gewünscht: „Beenden“ nur im Fenster, kürzere Schalter in den Projekten, „Erledigte anzeigen“ unter der Liste.
 
 ## 18.9 Allgemein, nach allen Reitern
 

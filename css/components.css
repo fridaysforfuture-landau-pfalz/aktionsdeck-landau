@@ -974,6 +974,40 @@ p.notiz.erledigt {
   flex-wrap: wrap;
 }
 .dash-kopf h1 { margin: 0; }
+
+/* Ruhige Symbole in Kacheln (seit 1.5.7): Pfeil zum Reiter, auf- und zuklappen, Stift, Nadel, Papierkorb */
+.symbol-knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.symbol-knopf[hidden] { display: none; }
+.symbol-knopf:hover { background: var(--gruen-hell); }
+.symbol-knopf:focus-visible { outline: 2px solid var(--gruppe); }
+
+/* Archiv: kleiner Link unter Umfragen und Schwarzem Brett */
+.start-archiv {
+  display: block;
+  min-height: 44px;
+  margin: -8px 0 4px auto;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--text-leise);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.start-archiv[hidden] { display: none; }
 .dash-logo {
   width: 56px;
   height: 56px;
@@ -981,6 +1015,7 @@ p.notiz.erledigt {
   object-fit: contain;
 }
 .dash-raster {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 12px;
 }
@@ -1017,25 +1052,19 @@ p.notiz.erledigt {
 .dash-kachel-kopf {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-bottom: 8px;
+  gap: 4px 8px;
+  margin-bottom: 4px;
 }
 .dash-kachel-titel {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 4px 8px;
 }
-.dash-kachel-kopf h2 { margin: 0; }
-.dash-kachel-titel a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 600;
-}
-.dash-kachel-kopf .formfeld-bool { font-size: 14px; }
+.dash-kachel-kopf h2, .dash-kachel-titel h2 { margin: 0; }
+.dash-kachel-titel h2 { flex: 1; min-width: 0; }
+.dash-kachel-titel a.knopf { font-weight: 600; }
+.dash-pfeil { margin-right: -8px; }
+.dash-kachel-kopf .formfeld-bool { font-size: 14px; margin-left: auto; min-width: 0; }
 
 /* ToDo-Zeile mit Kästchen */
 .dash-zeile {
@@ -1048,7 +1077,7 @@ p.notiz.erledigt {
 .dash-zeile .dash-todo { flex: 1; min-width: 0; border-bottom: 0; }
 
 /* Start-Kachel Projekte */
-.dash-projekt-liste { display: grid; margin-top: 8px; }
+.dash-projekt-liste { display: grid; margin-top: 4px; }
 .dash-projekt {
   display: grid;
   gap: 4px;
@@ -1063,7 +1092,6 @@ p.notiz.erledigt {
 .dash-projekt:focus-visible { outline: 2px solid var(--gruppe); }
 
 /* Start-Kachel Projekte: Schalter "ToDos (n offen)" */
-.dash-projekt-knopf { margin: 8px 0 4px; }
 .dash-projekt-block { border-bottom: 1px solid var(--rand); }
 .dash-projekt-block:last-of-type { border-bottom: 0; }
 .dash-projekt-block .dash-projekt { border-bottom: 0; }
@@ -1150,14 +1178,21 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 6px 12px;
 }
 .mitteilung p { margin: 6px 0 0; }
+.mitteilung-kopf .umfrage-titel { min-width: 0; }
+.mitteilung-knoepfe { display: flex; align-items: center; gap: 4px; flex: none; margin: -6px -8px -6px 0; }
 
 /* Kommentare und Pinnwand */
 .start-pinnwand { margin-top: 12px; border-top: 5px solid var(--gruppe); }
 .start-pinnwand .kommentare h3 { margin-top: 0; font-size: 18px; }
+.kommentare-kompakt .kommentar-form { grid-template-columns: 1fr auto; align-items: end; }
+.kommentare-kompakt .fehler:empty { display: none; }
+/* Text links, Symbole rechts daneben */
+.kommentare-kompakt .kommentar { grid-template-columns: 1fr auto; column-gap: 8px; }
+.kommentare-kompakt .kommentar > .notiz { grid-column: 1; min-width: 0; }
+.kommentar-symbole { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: flex; }
 
 /* Start: Knöpfe in der Zeile mit "Hallo ..." (Handy: darunter, links) */
 .dash-kopf .kopf-knoepfe { margin-left: auto; }
@@ -1223,7 +1258,6 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
   cursor: pointer;
   color: var(--text-leise);
 }
-.dash-tops-titel > .knopf:last-child { margin-left: auto; }
 .fuer-dich { margin-bottom: 16px; border-left: 4px solid var(--gruppe); }
 .fuer-dich .dash-kachel-titel { margin-bottom: 4px; }
 .fuer-dich-zeile a.dash-todo { color: inherit; text-decoration: none; }
@@ -1233,21 +1267,15 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 .fuer-dich .leise { color: var(--fuer-dich-text); }
 
 @media (max-width: 599px) {
-  /* Handy: Knöpfe der Projekte unter dem Titel, linksbündig */
-  .dash-kopf .kopf-knoepfe { margin-left: 0; width: 100%; flex-wrap: wrap; gap: 6px; }   /* Umbruch nur bei Platzmangel */
-  .dash-kopf .kopf-knoepfe .knopf {
-    flex: 1;
-    min-width: 0;
-    padding: 0 6px;
-    font-size: 14px;
-    white-space: nowrap;
-  }
-  .dash-kopf .kopf-knoepfe .knopf.glocke { flex: none; padding: 0 10px; font-size: 18px; }
+  /* Handy: Logo und Knöpfe in einer Zeile, darunter „Hallo …“ */
+  .dash-kopf { gap: 8px; }
+  .dash-kopf h1 { order: 1; width: 100%; }
+  .dash-kopf .kopf-knoepfe { gap: 6px; }
+  .dash-kopf .kopf-knoepfe .knopf { padding: 0 10px; font-size: 14px; white-space: nowrap; }
+  .dash-kopf .kopf-knoepfe .knopf.glocke { font-size: 18px; }
 }
 
 @media (max-width: 959px) {
-  .dash-tops-titel { flex-wrap: wrap; gap: 8px; }   /* Bricht nur um, wenn der Platz nicht reicht */
-  .dash-tops-titel h2 { flex: none; }
   .dash-tops-titel .knopf { padding: 0 10px; font-size: 13px; white-space: nowrap; }
 }
 
@@ -1255,7 +1283,7 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
   .dash-raster { grid-template-columns: repeat(2, 1fr); }
 
   /* Höhe kommt von der Kachel Projekte (gleiche Zeile im Raster), mindestens 340 px */
-  .dash-projekte { min-height: 480px; }
+  .dash-projekte { min-height: 540px; }
   .dash-rechts { display: flex; flex-direction: column; height: 0; min-height: 100%; }
 
   /* Eine Kachel ganz gezeigt: Spalte wächst mit, die andere bleibt kurz */
