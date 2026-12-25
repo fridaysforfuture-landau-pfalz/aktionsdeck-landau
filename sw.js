@@ -3,7 +3,7 @@
 // Eine neue Version lädt im Hintergrund und wartet, bis die App „Jetzt neu laden“ schickt (js/app.js).
 // Daten der API liegen nicht hier, sondern in IndexedDB (js/cache.js).
 
-const VERSION = '1.3.0';
+const VERSION = '1.6.0';
 const CACHE = 'aktionsdeck-' + VERSION;
 
 const HUELLE = [
@@ -36,6 +36,7 @@ const HUELLE = [
   'js/ui/druck.js',
   'js/ui/darstellung.js',
   'js/ui/fenster.js',
+  'js/ui/filter.js',
   'js/ui/fokus.js',
   'js/ui/signal.js',
   'js/ui/balken.js',
@@ -86,6 +87,15 @@ const HUELLE = [
   'js/views/mobi-sammlung.js',
   'js/views/mobi-todo.js',
   'js/views/mobi-zeitstrahl.js',
+  'js/views/mobi-karte.js',
+  'js/views/karte-runde.js',
+  'js/views/karte-route.js',
+  'js/views/karte-haken.js',
+  'js/views/karte-wege.js',
+  'js/ui/karte.js',
+  'js/ui/unterreiter.js',
+  'js/ui/wischen.js',
+  'js/karte-arten.js',
   'js/views/protokoll.js',
   'js/views/protokoll-rechnen.js',
   'js/views/protokoll-eintrag.js',

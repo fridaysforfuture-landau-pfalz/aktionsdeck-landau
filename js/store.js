@@ -23,6 +23,18 @@ export function clearSession() {
   try { localStorage.removeItem(KEY); } catch (e) { /* ignorieren */ }
 }
 
+// Merkzeichen „dieses Gerät war schon einmal angemeldet“ je Gruppe (seit 1.4.1). Kommt vom Skript und ersetzt nie den PIN.
+// Bleibt nach dem Abmelden, damit falsche PINs von anderen dieses Gerät nicht aussperren.
+const GERAET_KEY = 'aktionsdeck_geraet_';
+
+export function getGeraet(gruppeId) {
+  try { return localStorage.getItem(GERAET_KEY + gruppeId) || ''; } catch (e) { return ''; }
+}
+
+export function setGeraet(gruppeId, wert) {
+  try { localStorage.setItem(GERAET_KEY + gruppeId, String(wert)); } catch (e) { /* ignorieren */ }
+}
+
 // Anzeigename bleibt auch nach dem Abmelden auf dem Gerät
 export function getName() {
   try { return (localStorage.getItem(NAME_KEY) || '').trim(); } catch (e) { return ''; }

@@ -18,8 +18,9 @@
 //   ADMIN_NAME darf mehrere Namen enthalten, getrennt durch Komma. Der Anzeigename ist nicht geschützt: darum nur Name und Abkürzung.
 
 var ANTRAG_GUELTIG_MS = 10 * 60 * 1000;
-var ANTRAG_MAX_OFFEN = 5;
-var ANTRAG_MAX_TAG = 5;
+// Seit 1.4.4 höher: So kann eine Person mit Unsinn nicht so leicht alle Plätze belegen.
+var ANTRAG_MAX_OFFEN = 20;
+var ANTRAG_MAX_TAG = 10;
 
 function antragZufall(von, bis) {
   return von + Math.floor(Math.random() * (bis - von + 1));
@@ -40,10 +41,15 @@ function aktionGruppeBeantragen(p) {
   antragAufgabePruefen(p);
 
   // Unsichtbares Feld ausgefüllt: Das war ein Roboter. Er bekommt dieselbe Antwort, es wird aber nichts gespeichert.
-  if (textVon(p.falle) !== '') return { gespeichert: true };
+  var signatur = String(p.schluessel).split('.')[1];
+  if (textVon(p.falle) !== '') {
+    aufgabeVerbraucht(signatur);   // Signal.gs
+    return { gespeichert: true };
+  }
 
   var d = antragDaten(p);
   return mitSperre(function () {
+    aufgabeFrisch(signatur);   // noch einmal in der Sperre: Dieselbe Aufgabe geht nie zweimal
     var antraege = lies('Antraege');
     pruefeKopf('Antraege', antraege.kopf);
     var offen = antraege.zeilen.filter(function (z) { return textKlein(z.status) === 'offen'; });
@@ -73,6 +79,7 @@ function aktionGruppeBeantragen(p) {
       return schuetzen(zeile.hasOwnProperty(sp) ? zeile[sp] : '');
     })]);
     antragTagZaehlen(tag);
+    aufgabeVerbraucht(signatur);   // erst jetzt: Nach einem Tippfehler im Formular gilt dieselbe Aufgabe weiter
     protokoll({ gruppe_id: '' }, 'antrag', 'Antraege', [zeile.antrag_id], d.name);
     return { gespeichert: true };
   });
@@ -82,11 +89,13 @@ function aktionGruppeBeantragen(p) {
 function antragAufgabePruefen(p) {
   var teile = String(p.schluessel || '').split('.');
   var antwort = String(p.antwort).trim();
-  if (teile.length !== 2 || !/^\d{13}$/.test(teile[0]) || !/^\d{1,2}$/.test(antwort)) {
+  if (teile.length !== 2 || !/^\d{13}$/.test(teile[0]) || !/^[\w=-]{20,100}$/.test(teile[1]) || !/^\d{1,2}$/.test(antwort)) {
     fehler('ungueltig', 'Die Rechenaufgabe ist ungültig. Bitte neu laden.');
   }
   if (Number(teile[0]) < Date.now()) fehler('abgelaufen', 'Die Rechenaufgabe ist abgelaufen. Hier ist eine neue.');
+  aufgabeFrisch(teile[1]);
   if (!gleich(signiere('antrag|' + teile[0] + '|' + Number(antwort)), teile[1])) {
+    aufgabeVerbraucht(teile[1]);
     fehler('falsch', 'Das Ergebnis stimmt leider nicht. Hier ist eine neue Aufgabe.');
   }
 }
@@ -180,6 +189,7 @@ function antraegeFuerAdmin(ctx, p) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('AktionsDeck')
     .addItem('Gruppe freischalten', 'gruppeFreischalten')
+    .addItem('Person entfernen', 'personEntfernen')   // Personen.gs, seit 1.4.3
     .addToUi();
 }
 
@@ -212,18 +222,21 @@ function antragText(a) {
 }
 
 function antragFreischaltenFragen(ui, a) {
-  var r1 = ui.prompt('PIN für ' + textVon(a.name), 'Mindestens ' + SETUP_MIN_PIN + ' Zeichen. Abbrechen = nichts tun.', ui.ButtonSet.OK_CANCEL);
+  var r1 = ui.prompt('PIN für ' + textVon(a.name), 'Tippe neu, dann denkt sich das Skript einen sicheren PIN aus.\nOder einen eigenen PIN mit mindestens ' + SETUP_MIN_PIN + ' Zeichen. Abbrechen = nichts tun.', ui.ButtonSet.OK_CANCEL);
   if (r1.getSelectedButton() !== ui.Button.OK) return;
-  var pin = r1.getResponseText().trim();
+  var erzeugt = textKlein(r1.getResponseText()) === 'neu';
+  var pin = pinAusEingabe_(r1.getResponseText());   // Setup.gs
   if (pin.length < SETUP_MIN_PIN) { ui.alert('Der PIN ist zu kurz (mindestens ' + SETUP_MIN_PIN + ' Zeichen). Es wurde nichts geändert.'); return; }
-  var r2 = ui.prompt('PIN wiederholen', 'Bitte den PIN noch einmal eintippen.', ui.ButtonSet.OK_CANCEL);
-  if (r2.getSelectedButton() !== ui.Button.OK) return;
-  if (r2.getResponseText().trim() !== pin) { ui.alert('Die beiden PINs sind nicht gleich. Es wurde nichts geändert.'); return; }
+  if (!erzeugt) {
+    var r2 = ui.prompt('PIN wiederholen', 'Bitte den PIN noch einmal eintippen.', ui.ButtonSet.OK_CANCEL);
+    if (r2.getSelectedButton() !== ui.Button.OK) return;
+    if (r2.getResponseText().trim() !== pin) { ui.alert('Die beiden PINs sind nicht gleich. Es wurde nichts geändert.'); return; }
+  }
 
   var e = antragFreischalten(textVon(a.antrag_id), pin);
   ui.alert(textVon(a.name) + ' (' + e.gruppe_id + ') ist freigeschaltet.',
     'Die Gruppe steht jetzt auf der Startseite (Abkürzung „' + textVon(a.kurzname) + '“).\n\n' +
-    e.ordner + '\n\nGib den PIN jetzt auf einem sicheren Weg an die Gruppe weiter.' +
+    e.ordner + '\n\nPIN: ' + pin + '\nEr wird nirgends im Klartext gespeichert. Gib den PIN jetzt auf einem sicheren Weg an die Gruppe weiter.' +
     (e.nochOffen ? '\n\nEs gibt noch ' + e.nochOffen + ' offene(n) Antrag/Anträge. Klicke dafür noch einmal auf „Gruppe freischalten“.' : ''),
     ui.ButtonSet.OK);
 }

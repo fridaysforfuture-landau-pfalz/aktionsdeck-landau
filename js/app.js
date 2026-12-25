@@ -150,11 +150,16 @@ function seiteFertig(nummer, schluessel, titel, bereich) {
   h1.focus({ preventScroll: true });
 }
 
+// Teil einer Adresse lesen. Ein kaputtes Prozentzeichen (z. B. #/g/%E0) bleibt stehen, statt die App anzuhalten (seit 1.4.0).
+function adressTeil(t) {
+  try { return decodeURIComponent(t); } catch (e) { return t; }
+}
+
 async function route() {
   const nummer = ++laufNummer;
   refreshFn = null;
   const container = document.getElementById('app');
-  const teile = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  const teile = location.hash.replace(/^#\/?/, '').split('/').map(adressTeil);
 
   const ctx = {
     ladeGruppen: ladeGruppen,
@@ -286,8 +291,8 @@ async function route() {
     ctx.tab = erlaubt.indexOf(teile[2]) >= 0 ? teile[2] : 'start';
     ctx.tabLabel = tabLabel(ctx.tab);
     // Unterpunkt, z. B. #/g/fff/projekte/<projekt-id>, #/g/fff/protokoll/rede:<id>, #/g/fff/team/<person-id> bzw. team/ich
-    // oder #/g/fff/wiki/<seiten-id> bzw. wiki/anleitung:<datei>
-    ctx.unter = ['projekte', 'protokoll', 'team', 'wiki'].indexOf(ctx.tab) >= 0 ? (teile[3] || '') : '';
+    // oder #/g/fff/wiki/<seiten-id> bzw. wiki/anleitung:<datei>, seit 1.3.0 auch #/g/fff/mobi/kalender (Unterreiter von Mobi)
+    ctx.unter = ['projekte', 'protokoll', 'team', 'wiki', 'mobi', 'kalender'].indexOf(ctx.tab) >= 0 ? (teile[3] || '') : '';
 
     const geruest = baueGeruest(container, ctx);
     ctx.detail = geruest.detail;

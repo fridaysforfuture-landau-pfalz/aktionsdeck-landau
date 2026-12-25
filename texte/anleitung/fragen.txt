@@ -20,11 +20,11 @@ Gelöschtes ist zuerst nur ausgeblendet. Ja. Die Personen mit Adminzugriff könn
 
 ## Wie ändere ich meinen Namen?
 
-Unten „Name ändern“. Bist du im Team eingetragen, ändere den Namen auf deiner Team-Karte, dann ändert die App ihn auch in deinen ToDos. Mehr dazu: [[Team]].
+Am Handy unter „Mehr“ und „Einstellungen“ mit dem Stift neben deinem Namen. Am PC klickst du unten links auf deinen Namen und dann auf „Name ändern“. Bist du im Team eingetragen, ändere den Namen auf deiner Team-Karte, dann ändert die App ihn auch in deinen ToDos. Mehr dazu: [[Team]].
 
 ## Wie stelle ich die App dunkel?
 
-Unter „Darstellung“ wählst du „Gerät“ (wie dein Gerät eingestellt ist), den weißen Punkt (hell) oder den schwarzen Punkt (dunkel). Am Handy steht das in „Mehr“ unter „Abmelden“, am PC unten in der Seitenleiste unter „Name ändern“ und „Abmelden“. Mit „Gerät“ (so ist es am Anfang) ist die App dunkel, wenn dein Handy oder PC auf dunkel steht. Die Einstellung gilt nur auf diesem Gerät, für alle Gruppen, und bleibt beim Abmelden erhalten. Gedruckt wird immer hell.
+Unter „Darstellung“ wählst du „Gerät“ (wie dein Gerät eingestellt ist), den weißen Punkt (hell) oder den schwarzen Punkt (dunkel). Am Handy steht das unter „Mehr“ und „Einstellungen“, am PC unten links hinter deinem Namen. Mit „Gerät“ (so ist es am Anfang) ist die App dunkel, wenn dein Handy oder PC auf dunkel steht. Die Einstellung gilt nur auf diesem Gerät, für alle Gruppen, und bleibt beim Abmelden erhalten. Gedruckt wird immer hell.
 
 ## Kann ich die App mit Tastatur oder Bildschirmleser bedienen?
 

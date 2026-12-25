@@ -133,7 +133,7 @@ var TAB_BEREICHE = [
   { name: 'Projekte', farbe: '#2f6fb3', tabs: ['Projekte', 'Meilensteine', 'Projekt_Material', 'Finanzen', 'Learnings', 'Kommentare', 'Ideen'] },
   { name: 'ToDos', farbe: '#1b7340', tabs: ['ToDos'] },
   { name: 'Material', farbe: '#c77c00', tabs: ['Material', 'Ausleihe'] },
-  { name: 'Mobi', farbe: '#d6249f', tabs: ['Mobi_Plan'] },
+  { name: 'Mobi', farbe: '#d6249f', tabs: ['Mobi_Plan', 'Karte_Orte', 'Karte_Runden'] },
   { name: 'Kalender', farbe: '#b3261e', tabs: ['Veranstaltungen', 'Termin_Vorlagen'] },
   { name: 'Dokumentation', farbe: '#6a4c93', tabs: ['Protokolle', 'TOPs', 'Reden'] },
   { name: 'Team', farbe: '#00838f', tabs: ['Personen', 'Gruppen_Rollen', 'Kapazitaet'] },
@@ -186,4 +186,33 @@ function tabsOrdnen_(vergleich, art) {
   var fehlen = Object.keys(farbeVon).filter(function (t) { return namen.indexOf(t) < 0; });
   if (fehlen.length) Logger.log('Diese Tabs gibt es im Sheet nicht: ' + fehlen.join(', '));
   Logger.log('Fertig. Daten und Spaltenköpfe sind unverändert.');
+}
+
+// ---- Fehlende Tabs anlegen (seit 1.3.2) ----
+// Im Editor ausführen: legt jeden Tab aus Schema.gs (SYSTEM und TABELLEN), den es im Sheet noch nicht gibt, neu an
+// und schreibt die Spaltenköpfe in Zeile 1. Vorhandene Tabs bleiben unverändert. Bei ihnen steht nur im Protokoll,
+// wenn Spaltenköpfe fehlen (die trägt man dann von Hand ein). Danach einmal formatieren() ausführen.
+function fehlendeTabsAnlegen() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var farbeVon = {};
+  TAB_BEREICHE.forEach(function (b) { b.tabs.forEach(function (t) { farbeVon[t] = b.farbe; }); });
+  var neu = [];
+  Object.keys(SYSTEM).concat(Object.keys(TABELLEN)).forEach(function (name) {
+    var spalten = spaltenListe(name);
+    var sh = ss.getSheetByName(name);
+    if (!sh) {
+      sh = ss.insertSheet(name, ss.getSheets().length);
+      sh.getRange(1, 1, 1, spalten.length).setValues([spalten]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+      if (farbeVon[name]) sh.setTabColor(farbeVon[name]);
+      neu.push(name);
+      return;
+    }
+    var breite = Math.max(1, sh.getLastColumn());
+    var kopf = sh.getRange(1, 1, 1, breite).getValues()[0].map(function (k) { return String(k).trim(); });
+    var fehlen = spalten.filter(function (sp) { return kopf.indexOf(sp) < 0; });
+    if (fehlen.length) Logger.log('Tab ' + name + ': Diese Spaltenköpfe fehlen: ' + fehlen.join(', '));
+  });
+  if (neu.length) Logger.log('Neu angelegt: ' + neu.join(', ') + '. Jetzt bitte formatieren ausführen.');
+  else Logger.log('Alle Tabs sind schon da. Nichts angelegt.');
 }

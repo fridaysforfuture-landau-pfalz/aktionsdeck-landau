@@ -188,6 +188,16 @@ function protokollMarkieren(sh, kopf, zeile, zeit, anzeige) {
   return neu;
 }
 
+// update: Steht ein Protokoll im Dokument, ändert die App nur noch, was sie selbst dazu merkt (seit 1.4.2).
+// „Im Dokument“ setzt nur das Skript.
+function protokollAenderungPruefen(z, neu) {
+  if (neu.hasOwnProperty('im_dokument')) fehler('ungueltig', '„Im Dokument“ setzt nur das Skript.');
+  if (!truthy(z.im_dokument)) return;
+  if (Object.keys(neu).some(function (sp) { return sp !== 'vorschlaege_erledigt' && sp !== 'angelegt'; })) {
+    fehler('ungueltig', 'Dieses Protokoll steht schon im Dokument. Ändern geht nur dort.');
+  }
+}
+
 // ---- Aktionen ----
 
 // Neu anlegen (ohne id) oder einen gemeinsamen Entwurf weiterschreiben (mit id und bekannt).

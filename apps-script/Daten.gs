@@ -1,6 +1,6 @@
 // Daten.gs – list, listMehrere, create, update, delete, batchCreate, projektLoeschen.
 // Jeder Schreibzugriff läuft in einer Sperre. Es sieht nur Daten der eigenen Gruppe.
-// Ausnahme seit 1.3.0: geteiltes Material anderer Gruppen und die Ausleihen dazu (nur lesen, nur mit mitGeteilt, siehe geteiltFremd).
+// Ausnahme seit 1.6.0: geteiltes Material anderer Gruppen und die Ausleihen dazu (nur lesen, nur mit mitGeteilt, siehe geteiltFremd).
 
 // Diese Tabs brauchen immer ein Projekt (projekt_id darf nicht leer sein)
 // (Protokolle seit 0.30.0 nicht mehr: Projekt freiwillig, siehe protokollBezugPruefen in Protokoll.gs)
@@ -141,17 +141,46 @@ function schreibeSpalten(t, zeilen, felder) {
   });
 }
 
+// Kommentare weich mitlöschen (innerhalb der Sperre). bezuege = { todo: [Zeilen], mobi: [Zeilen], … } (seit 1.4.3)
+function kommentareLoeschen(ctx, bezuege, zeit, anzeige) {
+  var ids = {};
+  Object.keys(bezuege).forEach(function (art) {
+    bezuege[art].forEach(function (z) { ids[art + '|' + z.id] = true; });
+  });
+  if (!Object.keys(ids).length) return 0;
+  return mitloeschen(ctx, 'Kommentare', function (r) { return ids[textVon(r.bezug_art) + '|' + r.bezug_id] === true; }, zeit, anzeige);
+}
+
+// Passende Zeilen eines Tabs weich löschen (nur eigene Gruppe). Gibt die Anzahl zurück.
+function mitloeschen(ctx, tab, passt, zeit, anzeige) {
+  var t = lies(tab);
+  pruefeKopf(tab, t.kopf);
+  var weg = t.zeilen.filter(function (r) {
+    return String(r.gruppe_id) === String(ctx.gruppe_id) && !truthy(r.geloescht) && passt(r);
+  });
+  if (!weg.length) return 0;
+  schreibeSpalten(t, weg, { geloescht: true, geaendert_am: zeit, geaendert_von: schuetzen(anzeige) });
+  protokoll(ctx, 'delete', tab, weg.map(function (r) { return r.id; }), anzeige);
+  return weg.length;
+}
+
 // ---- Lesen ----
 
 function listeFuerGruppe(tab, gid, seit) {
-  return liesGemerkt(tab).zeilen.filter(function (z) {   // 12.6: aus dem Zwischenspeicher (2 Minuten)
+  var liste = liesGemerkt(tab).zeilen.filter(function (z) {   // 12.6: aus dem Zwischenspeicher (2 Minuten)
     if (String(z.gruppe_id) !== String(gid)) return false;
     if (seit) return String(z.geaendert_am) >= seit;   // inkl. gelöschter, damit die App sie entfernen kann
     return !truthy(z.geloescht);
-  }).map(sauber);
+  }).map(function (z) {
+    // Seit 1.4.1: Von Gelöschtem nur, dass es gelöscht ist, nicht den Inhalt
+    if (truthy(z.geloescht)) return { id: z.id, gruppe_id: z.gruppe_id, geaendert_am: z.geaendert_am, geloescht: true };
+    return sauber(z);
+  });
+  // Seit 1.4.2: bei anonymen Umfragen nie Name und Auswahl zusammen (Umfragen.gs)
+  return tab === 'Umfrage_Antworten' ? umfrageListe(gid, liste) : liste;
 }
 
-// ---- Geteiltes Material (seit 1.3.0, Etappe 15) ----
+// ---- Geteiltes Material (seit 1.6.0, Etappe 15) ----
 // Material mit geteilt = TRUE (zum Beispiel der Bollerwagen von FFF) sehen alle Gruppen und können es ausleihen (buchen in Ausleihe.gs).
 // Andere Gruppen bekommen nur diese Material-Zeilen und die Ausleihe-Zeilen dazu, sonst nichts. Ändern und Löschen bleibt bei der Besitzer-Gruppe.
 var GETEILT_TABS = ['Material', 'Ausleihe'];
@@ -198,7 +227,7 @@ function aktionListMehrere(ctx, p) {
     var tab = tabelleCheck(name);
     ergebnis[tab] = listeFuerGruppe(tab, ctx.gruppe_id, seit);
   });
-  // Seit 1.3.0: Mit { mitGeteilt: true } kommt geteiltes Material anderer Gruppen dazu (Material und Ausleihe)
+  // Seit 1.6.0: Mit { mitGeteilt: true } kommt geteiltes Material anderer Gruppen dazu (Material und Ausleihe)
   if (p.mitGeteilt === true) {
     var ids = null;
     GETEILT_TABS.forEach(function (tab) {
@@ -221,6 +250,8 @@ function aktionListMehrere(ctx, p) {
 function aktionCreate(ctx, p) {
   var tab = tabelleCheck(p.tabelle);
   nurPerBuchen(tab);
+  if (tab === 'Umfrage_Antworten') return aktionAbstimmen(ctx, p);   // Umfragen.gs, seit 1.4.2
+  if (tab === 'Protokolle' && p.daten && truthy(p.daten.im_dokument)) fehler('ungueltig', '„Im Dokument“ setzt nur das Skript.');
   var anzeige = anzeigename(p);
   return mitSperre(function () {
     var sh = blatt(tab);
@@ -243,6 +274,7 @@ function aktionCreate(ctx, p) {
 function aktionBatchCreate(ctx, p) {
   var tab = tabelleCheck(p.tabelle);
   nurPerBuchen(tab);
+  if (tab === 'Umfrage_Antworten' || tab === 'Protokolle') fehler('ungueltig', 'In "' + tab + '" geht nur ein Eintrag auf einmal.');
   var anzeige = anzeigename(p);
   if (!Array.isArray(p.liste) || p.liste.length < 1 || p.liste.length > 200) {
     fehler('ungueltig', 'Die Liste muss 1 bis 200 Einträge haben.');
@@ -287,6 +319,11 @@ function aktionUpdate(ctx, p) {
       if (String(wert) !== String(z[sp])) neu[sp] = wert;
     });
     if (!Object.keys(neu).length) return { eintrag: sauber(z), geaendert: false };
+
+    // Seit 1.4.2: Diese Regeln galten vorher nur in der App
+    if (tab === 'Umfrage_Antworten') umfrageStimmePruefen(ctx, z, neu, anzeige);   // Umfragen.gs
+    if (tab === 'Umfragen') umfrageAenderungPruefen(ctx, z, neu);
+    if (tab === 'Protokolle') protokollAenderungPruefen(z, neu);                    // Protokoll.gs
 
     // Ändert sich Projekt oder Meilenstein, muss der neue Bezug stimmen
     if (neu.hasOwnProperty('projekt_id') || neu.hasOwnProperty('meilenstein_id')) {
@@ -335,6 +372,7 @@ function aktionUpdate(ctx, p) {
 function aktionDelete(ctx, p) {
   var tab = tabelleCheck(p.tabelle);
   nurWennAenderbar(tab);
+  if (tab === 'Umfrage_Antworten') fehler('ungueltig', 'Eine Stimme lässt sich nicht löschen.');
   if (tab === 'Projekte') {
     fehler('ungueltig', 'Projekte werden mit "projektLoeschen" gelöscht, damit alles dazu mitgelöscht wird.');
   }
@@ -363,6 +401,11 @@ function aktionDelete(ctx, p) {
 
     // Wiki: Seite gelöscht = ihre Kommentare gehen mit
     wikiKaskade(ctx, tab, z, zeit, anzeige);
+
+    // Seit 1.4.3: ToDo oder Rede gelöscht = ihre Kommentare gehen mit, Umfrage gelöscht = ihre Stimmen
+    if (tab === 'ToDos') kommentareLoeschen(ctx, { todo: [z] }, zeit, anzeige);
+    if (tab === 'Reden') kommentareLoeschen(ctx, { rede: [z] }, zeit, anzeige);
+    if (tab === 'Umfragen') mitloeschen(ctx, 'Umfrage_Antworten', function (r) { return String(r.umfrage_id) === String(z.id); }, zeit, anzeige);
 
     // Meilenstein gelöscht: seine ToDos bleiben, verlieren nur den Verweis
     if (tab === 'Meilensteine') {
@@ -450,6 +493,8 @@ function aktionProjektLoeschen(ctx, p) {
       schreibeSpalten(tabs[tab], liste, felder);
       protokoll(ctx, 'delete', tab, liste.map(function (r) { return r.id; }), anzeige);
     });
+    // Seit 1.4.3: Kommentare an den ToDos und Beiträgen des Projekts (ohne eigene projekt_id)
+    gezaehlt.Kommentare += kommentareLoeschen(ctx, { todo: treffer.ToDos, mobi: treffer.Mobi_Plan }, zeit, anzeige);
     schreibeSpalten(pt, [z], felder);
     protokoll(ctx, 'delete', 'Projekte', [z.id], anzeige);
 

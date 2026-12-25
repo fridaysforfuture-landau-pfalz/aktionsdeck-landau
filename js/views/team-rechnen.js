@@ -188,7 +188,8 @@ const UMBENANNT_TEXT = {
   ToDos: ['ToDo', 'ToDos'],
   Meilensteine: ['Meilenstein', 'Meilensteine'],
   Mobi_Plan: ['Mobi-Beitrag', 'Mobi-Beiträge'],
-  Umfrage_Antworten: ['Umfrage-Antwort', 'Umfrage-Antworten']
+  Umfrage_Antworten: ['Umfrage-Antwort', 'Umfrage-Antworten'],
+  Ausleihe: ['Ausleihe', 'Ausleihen']
 };
 export function umbenanntText(u) {
   return Object.keys(UMBENANNT_TEXT).filter(function (k) { return u && Number(u[k]) > 0; })

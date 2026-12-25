@@ -1,6 +1,6 @@
 # Plan: Bollerwagen (Unterreiter im Material, Aufbau-Anleitung, Wiki-Seite)
 
-Stand: 27.11.2026 · **Etappe 15** · 15.0 gebaut mit Version 1.3.0 (Weg A). Antworten der Person sind eingearbeitet (Abschnitt 6).
+Stand: 27.11.2026 · **Etappe 15** · 15.0 gebaut (Weg A), am 25.12.2026 auf den neuen Stand gebracht: jetzt Version 1.6.0. Antworten der Person sind eingearbeitet (Abschnitt 6).
 
 ## 1. Worum es geht
 
@@ -64,10 +64,10 @@ der Gruppe, die ausleiht. Andere Gruppen sehen bei geteiltem Material die Namen 
 
 | Schritt | Version | Was | Sheet / Skript |
 |---|---|---|---|
-| 15.0 | 1.3.0 | Gemeinsames Material (Abschnitt 2a, gebaut): Spalte `Material.geteilt`, Skript `Daten.gs`, `Ausleihe.gs`, `Schema.gs`, Anzeige „von FFF“ und „an wen“ im Material. | **ja**, von Hand |
-| 15.1 | 1.3.1 | `texte/bollerwagen/inhalt.txt`. Unterreiter „Bollerwagen“ im Material (neue Datei `js/views/material-bollerwagen.js`), Knopf erscheint, wenn der Wagen draußen ist, „Fehlendes ausleihen“. Anleitung `texte/anleitung/material.txt`. | unverändert |
-| 15.2 | 1.3.2 | Aufbau-Anleitung Schritt für Schritt (Zeichnung je Schritt, Foto bei Bedarf) (`js/views/bollerwagen-aufbau.js`, `texte/bollerwagen/aufbau.txt`), öffentlich, Knopf im Unterreiter. | unverändert |
-| 15.3 | 1.3.3 | Wiki-Seite „Bollerwagen“ mit Inhaltsliste, Knopf Aufbau, Knopf Anfragen. Abschluss: Plan in `docs/STAND.md` einarbeiten und löschen. | unverändert |
+| 15.0 | 1.6.0 | Gemeinsames Material (Abschnitt 2a, gebaut): Spalte `Material.geteilt`, Skript `Daten.gs`, `Ausleihe.gs`, `Schema.gs`, Anzeige „von FFF“ und „an wen“ im Material. | **ja**, von Hand |
+| 15.1 | 1.6.1 | `texte/bollerwagen/inhalt.txt`. Unterreiter „Bollerwagen“ im Material (neue Datei `js/views/material-bollerwagen.js`), Knopf erscheint, wenn der Wagen draußen ist, „Fehlendes ausleihen“. Anleitung `texte/anleitung/material.txt`. | unverändert |
+| 15.2 | 1.6.2 | Aufbau-Anleitung Schritt für Schritt (Zeichnung je Schritt, Foto bei Bedarf) (`js/views/bollerwagen-aufbau.js`, `texte/bollerwagen/aufbau.txt`), öffentlich, Knopf im Unterreiter. | unverändert |
+| 15.3 | 1.6.3 | Wiki-Seite „Bollerwagen“ mit Inhaltsliste, Knopf Aufbau, Knopf Anfragen. Abschluss: Plan in `docs/STAND.md` einarbeiten und löschen. | unverändert |
 
 Nach jedem Schritt prüfst du am Handy und am PC, dann kommt der nächste.
 
@@ -90,4 +90,5 @@ Beantwortet am 27.11.2026:
 6. Für alle Gruppen: **Weg A** (jede Gruppe leiht selbst aus).
 
 Offen:
-7. Etappe 15 mit Version 1.3.0: passt das? (So gebaut.)
+7. Version: Seit dem Layout (Etappe 18, bis 1.5.11) beginnt Etappe 15 mit **1.6.0**.
+8. **Platz im Reiter Material (25.12.2026):** Der Bereich „Bollerwagen“ bekommt eine eigene Zeile unter „Ausleihen, Zurückgeben, Vormerken“ und über der Suche (Wunsch der Person).

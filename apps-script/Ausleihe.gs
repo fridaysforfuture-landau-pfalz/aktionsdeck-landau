@@ -14,7 +14,7 @@
 //   Mitnehmen senkt anzahl. Rückgabe ist der Rest und erhöht anzahl.
 // Ein Material darf mehrfach in einer Buchung stehen, aber nur einmal je Projekt.
 // Für abgeschlossene Projekte (erledigt, archiviert) kann nichts mitgenommen werden, nur zurückgegeben.
-// Seit 1.3.0: Geteiltes Material (Material.geteilt) anderer Gruppen darf jede Gruppe buchen. Der Bestand zählt die Ausleihen
+// Seit 1.6.0: Geteiltes Material (Material.geteilt) anderer Gruppen darf jede Gruppe buchen. Der Bestand zählt die Ausleihen
 //   aller Gruppen; zurückgeben kann eine Gruppe nur, was sie selbst ausgeliehen hat.
 
 function bRunde(n) {
@@ -67,7 +67,7 @@ function bAusgeliehenProjekt(zeilen, gid) {
   return m;
 }
 
-// Material der eigenen Gruppe oder geteiltes Material einer anderen Gruppe (seit 1.3.0)
+// Material der eigenen Gruppe oder geteiltes Material einer anderen Gruppe (seit 1.6.0)
 function bMaterialFinden(mat, ctx, id) {
   for (var i = 0; i < mat.zeilen.length; i++) {
     var z = mat.zeilen[i];

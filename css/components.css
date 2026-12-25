@@ -171,6 +171,7 @@ a.knopf {
   justify-content: center;
   text-decoration: none;
 }
+a.knopf[hidden] { display: none; }
 .auswahl-leiste {
   position: sticky;
   bottom: calc(64px + env(safe-area-inset-bottom, 0px));
@@ -322,12 +323,54 @@ p.notiz.erledigt {
 }
 .kopf-knoepfe { display: flex; gap: 8px; flex-wrap: wrap; }
 
+/* Suche mit Trichter-Knopf und aufklappbarem Kasten (js/ui/filter.js) */
+.filter-suche { display: flex; gap: 8px; margin-bottom: 12px; }
+.filter-suche .feld { flex: 1; min-width: 0; }
+.filter-knopf { flex: none; display: inline-flex; align-items: center; gap: 6px; min-width: 44px; padding: 0 11px; }
+.filter-knopf.auf { box-shadow: 0 0 0 2px var(--gruppe); }
+.filter-kasten {
+  display: grid;
+  gap: 8px;
+  margin: -4px 0 12px;
+  padding: 10px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche-leise);
+}
+.filter-kasten[hidden], .filter-kasten [hidden], .filter-knopf[hidden], .filter-zahl[hidden] { display: none; }
+
+/* Schnellfilter: kleine Knöpfe mit Zahl */
+.schnellfilter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.schnellfilter[hidden] { display: none; }
+.schnell-knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--rand);
+  border-radius: 22px;
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.schnell-knopf.ueberfaellig { color: var(--fehler); }
+.schnell-knopf.heute { color: var(--planung-text); }
+.schnell-knopf[aria-pressed="true"] {
+  border-color: var(--gruppe);
+  background: var(--gruppe);
+  color: var(--gruppe-text);
+}
+
 /* Eigene Tabelle "Erledigt": graue Kopfzeile */
 .liste-titel { margin: 28px 0 8px; font-size: 18px; color: var(--text-leise); }
 .liste-erledigt .tabelle th { background: var(--tabellenkopf-grau); color: var(--auf-farbe); }
 
 /* Filter */
 .filterzeile.filter-projekte { grid-template-columns: 1fr; }
+.filterzeile.filter-projekte[hidden] { display: none; }
 
 /* Pfeil zum Aufklappen */
 .projekt-pfeil, .teil-pfeil {
@@ -427,7 +470,6 @@ p.notiz.erledigt {
 
 /* Knopfreihen, eng (6 px Abstand) */
 .mobi-vorschau-felder,
-.kal-mobi-knoepfe,
 .pk-marken-leiste,
 .pk-vorschlag-reihe,
 .team-schnell,
@@ -464,9 +506,9 @@ p.notiz.erledigt {
 
 @media (min-width: 600px) {
   .filterzeile { grid-template-columns: 2fr 1fr 1fr; }
+  .filter-kasten { grid-template-columns: repeat(3, 1fr); }
+  .filter-kasten .knopf { justify-self: start; }
   .filterzeile.filter-todos { grid-template-columns: repeat(2, 1fr); }
-  .filterzeile.filter-projekte { grid-template-columns: 2fr 1fr; }
-  .filterzeile.filter-material { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (min-width: 960px) {
@@ -474,7 +516,6 @@ p.notiz.erledigt {
   .karten-liste { display: none; }
   .auswahl-leiste { bottom: 16px; }
   .filterzeile.filter-todos { grid-template-columns: repeat(4, 1fr); }
-  .filterzeile.filter-material { grid-template-columns: 2fr 1fr 1fr 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -840,7 +881,9 @@ p.notiz.erledigt {
 
 /* ==== 4. Gerüst-Zusätze: Seitenleiste, „Mehr“, Hell/Dunkel, Konto und Cloud, Signal, Hinweis „Neue Version“ ==== */
 
-.mehr-knoepfe { display: grid; gap: 12px; margin-top: 16px; }
+.mehr-name { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.mehr-reihe { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 12px; margin-bottom: 16px; }
+.mehr-reihe .darstellung { margin: 0; }
 .seiten-kopf {
   display: flex;
   flex-direction: row;
@@ -907,13 +950,22 @@ p.notiz.erledigt {
   z-index: 2900;
 }
 .neue-version .knopf { margin: 0; white-space: nowrap; }
+@media (max-width: 959px) {
+  /* Handy: Balken über die ganze Breite, direkt über der unteren Leiste (öffentliche Seiten: ganz unten) */
+  .neue-version {
+    left: 0;
+    right: 0;
+    bottom: calc(57px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+    justify-content: space-between;
+    border-radius: 0;
+    transform: none;
+  }
+  body:not(:has(.untenleiste)) .neue-version { bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+}
 
 @media (min-width: 960px) {
-  /* Name ändern und Abmelden nebeneinander, öffentliche Links in einer Zeile.
-   Ist der Bildschirm trotzdem zu niedrig, lässt sich die Leiste scrollen. */
-  /* Knöpfe so breit wie ihr Text, bei großer Schrift untereinander statt abgeschnitten */
-  .seiten-fuss-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
-  .seiten-fuss-knoepfe .knopf { flex: 1 1 auto; padding: 0 6px; font-size: 14px; white-space: nowrap; }
+  /* Öffentliche Links in einer Zeile. Ist der Bildschirm zu niedrig, lässt sich die Leiste scrollen. */
   .seitenleiste .oeff-links { gap: 0 8px; margin-top: 0; font-size: 12px; }
   .seitenleiste .oeff-links a { min-height: 32px; }
   .neue-version { bottom: 16px; }
@@ -934,6 +986,25 @@ p.notiz.erledigt {
   flex-wrap: wrap;
 }
 .dash-kopf h1 { margin: 0; }
+
+/* Ruhige Symbole in Kacheln (seit 1.5.7): Pfeil zum Reiter, auf- und zuklappen, Stift, Nadel, Papierkorb */
+.symbol-knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.symbol-knopf[hidden] { display: none; }
+.symbol-knopf:hover { background: var(--gruen-hell); }
+.symbol-knopf:focus-visible { outline: 2px solid var(--gruppe); }
 .dash-logo {
   width: 56px;
   height: 56px;
@@ -941,6 +1012,7 @@ p.notiz.erledigt {
   object-fit: contain;
 }
 .dash-raster {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 12px;
 }
@@ -963,6 +1035,7 @@ p.notiz.erledigt {
   border-left: 6px solid transparent;
   color: var(--text);
   text-decoration: none;
+  overflow-wrap: anywhere;   /* lange Wörter auf schmalen Handys */
 }
 .dash-todo:hover { background: var(--gruen-hell); }
 .dash-todo.ueberfaellig { border-left-color: var(--fehler); }
@@ -977,25 +1050,19 @@ p.notiz.erledigt {
 .dash-kachel-kopf {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-bottom: 8px;
+  gap: 4px 8px;
+  margin-bottom: 4px;
 }
 .dash-kachel-titel {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 4px 8px;
 }
-.dash-kachel-kopf h2 { margin: 0; }
-.dash-kachel-titel a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 600;
-}
-.dash-kachel-kopf .formfeld-bool { font-size: 14px; }
+.dash-kachel-kopf h2, .dash-kachel-titel h2 { margin: 0; }
+.dash-kachel-titel h2 { flex: 1; min-width: 0; }
+.dash-kachel-titel a.knopf { font-weight: 600; }
+.dash-pfeil { margin-right: -8px; }
+.dash-kachel-kopf .formfeld-bool { font-size: 14px; margin-left: auto; min-width: 0; }
 
 /* ToDo-Zeile mit Kästchen */
 .dash-zeile {
@@ -1008,7 +1075,7 @@ p.notiz.erledigt {
 .dash-zeile .dash-todo { flex: 1; min-width: 0; border-bottom: 0; }
 
 /* Start-Kachel Projekte */
-.dash-projekt-liste { display: grid; margin-top: 8px; }
+.dash-projekt-liste { display: grid; margin-top: 4px; }
 .dash-projekt {
   display: grid;
   gap: 4px;
@@ -1023,7 +1090,6 @@ p.notiz.erledigt {
 .dash-projekt:focus-visible { outline: 2px solid var(--gruppe); }
 
 /* Start-Kachel Projekte: Schalter "ToDos (n offen)" */
-.dash-projekt-knopf { margin: 8px 0 4px; }
 .dash-projekt-block { border-bottom: 1px solid var(--rand); }
 .dash-projekt-block:last-of-type { border-bottom: 0; }
 .dash-projekt-block .dash-projekt { border-bottom: 0; }
@@ -1097,6 +1163,7 @@ p.notiz.erledigt {
   min-height: 44px;
   cursor: pointer;
 }
+p.umfrage-option-zeile { margin: 0; cursor: default; }
 .mitteilung {
   margin: 10px 0;
   padding: 10px 12px;
@@ -1109,14 +1176,21 @@ p.notiz.erledigt {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 6px 12px;
 }
 .mitteilung p { margin: 6px 0 0; }
+.mitteilung-kopf .umfrage-titel { min-width: 0; }
+.mitteilung-knoepfe { display: flex; align-items: center; gap: 4px; flex: none; margin: -6px -8px -6px 0; }
 
 /* Kommentare und Pinnwand */
 .start-pinnwand { margin-top: 12px; border-top: 5px solid var(--gruppe); }
 .start-pinnwand .kommentare h3 { margin-top: 0; font-size: 18px; }
+.kommentare-kompakt .kommentar-form { grid-template-columns: 1fr auto; align-items: end; }
+.kommentare-kompakt .fehler:empty { display: none; }
+/* Text links, Symbole rechts daneben */
+.kommentare-kompakt .kommentar { grid-template-columns: 1fr auto; column-gap: 8px; }
+.kommentare-kompakt .kommentar > .notiz { grid-column: 1; min-width: 0; }
+.kommentar-symbole { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: flex; }
 
 /* Start: Knöpfe in der Zeile mit "Hallo ..." (Handy: darunter, links) */
 .dash-kopf .kopf-knoepfe { margin-left: auto; }
@@ -1182,7 +1256,6 @@ p.notiz.erledigt {
   cursor: pointer;
   color: var(--text-leise);
 }
-.dash-tops-titel > .knopf:last-child { margin-left: auto; }
 .fuer-dich { margin-bottom: 16px; border-left: 4px solid var(--gruppe); }
 .fuer-dich .dash-kachel-titel { margin-bottom: 4px; }
 .fuer-dich-zeile a.dash-todo { color: inherit; text-decoration: none; }
@@ -1192,21 +1265,16 @@ p.notiz.erledigt {
 .fuer-dich .leise { color: var(--fuer-dich-text); }
 
 @media (max-width: 599px) {
-  /* Handy: Knöpfe der Projekte unter dem Titel, linksbündig */
-  .dash-kopf .kopf-knoepfe { margin-left: 0; width: 100%; flex-wrap: wrap; gap: 6px; }   /* Umbruch nur bei Platzmangel */
-  .dash-kopf .kopf-knoepfe .knopf {
-    flex: 1;
-    min-width: 0;
-    padding: 0 6px;
-    font-size: 14px;
-    white-space: nowrap;
-  }
-  .dash-kopf .kopf-knoepfe .knopf.glocke { flex: none; padding: 0 10px; font-size: 18px; }
+  /* Handy: Logo und „Hallo …“ in einer Zeile, darunter Archiv, „+ Neu“ und Glocke */
+  .dash-kopf { gap: 10px; }
+  .dash-kopf h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .dash-kopf .dash-logo { width: 48px; height: 48px; }
+  .dash-kopf .kopf-knoepfe { width: 100%; margin-left: 0; flex-wrap: nowrap; }
+  .dash-kopf .kopf-knoepfe .knopf { flex: 1; min-width: 0; }
+  .dash-kopf .kopf-knoepfe .knopf.glocke { flex: none; }
 }
 
 @media (max-width: 959px) {
-  .dash-tops-titel { flex-wrap: wrap; gap: 8px; }   /* Bricht nur um, wenn der Platz nicht reicht */
-  .dash-tops-titel h2 { flex: none; }
   .dash-tops-titel .knopf { padding: 0 10px; font-size: 13px; white-space: nowrap; }
 }
 
@@ -1214,7 +1282,7 @@ p.notiz.erledigt {
   .dash-raster { grid-template-columns: repeat(2, 1fr); }
 
   /* Höhe kommt von der Kachel Projekte (gleiche Zeile im Raster), mindestens 340 px */
-  .dash-projekte { min-height: 480px; }
+  .dash-projekte { min-height: 540px; }
   .dash-rechts { display: flex; flex-direction: column; height: 0; min-height: 100%; }
 
   /* Eine Kachel ganz gezeigt: Spalte wächst mit, die andere bleibt kurz */
@@ -1252,33 +1320,6 @@ p.notiz.erledigt {
   transition: width 0.3s ease;
 }
 .fortschritt-text { font-size: 14px; }
-
-/* Übersicht oben */
-.projekt-uebersicht { padding-bottom: 4px; }
-.projekt-uebersicht h2 { margin: 0 0 8px; font-size: 18px; }
-.uebersicht-zeile {
-  display: grid;
-  gap: 6px;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 8px;
-  border: 0;
-  border-bottom: 1px solid var(--rand);
-  background: none;
-  font: inherit;
-  color: var(--text);
-  text-align: left;
-  cursor: pointer;
-}
-.uebersicht-zeile:last-child { border-bottom: 0; }
-.uebersicht-zeile:hover { background: var(--gruen-hell); }
-.uebersicht-zeile:focus-visible { outline: 2px solid var(--gruppe); }
-.uebersicht-kopf {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-}
 
 /* Projektblock (aufklappbar) */
 .projekt-block {
@@ -1392,11 +1433,6 @@ p.notiz.erledigt {
 
 /* Aktiv / In Planung getrennt */
 .projekt-gruppe-titel { margin: 16px 0 8px; font-size: 18px; }
-.projekt-uebersicht .projekt-gruppe-titel {
-  margin: 14px 0 4px;
-  font-size: 15px;
-  color: var(--text-leise);
-}
 .projekt-gruppe-planung {
   margin-top: 28px;
   padding-top: 4px;
@@ -1411,6 +1447,8 @@ p.notiz.erledigt {
   gap: 6px;
   margin-bottom: 10px;
 }
+.projekt-stift { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; }
+.projekt-aktionen .knopf { min-height: 44px; }
 .projekt-teil.projekt-gruppe-planung {
   margin-top: 40px;
   border: 2px dashed var(--warnung);
@@ -1419,14 +1457,6 @@ p.notiz.erledigt {
 .projekt-gruppe-planung > summary strong { color: var(--planung-text); }
 .projekt-gruppe-planung > .projekt-teil-body { background: var(--warn-flaeche); border-top-color: var(--warnung); }
 .projekt-gruppe-planung .projekt-block { border-top-color: var(--warnung); }
-
-/* Projekte: Übersicht und Learnings nebeneinander (Handy: untereinander) */
-.projekt-zwei {
-  display: grid;
-  gap: 12px;
-  align-items: start;
-}
-.projekt-zwei > * { min-width: 0; }
 
 /* Projektname klein unter dem Learning */
 .lern-projekt { font-size: 13px; }
@@ -1541,7 +1571,6 @@ p.notiz.erledigt {
 }
 
 @media (min-width: 960px) {
-  .projekt-zwei { grid-template-columns: 1fr 1fr; gap: 16px; }
   .projekt-info-zwei { grid-template-columns: 1fr 1fr; align-items: start; }
 }
 
@@ -1568,11 +1597,18 @@ p.notiz.erledigt {
 
 /* ==== 8. Material: Sammel-Ausleihe, Buchen ==== */
 
-.aktionsleiste {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+/* Eine Reihe gleich breiter Knöpfe (Material: Ausleihen, Zurückgeben, Vormerken; Karte: Route) */
+.knopf-reihe {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
   margin-bottom: 12px;
+}
+.knopf-reihe[hidden] { display: none; }
+.knopf-reihe .knopf { min-width: 0; padding: 0 6px; }
+@media (max-width: 599px) {
+  .knopf-reihe .knopf { padding: 0 2px; font-size: 14px; }
 }
 .buch-kopf {
   display: grid;
@@ -1618,7 +1654,239 @@ p.notiz.erledigt {
 .mobi-zaehler { font-size: 13px; }
 .mobi-zaehler.ueber { color: var(--fehler); font-weight: 600; }
 .mobi-analyse dd { white-space: pre-wrap; }
-.mobi-ansicht { display: flex; gap: 8px; margin-bottom: 12px; }
+/* Liste, Kanban, Zeitstrahl: ein Umschalter aus drei Teilen. Am PC so breit wie der Unterreiter darüber */
+.mobi-ansicht {
+  display: flex;
+  margin-bottom: 12px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  overflow: hidden;
+}
+.mobi-ansicht .knopf {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 15px;
+}
+.mobi-ansicht .knopf[aria-pressed="true"] { background: var(--gruen-hell); box-shadow: inset 0 -3px 0 var(--gruppe); }
+.mobi-ansicht .knopf:focus-visible { outline: 2px solid var(--gruppe); outline-offset: -2px; }
+/* Unterreiter (js/ui/unterreiter.js) in Mobi, Projekte und Kalender: gleich breite Knöpfe über die ganze Breite */
+.mobi-bereiche { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 12px; }
+.mobi-bereich {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mobi-bereich.aktiv { border: 2px solid var(--text); background: var(--gruen-hell); }
+.mobi-bereich:focus-visible { outline: 2px solid var(--gruppe); outline-offset: 2px; }
+
+/* Karte in Mobi: Kartenbaustein (js/ui/karte.js) und Unterreiter Karte (js/views/mobi-karte.js) */
+.karte-banner[hidden] { display: none; }
+.karte-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--hinweis-rand);
+  border-radius: var(--radius);
+  background: var(--hinweis-flaeche);
+  color: var(--hinweis-text);
+  font-weight: 600;
+}
+.karte-bereich { display: grid; gap: 12px; }
+.stadtkarte { position: relative; }
+.karte-flaeche {
+  position: relative;
+  height: 60vh;
+  min-height: 320px;
+  max-height: 640px;
+  overflow: hidden;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--karte-grund);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.karte-flaeche.zieht { cursor: grabbing; }
+.karte-flaeche:focus-visible { outline: 2px solid var(--gruppe); outline-offset: 2px; }
+.karte-kacheln, .karte-punkte { position: absolute; inset: 0; }
+.karte-punkte { pointer-events: none; }
+.karte-kachel { position: absolute; top: 0; left: 0; max-width: none; pointer-events: none; }
+.karte-kachel.fehlt { visibility: hidden; }
+:root.dunkel .karte-kachel { filter: brightness(0.8); }
+.karte-punkt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  padding: 0 6px;
+  border: 2px solid var(--flaeche);
+  border-radius: 15px;
+  background: var(--grau-marke);
+  color: var(--karte-punkt-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 26px;
+  box-shadow: 0 1px 4px var(--schatten);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.karte-punkt:focus-visible { outline: 3px solid var(--text); outline-offset: 1px; }
+.karte-punkt-plakat { background: var(--karte-plakat); }
+.karte-punkt-flyer { background: var(--karte-flyer); }
+.karte-punkt-kreide { background: var(--karte-kreide); }
+.karte-punkt-treffpunkt { background: var(--karte-treffpunkt); }
+.karte-punkt-leer { background: var(--grau-marke); }
+.karte-punkt-aus { opacity: 0.55; }
+.karte-standort {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 3px solid var(--flaeche);
+  border-radius: 50%;
+  background: var(--karte-standort);
+  box-shadow: 0 0 0 6px var(--schatten-ring);
+}
+.karte-zoomknoepfe { position: absolute; top: 8px; right: 8px; display: grid; gap: 6px; }
+.karte-zoom {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.karte-zoom:disabled { opacity: 0.5; cursor: default; }
+.karte-hinweis {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  padding: 1px 6px;
+  border-radius: 6px 0 var(--radius) 0;
+  background: var(--flaeche);
+  font-size: 12px;
+}
+.karte-liste-spalte .liste-titel { margin-top: 0; }
+.karte-liste { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.karte-eintrag {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.karte-eintrag.aus { opacity: 0.7; }
+.karte-eintrag-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.karte-punkt-mini {
+  flex: none;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border-radius: 13px;
+  color: var(--karte-punkt-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+}
+.karte-ort-info { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 12px; }
+.karte-ort-info dt { font-weight: 600; }
+.karte-ort-info dd { margin: 0; white-space: pre-wrap; }
+.karte-form-teil { margin: 0 0 12px; padding: 8px 12px 12px; border: 1px solid var(--rand); border-radius: var(--radius); }
+.karte-form-teil legend { padding: 0 4px; font-weight: 600; }
+.karte-material { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.karte-anzahl { width: 96px; flex: none; }
+.karte-treffer { display: grid; gap: 6px; margin-top: 8px; }
+.karte-treffer-knopf {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche-leise);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.karte-warn { color: var(--hinweis-text); font-weight: 600; }
+/* Route: Linien, Punkte mit Nummern, Teile in eigenen Farben */
+.karte-linien { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.karte-linie { fill: none; stroke: var(--karte-teil-0); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; }
+.karte-linie.karte-teil-1 { stroke: var(--karte-teil-1); stroke-dasharray: 10 6; }
+.karte-linie.karte-teil-2 { stroke: var(--karte-teil-2); stroke-dasharray: 2 6; }
+.karte-linie.karte-teil-3 { stroke: var(--karte-teil-3); stroke-dasharray: 14 4 2 4; }
+.karte-punkt-route.karte-teil-0 { background: var(--karte-teil-0); }
+.karte-punkt-route.karte-teil-1 { background: var(--karte-teil-1); }
+.karte-punkt-route.karte-teil-2 { background: var(--karte-teil-2); }
+.karte-punkt-route.karte-teil-3 { background: var(--karte-teil-3); }
+.karte-punkt-ende { background: var(--karte-ende); color: var(--flaeche); }
+.karte-runde-material { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+/* Gespeicherte Runde: abhaken */
+.karte-runden { margin-bottom: 12px; }
+.karte-runde-kasten .knopf-reihe { grid-auto-columns: auto; margin: 12px 0 0; }
+.karte-runde-kasten .knopf { padding: 0 2px; font-size: 14px; white-space: nowrap; }
+.karte-plan-felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.karte-orte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.karte-orte-kopf .liste-titel { margin: 0; white-space: nowrap; }
+.karte-orte-kopf .feld { width: auto; flex: 0 1 190px; min-width: 0; }
+.karte-runde-ort { display: flex; align-items: stretch; gap: 4px; }
+.karte-runde-ort .karte-eintrag { flex: 1; min-width: 0; }
+.karte-haken { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; min-height: 48px; cursor: pointer; }
+.karte-runde-ort.erledigt .karte-eintrag { background: var(--flaeche-leise); }
+.karte-runde-ort.erledigt .karte-eintrag strong { text-decoration: line-through; }
+.karte-punkt.karte-punkt-erledigt { background: var(--grau-marke); }
+.karte-stand { font-weight: 600; }
+.karte-klein { margin: 4px 0 0; font-size: 14px; }
+.karte-runde-ergebnis { margin-top: 0; }
+.karte-runde-titel { margin: 0 0 4px; font-size: 18px; }
+.karte-summe { margin: 0 0 8px; }
+.karte-teil { margin-top: 16px; }
+.karte-teil-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.karte-teil-kopf h3 { margin: 0; font-size: 17px; }
+.karte-teil .leise { margin: 2px 0 8px; }
 .tabelle .mobi-punkt { display: inline-block; margin: 0 8px 0 0; vertical-align: middle; }
 .kanban {
   display: flex;
@@ -1848,15 +2116,13 @@ p.notiz.erledigt {
 }
 
 @media (max-width: 959px) {
-  .mobi-kopf { flex-wrap: wrap; }
-  .mobi-kopf .kopf-knoepfe { width: 100%; justify-content: flex-end; gap: 6px; }
-  .mobi-ansicht { flex-wrap: nowrap; gap: 6px; }
-  .mobi-kopf .kopf-knoepfe .knopf { padding: 0 10px; font-size: 14px; white-space: nowrap; }
-  .mobi-ansicht .knopf { flex: 1 1 auto; min-width: 0; padding: 0 6px; font-size: 14px; }
+  .mobi-bereich { font-size: 14px; padding: 6px 4px; }
 }
 
 @media (min-width: 960px) {
   .kanban-spalte { flex: 1 0 220px; }
+  .mobi-ansicht { width: calc((100% - 16px) / 3); }
+  .mobi-ansicht.kal-ansicht-halb { width: calc((100% - 8px) / 2); }
   .mobi-spalten { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
   .mobi-spalte.leer { display: block; }
   .mobi-kacheln-flaeche { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1869,16 +2135,17 @@ p.notiz.erledigt {
   /* Wieder eine Reihe; die untere Leiste ist ausgeblendet, die obere bleibt */
   .kanban::-webkit-scrollbar { display: none; }
   .kanban-leiste:not([hidden]) { display: block; }
+
+  /* Karte links, Liste der Orte rechts */
+  .karte-bereich { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); align-items: start; }
+  .karte-flaeche { height: 70vh; max-height: 760px; }
+  .karte-liste-spalte { max-height: calc(70vh + 40px); overflow-y: auto; }
 }
 
 /* ==== 10. Kalender: Liste, Woche, Monat, Kacheln ==== */
 
-.kal-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
-  margin: 8px 0 12px;
-}
+.kal-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.kal-filter .knopf { grid-column: 1 / -1; margin-top: 8px; }
 .kal-filter .formfeld-bool { font-size: 14px; }
 .kal-zeile { border-left: 6px solid var(--gruppe); padding-right: 8px; flex-wrap: wrap; }
 .kal-zeile .dash-todo { border-left: 0; flex: 1 1 200px; }
@@ -1888,7 +2155,6 @@ p.notiz.erledigt {
   font-size: 14px;
   font-weight: 600;
 }
-.kal-ansicht { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: nowrap; justify-content: space-between; align-items: center; }
 .kal-raster {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -2077,11 +2343,6 @@ p.notiz.erledigt {
 .kal-heften { flex: none; margin: 0 4px; }
 
 /* Kalender: Suche mit Filter-Symbol */
-.kal-suchzeile { display: flex; align-items: center; gap: 8px; }
-.kal-suchzeile .feld { flex: 1; min-width: 0; }
-.kal-filterknopf { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; }
-.kal-filter[hidden] { display: none; }
-
 /* Monat am Handy: Veranstaltungen als Streifen über die ganze Tagesbreite */
 .kal-punkt-voll {
   flex: none;
@@ -2139,21 +2400,6 @@ p.notiz.erledigt {
   cursor: pointer;
 }
 
-/* Kalender: Liste, Monat, Aktionskalender links. Archiv, Vorlagen, + Veranstaltung rechts */
-.kal-ansicht-gruppe { display: flex; gap: 4px; min-width: 0; }
-.kal-ansicht-rechts { margin-left: auto; }
-
-/* Kalender: Liste, Monat, Aktionskalender links, Vorlagen und + Veranstaltung rechts, eine Zeile */
-.kal-ansicht .knopf {
-  flex: 0 1 auto;
-  padding: 0 6px;
-  font-size: 12px;
-  white-space: nowrap;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* Monatskopf am Handy: ‹ Monat › und Heute links, Datumswahl rechts, alles in einer Zeile */
 .kal-kopf {
   display: flex;
@@ -2206,48 +2452,12 @@ p.notiz.erledigt {
 .kal-wchip.kal-chip-grau { background: var(--flaeche-grau); color: var(--text-leise); }
 .kal-wchip:focus-visible { outline: 2px solid var(--gruppe); }
 .kal-wneu { justify-self: start; }
-.kal-mobi-leiste {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding: 8px 10px;
-  border-left: 4px solid var(--pink);
-  border-radius: var(--radius);
-  background: var(--pink-flaeche);
-}
-.kal-mobi-leiste[hidden] { display: none; }
-.kal-mobi-knoepfe a.knopf { display: inline-flex; align-items: center; text-decoration: none; }
-.kal-arten-gruppe { display: flex; gap: 6px; }
-.kal-arten { margin: 0 0 8px; }
-
-@media (max-width: 599px) {
-  /* Kalender-Kopf am Handy: sechs Knöpfe passen nicht in eine Zeile.
-   Liste, Monat, Woche, Aktionskalender oben, Vorlagen und + Veranstaltung darunter (rechtsbündig). */
-  .kal-ansicht { flex-wrap: wrap; row-gap: 6px; }
-  .kal-ansicht .knopf { flex: none; overflow: visible; }
-}
-
-@media (max-width: 959px) {
-  .kal-arten .kal-arten-gruppe { width: 100%; }
-  .kal-arten .knopf { flex: 1 1 0; }
-}
-
 @media (min-width: 600px) {
+  .kal-filter { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .kal-tag { min-height: 104px; }
   .kal-punkte { display: none; }
   .kal-chips { display: flex; flex-direction: column; gap: 2px; }
   .kal-streifen { font-size: 11px; }
-
-  /* Am PC bleiben die Häkchen immer sichtbar */
-  .kal-filterknopf { display: none; }
-  .kal-filter[hidden] { display: flex; }
-  .kal-ansicht { gap: 6px; }
-
-  /* Kalender: Knopfreihe (Liste, Monat, Archiv, Vorlagen, Veranstaltung) */
-  .kal-ansicht .knopf { padding: 0 16px; font-size: 15px; }
 
   /* Monatskopf: Monat mit Pfeilen mittig, Heute und Datumswahl rechtsbündig */
   /* PC: Monat mittig, Heute und Datumswahl rechtsbündig */
@@ -2342,7 +2552,6 @@ p.notiz.erledigt {
 }
 .doku-kopf { display: grid; gap: 12px; margin-bottom: 12px; align-items: start; }
 .doku-links { display: grid; gap: 10px; }
-.doku-umschalter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .doku-kopf .top-karte { margin: 0; padding: 12px; }
 .doku-kopf .top-karte h2 { font-size: 16px; }
 .protokoll-entwurf { background: var(--blau-flaeche); color: var(--blau-text); }
@@ -2373,7 +2582,6 @@ p.notiz.erledigt {
 .pk-vorschlag-aus .pk-vorschlag-felder { opacity: 0.55; }
 .pk-vorschlag-art { margin: 8px 0 0; font-size: 15px; color: var(--gruppe); }
 .pk-vorschlag-fehler { margin: 0; font-size: 13px; }
-.reden-filter { grid-template-columns: 1fr; }
 .rede-marke {
   justify-self: start;
   margin-top: 2px;
@@ -2408,7 +2616,6 @@ p.notiz.erledigt {
 
 @media (min-width: 600px) {
   .pk-rollen { grid-template-columns: repeat(3, 1fr); }
-  .reden-filter { grid-template-columns: 2fr 1fr 1fr; }
 }
 
 @media (min-width: 960px) {
@@ -2421,7 +2628,6 @@ p.notiz.erledigt {
 
 /* ==== 12. Team: Karten, Rollen, Kapazität, Berg ==== */
 
-.team-filter { grid-template-columns: 1fr; }
 .team-raster { display: grid; gap: 12px; grid-template-columns: 1fr; }
 .team-karte {
   display: grid;
@@ -2517,8 +2723,6 @@ p.notiz.erledigt {
 .team-verlauf-bearbeiten { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .team-verlauf-bearbeiten li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .team-verlauf-bearbeiten .knopf-klein { min-height: 44px; flex-shrink: 0; }
-.team-fuer-andere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
-.team-fuer-andere .knopf-klein { min-height: 44px; }
 .team-huete-zahl { font-size: 14px; }
 .team-frei h2 { margin: 0 0 4px; font-size: 18px; }
 .team-frei { display: grid; gap: 8px; }
@@ -2573,8 +2777,6 @@ p.notiz.erledigt {
 .team-rollen-wer .team-rollen-wahl { margin-top: 4px; }
 
 @media (min-width: 600px) {
-  .team-filter { grid-template-columns: 2fr 1fr; }
-
   /* Höchstens 4 Spalten: Bei mehr Platz werden die Karten breiter */
   .team-raster { grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 36px) / 4)), 1fr)); }
 }
@@ -2611,23 +2813,6 @@ p.notiz.erledigt {
   cursor: pointer;
 }
 .wiki-iv-knopf:hover { text-decoration: underline; }
-.wiki-bereiche { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; }
-.wiki-bereich {
-  min-height: 48px;
-  padding: 6px 8px;
-  border: 1px solid var(--rand);
-  border-radius: var(--radius);
-  font: inherit;
-  font-weight: 600;
-  color: var(--text);
-  cursor: pointer;
-  line-height: 1.2;
-}
-.wiki-bereich-skillshare { background: var(--gruen-hell); }
-.wiki-bereich-anleitung { background: var(--wiki-anleitung); }
-.wiki-bereich-entwicklung { background: var(--wiki-entwicklung); }
-.wiki-bereich.aktiv { border: 2px solid var(--text); }
-.wiki-bereich:focus-visible { outline: 2px solid var(--gruppe); outline-offset: 2px; }
 .wiki-filter { grid-template-columns: 1fr; }
 .wiki-thema { margin: 0 0 8px; }
 .wiki-thema-liste { display: grid; gap: 8px; margin: 0 0 8px; }
@@ -2640,8 +2825,6 @@ p.notiz.erledigt {
 .inhalt .wiki-artikel { margin-inline: auto; }   /* Lesetext mittig in der App */
 .wiki-titel { margin: 0 0 4px; font-size: 24px; }
 .wiki-stand { margin: 0 0 16px; font-size: 14px; }
-.wiki-filter.mit-knopf { grid-template-columns: 1fr auto; align-items: center; }
-.wiki-filter.mit-knopf .knopf { white-space: nowrap; }
 .wiki-seiten-knoepfe { margin-top: 16px; }
 .wiki-form-karte { max-width: none; }
 .inhalt .wiki-form-karte { max-width: 1100px; }   /* Breiter Bildschirm: mittig wie die Wiki-Seite */
@@ -2703,10 +2886,6 @@ a,
 .wiki-text a,
 .wiki-iv-knopf,
 .info-gruppe-links a { color: var(--link); }
-
-@media (max-width: 420px) {
-  .wiki-bereich { font-size: 14px; padding: 6px 4px; }
-}
 
 @media (min-width: 600px) {
   .wiki-bild { max-width: 50%; }

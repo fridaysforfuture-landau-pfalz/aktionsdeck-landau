@@ -1,6 +1,8 @@
 // js/cache.js
 // Zwischenspeicher im Gerät (IndexedDB): sofort letzter Stand, dann Aktualisierung.
 
+import { getSession } from './store.js';
+
 const DB_NAME = 'aktionsdeck';
 const STORE = 'daten';
 
@@ -32,8 +34,18 @@ export function cacheGet(key) {
     .catch(function () { return null; });
 }
 
+// Seit 1.4.0: Daten einer Gruppe nur speichern, solange dieses Gerät bei ihr angemeldet ist. Sonst käme eine Antwort,
+// die erst nach dem Abmelden eintrifft, wieder in den Speicher. Schlüssel: <gruppe_id>:<name> oder oeffentlich:<name>.
+function darfSpeichern(key) {
+  const gruppe = String(key).split(':')[0];
+  if (gruppe === 'oeffentlich') return true;
+  const s = getSession();
+  return !!s && String(s.gruppe_id) === gruppe;
+}
+
 export function cacheSet(key, wert) {
-  return lauf('readwrite', function (s) { return s.put(wert, key); })
+  // Geprüft wird erst beim Schreiben selbst (das Öffnen des Speichers dauert einen Moment)
+  return lauf('readwrite', function (s) { return darfSpeichern(key) ? s.put(wert, key) : null; })
     .catch(function () { return null; });
 }
 

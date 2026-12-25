@@ -7,7 +7,7 @@
 //   (Tab Wiki, bereich anleitung, zum Beispiel „Gruppe intern“).
 // - Entwicklung App: texte/entwicklung.txt.
 // Adressen: #/g/<kurz>/wiki (Übersicht), wiki/<seiten-id>, wiki/anleitung:<datei>, wiki/entwicklung.
-// Seit 0.32.3: „+ Seite“ (Skillshare und Anleitung), „+ Gruppe intern anlegen“, „Bearbeiten“ und „Löschen“ (js/views/wiki-eintrag.js).
+// Seit 0.32.3: „+ Neu“ (Skillshare und Anleitung), „+ Gruppe intern anlegen“, „Bearbeiten“ und „Löschen“ (js/views/wiki-eintrag.js).
 // Adressen dafür: wiki/neu:skillshare, wiki/neu:anleitung, wiki/neu:gruppe-intern, wiki/bearbeiten:<seiten-id>.
 // Seit 0.32.4: Kommentare unter Seiten aus dem Sheet (baueKommentare, art 'wiki'), Marke „💬 n“ in der Liste,
 // „Link kopieren“ bei öffentlichen Seiten (öffentliche Adresse #/wiki/<gruppe>/<adresse>).
@@ -89,8 +89,13 @@ export async function render(container, ctx) {
 
   const status = el('p', { class: 'leise', role: 'status' });
   const inhalt = el('div', { class: 'wiki-inhalt' });
-  const knoepfe = el('div', { class: 'wiki-bereiche', role: 'group', 'aria-label': 'Bereiche des Wikis' });
-  const seite = el('div', { class: 'seite wiki-seite' }, el('h1', { text: 'Wiki' }), knoepfe, inhalt);
+  const knoepfe = el('div', { class: 'mobi-bereiche', role: 'group', 'aria-label': 'Bereiche des Wikis' });
+  // Neue Seite im offenen Bereich, nur in der Übersicht
+  const neuLink = el('a', { class: 'knopf', text: '+ Neu', title: 'Neue Seite' });
+  neuLink.hidden = true;
+  const seite = el('div', { class: 'seite wiki-seite' },
+    el('div', { class: 'kopfzeile' }, el('h1', { text: 'Wiki' }), el('div', { class: 'kopf-knoepfe' }, neuLink)),
+    knoepfe, inhalt);
   container.append(seite);
 
   function alleSeiten() {
@@ -108,11 +113,13 @@ export async function render(container, ctx) {
 
   function knoepfeZeichnen(aufSeite) {
     leeren(knoepfe);
+    neuLink.hidden = aufSeite || merker.bereich === 'entwicklung';
+    neuLink.setAttribute('href', basis + '/neu:' + merker.bereich);
     BEREICHE.forEach(function (b) {
       const aktiv = !aufSeite && merker.bereich === b.id;
       knoepfe.append(el('button', {
         type: 'button',
-        class: 'wiki-bereich wiki-bereich-' + b.id + (merker.bereich === b.id ? ' aktiv' : ''),
+        class: 'mobi-bereich' + (merker.bereich === b.id ? ' aktiv' : ''),
         'aria-pressed': aktiv ? 'true' : 'false',
         text: b.label,
         onclick: function () {
@@ -170,12 +177,7 @@ export async function render(container, ctx) {
     const platzhalter = b === 'skillshare' ? 'Skillshare durchsuchen …'
       : (b === 'anleitung' ? 'Anleitung durchsuchen …' : 'Entwicklung durchsuchen …');
     listeBox = el('div', { class: 'wiki-liste' });
-    const zeile = el('div', { class: 'filterzeile wiki-filter' }, sucheFeld(b, platzhalter));
-    if (b !== 'entwicklung') {
-      zeile.classList.add('mit-knopf');
-      zeile.append(el('a', { class: 'knopf', href: basis + '/neu:' + b, text: '+ Seite' }));
-    }
-    inhalt.append(zeile, status, listeBox);
+    inhalt.append(el('div', { class: 'filterzeile wiki-filter' }, sucheFeld(b, platzhalter)), status, listeBox);
     listeZeichnen();
   }
 

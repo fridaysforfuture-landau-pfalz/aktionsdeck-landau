@@ -1,9 +1,12 @@
 // js/views/kalender.js
-// Reiter Kalender: Liste "Kommende" und "Vergangene", Monat, Woche, Filterleiste, Suche.
+// Reiter Kalender: Unterreiter „Unser Kalender“ (Liste, Monat, Woche, Suche mit Trichter, Archiv)
+// und „Aktionskalender“ (öffentliche Termine aller Gruppen, Adresse …/kalender/aktionen).
 // Mobi-Beiträge stehen als Termine darin (📣, Kanalfarbe; Klick öffnet den Beitrag).
 // Veranstaltungen anlegen, ändern und löschen (mit Uhrzeit und mehreren Tagen).
 // Die Termine werden in kalender-rechnen.js berechnet, hier wird nur angezeigt und gespeichert.
 // Die Filter bleiben beim Reiterwechsel erhalten (Merker außerhalb von render).
+// Seit 1.3.0 zeigt der Reiter Mobi diese Ansicht als Unterreiter „Kalender“ (ctx.mobiUnterreiter = Knöpfe der Unterreiter):
+// dann immer als Mobi-Kalender, Überschrift „Mobi“. Im Reiter Kalender selbst gelten danach wieder die eigenen Filter.
 
 import { el, leeren, txt } from '../ui/dom.js';
 import { api } from '../api.js';
@@ -11,15 +14,17 @@ import { ladeMitCache } from '../cache.js';
 import { zeigeFenster } from '../ui/fenster.js';
 import { baueFormular } from '../ui/form.js';
 import { toast } from '../ui/toast.js';
+import { baueFilter } from '../ui/filter.js';
+import { baueUnterreiter } from '../ui/unterreiter.js';
 import { getName } from '../store.js';
 import { SCHEMA, istWahr } from '../schema.js';
 import { zeitText as stempelText } from './material-rechnen.js';
-import { normDatum, heuteIso, datumText } from './todos-rechnen.js';
+import { normDatum, heuteIso, datumText, standText } from './todos-rechnen.js';
 import {
   baueTermine, filtereTermine, kommende, vergangene, standardFilter,
   zeitNorm, zeitText, datumsText, sichereUrl, istUeberfaellig, MONATE,
   monatsRaster, monatTitel, imZeitraum, WOCHENTAGE, wochentagNr,
-  istVorbei, schriftfarbe, pastell, bezugText, wocheVon, addTage, MOBI_FILTER, nimmMobiKalender
+  istVorbei, schriftfarbe, pastell, bezugText, wocheVon, addTage, MOBI_FILTER
 } from './kalender-rechnen.js';
 import { zeigeBeitragFormular } from './mobi-eintrag.js';
 import { zeigeSammlung } from './mobi-sammlung.js';
@@ -30,7 +35,7 @@ import { istDunkel } from '../ui/darstellung.js';
 // Bleibt beim Reiterwechsel erhalten. Neue Anmeldung (anderes Token) = zurückgesetzt.
 let merk = {
   token: '', filter: null, alteAuf: false,
-  ansicht: 'monat', archiv: false, filterAuf: false, jahr: 0, monat: 0, tag: ''
+  ansicht: 'monat', archiv: false, jahr: 0, monat: 0, tag: ''
 };
 
 // Schalter in der Filterleiste: [Schlüssel im Filter, Text]
@@ -60,25 +65,6 @@ function eventFarbe(v, gruppe) {
   return ok(gruppe) ? txt(gruppe) : '#368469';
 }
 
-// Trichter-Symbol für den Filter-Knopf
-function filterIcon() {
-  const NS = 'http://www.w3.org/2000/svg';
-  const sv = document.createElementNS(NS, 'svg');
-  sv.setAttribute('viewBox', '0 0 24 24');
-  sv.setAttribute('width', '22');
-  sv.setAttribute('height', '22');
-  sv.setAttribute('fill', 'none');
-  sv.setAttribute('stroke', 'currentColor');
-  sv.setAttribute('stroke-width', '2');
-  sv.setAttribute('stroke-linecap', 'round');
-  sv.setAttribute('stroke-linejoin', 'round');
-  sv.setAttribute('aria-hidden', 'true');
-  const p = document.createElementNS(NS, 'path');
-  p.setAttribute('d', 'M3 4h18l-7 8v7l-4 2v-9z');
-  sv.append(p);
-  return sv;
-}
-
 function markeText(t) {
   if (t.quelle === 'veranstaltung') return t.art === 'extern' ? 'Extern' : 'Intern';
   if (t.quelle === 'oeffentlich') return t.gruppe || 'Öffentlich';
@@ -96,34 +82,55 @@ function monatVon(tag) {
   return (MONATE[m - 1] || '') + ' ' + String(tag).slice(0, 4);
 }
 
+// basis: '#/g/<kurzname>/'
+function kalenderReiter(basis, aktiv) {
+  return baueUnterreiter(basis + 'kalender/', [['', 'Unser Kalender'], ['aktionen', 'Aktionskalender']],
+    aktiv, 'Bereiche vom Kalender');
+}
+
+// Aktionskalender = Seite „Öffentliche Termine“ als Unterreiter
+function zeigeAktionskalender(container, ctx) {
+  const s = ctx.session;
+  const inhalt = baueAktionskalender(s, ctx);
+  container.append(el('div', { class: 'seite' },
+    el('div', { class: 'kopfzeile' }, el('h1', { text: 'Kalender' })),
+    kalenderReiter('#/g/' + encodeURIComponent(s.kurzname) + '/', 'aktionen'),
+    el('p', {
+      class: 'leise',
+      text: 'Öffentliche Veranstaltungen aller Klima-Gruppen. Klicke auf eine Kachel für Details.'
+    }),
+    inhalt.el
+  ));
+  ctx.setzeRefresh(function () { return inhalt.laden(); });
+  return inhalt.laden();
+}
+
 export async function render(container, ctx) {
   const s = ctx.session;
   leeren(container);
+  if (!ctx.mobiUnterreiter && ctx.unter === 'aktionen') return zeigeAktionskalender(container, ctx);
 
   if (merk.token !== s.token) {
     const h = heuteIso();
     merk = {
       token: s.token, filter: standardFilter(getName()), alteAuf: false,
-      ansicht: 'monat', archiv: false, filterAuf: false,
+      ansicht: 'monat', archiv: false,
       jahr: Number(h.slice(0, 4)), monat: Number(h.slice(5, 7)) - 1, tag: h
     };
   }
   const f = merk.filter;
   f.name = getName();
   if (f.mobi === undefined) f.mobi = true;   // Merker von vor 0.29.9
-  // Mobi-Kalender: Filter merken und auf Mobi umstellen (Knopf „Kalender“ im Reiter Mobi)
-  function mobiModusAn() {
-    if (!merk.mobiModus) merk.vorMobi = Object.assign({}, f);
+  // Mobi-Kalender (eingebettet in den Reiter Mobi): eigene Filter, die Filter vom Reiter Kalender kommen danach zurück
+  const eingebettet = !!ctx.mobiUnterreiter;
+  if (eingebettet) {
+    if (!merk.vorMobi) merk.vorMobi = Object.assign({}, f);
     Object.assign(f, MOBI_FILTER);
-    merk.mobiModus = true;
     merk.archiv = false;
-  }
-  function mobiModusAus() {
-    if (merk.vorMobi) Object.assign(f, merk.vorMobi);
-    merk.mobiModus = false;
+  } else if (merk.vorMobi) {
+    Object.assign(f, merk.vorMobi);
     merk.vorMobi = null;
   }
-  if (nimmMobiKalender()) mobiModusAn();
   const basis = '#/g/' + encodeURIComponent(s.kurzname) + '/';
 
   let daten = { veranstaltungen: [], projekte: [], meilensteine: [], todos: [], mobi: [], oeffentlich: [] };
@@ -132,9 +139,8 @@ export async function render(container, ctx) {
 
   const status = el('p', { class: 'leise', text: 'Lade Daten …' });
   const suche = el('input', {
-    class: 'feld', type: 'search', placeholder: 'Suchen …', 'aria-label': 'Suchen'
+    class: 'feld suche-feld', type: 'search', placeholder: 'Suchen …', 'aria-label': 'Suchen'
   });
-  const filterBox = el('div', { class: 'kal-filter' });
   const kommBox = el('div');
   const vergBox = el('div');
   const kachelBox = el('div', { class: 'kal-kacheln' });
@@ -156,133 +162,67 @@ export async function render(container, ctx) {
     class: 'knopf knopf-hell', type: 'button', text: 'Woche',
     onclick: function () { ansichtSetzen('woche'); }
   });
-  const aktionKnopf = el('button', {
-    class: 'knopf knopf-hell', type: 'button', text: 'Aktionskalender',
-    onclick: function () { aktionSchalten(true); }
-  });
-  // Liste, Monat, Woche: am PC links in der oberen Zeile, am Handy unter „Stand …“ über dem Kalender (seit 0.32.9)
-  const artenGruppe = el('div', { class: 'kal-ansicht-gruppe kal-arten-gruppe' }, listenKnopf, monatKnopf, wocheKnopf);
-  const artenZeile = el('div', { class: 'kal-ansicht kal-arten' });
-  const ansichtLinks = el('div', { class: 'kal-ansicht-gruppe' }, artenGruppe, aktionKnopf);
-  const handyBreite = window.matchMedia('(max-width: 959px)');
-  function artenPlatzieren() {
-    if (handyBreite.matches) { artenZeile.append(artenGruppe); artenZeile.hidden = false; }
-    else { ansichtLinks.prepend(artenGruppe); artenZeile.hidden = true; }
-  }
-  const ansichtRechts = el('div', { class: 'kal-ansicht-gruppe kal-ansicht-rechts' });
-  const ansichtZeile = el('div', { class: 'kal-ansicht' }, ansichtLinks, ansichtRechts);
+  const ansichtZeile = el('div', { class: 'mobi-ansicht' + (eingebettet ? '' : ' kal-ansicht-halb') },
+    listenKnopf, monatKnopf, wocheKnopf);
 
   const neuKnopf = el('button', {
-    class: 'knopf', type: 'button', text: '+ Veranstaltung',
-    onclick: function () { formZeigen(null); }
+    class: 'knopf', type: 'button', text: '+ Neu',
+    onclick: neuWaehlen
   });
-  const vorlagenKnopf = el('button', {
-    class: 'knopf knopf-hell', type: 'button', text: 'Vorlagen',
-    onclick: function () {
-      zeigeVorlagen({
-        ctx: ctx,
-        token: s.token,
-        kurzname: s.kurzname,
-        neueAusVorlage: function (vorgabe) { formZeigen(null, vorgabe); }
-      });
-    }
-  });
-
-  // Archiv, Vorlagen und Veranstaltung stehen in einer Reihe mit Liste und Monat
-  ansichtRechts.append(vorlagenKnopf, neuKnopf);
-  
-  // Filter: Symbol rechts neben der Suche, klappt die Häkchen auf (am PC immer sichtbar)
-  const filterKnopf = el('button', {
-    class: 'knopf knopf-hell kal-filterknopf', type: 'button',
-    'aria-label': 'Filter', title: 'Filter',
-    onclick: function () { merk.filterAuf = !merk.filterAuf; filterAnzeige(); }
-  }, filterIcon());
-  function filterAnzeige() {
-    filterBox.hidden = !merk.filterAuf;
-    filterKnopf.setAttribute('aria-expanded', String(!!merk.filterAuf));
-    filterKnopf.className = 'knopf kal-filterknopf' + (merk.filterAuf ? '' : ' knopf-hell');
+  function vorlagenOeffnen() {
+    zeigeVorlagen({
+      ctx: ctx,
+      token: s.token,
+      kurzname: s.kurzname,
+      neueAusVorlage: function (vorgabe) { formZeigen(null, vorgabe); }
+    });
   }
-  const suchZeile = el('div', { class: 'kal-suchzeile' }, suche, filterKnopf);
-  
-  const schalterBoxen = [];
-  SCHALTER.forEach(function (sch) {
+  // „+ Neu“: neue Veranstaltung oder aus einer Vorlage
+  function neuWaehlen() {
+    const weiter = function (was) { fenster.schliessen(); was(); };
+    const fenster = zeigeFenster('Neu im Kalender', el('div', { class: 'formular' },
+      el('button', {
+        class: 'knopf', type: 'button', text: 'Neue Veranstaltung',
+        onclick: function () { weiter(function () { formZeigen(null); }); }
+      }),
+      el('button', {
+        class: 'knopf knopf-hell', type: 'button', text: 'Aus Vorlage',
+        onclick: function () { weiter(vorlagenOeffnen); }
+      })
+    ), null, { aussenKlick: true });
+  }
+
+  // Die Häkchen stehen hinter dem Trichter. Die Zahl daran zählt, was von der Vorgabe abweicht.
+  const vorgabeFilter = Object.assign(standardFilter(''), eingebettet ? MOBI_FILTER : {});
+  const haken = SCHALTER.map(function (sch) {
     const cb = el('input', { type: 'checkbox' });
     cb.checked = !!f[sch[0]];
-    cb.addEventListener('change', function () {
-      f[sch[0]] = cb.checked;
-      zeichne();
-    });
-    schalterBoxen.push({ key: sch[0], cb: cb });
-    filterBox.append(el('label', { class: 'formfeld-bool' }, cb, el('span', { text: sch[1] })));
+    cb.addEventListener('change', filterGeaendert);
+    return { key: sch[0], box: cb, label: sch[1], vorgabe: !!vorgabeFilter[sch[0]] };
   });
-  function schalterAbgleichen() {
-    schalterBoxen.forEach(function (x) { x.cb.checked = !!f[x.key]; });
+  function filterGeaendert() {
+    haken.forEach(function (h) { f[h.key] = h.box.checked; });
+    zeichne();
   }
+  const filter = baueFilter(suche, [], filterGeaendert, haken);
+  filter.kasten.classList.add('kal-filter');
 
-  // Hinweis-Leiste im Mobi-Kalender
-  const mobiLeiste = el('div', { class: 'kal-mobi-leiste' },
-    el('span', { text: '📣 Mobi-Kalender: Mobi-Beiträge, Projekt-Aktionen und Deadlines.' }),
-    el('span', { class: 'kal-mobi-knoepfe' },
-      el('button', {
-        class: 'knopf knopf-hell knopf-klein', type: 'button', text: 'Alle Termine zeigen',
-        onclick: function () { mobiModusAus(); schalterAbgleichen(); zeichne(); }
-      }),
-      el('a', { class: 'knopf knopf-hell knopf-klein', href: basis + 'mobi', text: '← Zurück zu Mobi' })
-    )
-  );
-  mobiLeiste.hidden = !merk.mobiModus;
-
-  // Alles Bisherige liegt in kalenderBox. Der Aktionskalender ersetzt es zeitweise (Reiter bleiben links).
-  const kalenderBox = el('div', null,
-    mobiLeiste,
+  container.append(el('div', { class: 'seite' },
+    el('div', { class: 'kopfzeile' },
+      el('h1', { text: eingebettet ? 'Mobi' : 'Kalender' }),
+      el('div', { class: 'kopf-knoepfe' }, archivKnopf, neuKnopf)
+    ),
+    eingebettet ? ctx.mobiUnterreiter : kalenderReiter(basis, ''),
     ansichtZeile,
-    suchZeile,
-    filterBox,
+    filter.zeile,
+    filter.kasten,
     kachelBox,
     status,
-    artenZeile,
     monatBox,
     listeTitel,
     kommBox,
     vergBox
-  );
-  const aktionBox = el('div');
-  aktionBox.hidden = true;
-  let aktionInhalt = null;
-
-  container.append(el('div', { class: 'seite' },
-    el('div', { class: 'kopfzeile' }, el('h1', { text: 'Kalender' }), archivKnopf),
-    kalenderBox,
-    aktionBox
   ));
-  filterAnzeige();
-  artenPlatzieren();
-  if (handyBreite.addEventListener) handyBreite.addEventListener('change', function () { if (container.contains(artenZeile)) artenPlatzieren(); });
-
-  // Aktionskalender = Seite "Öffentliche Termine" mitten im Reiter
-  function aktionSchalten(an) {
-    kalenderBox.hidden = an;
-    aktionBox.hidden = !an;
-    archivKnopf.hidden = an;
-    if (!an) return;
-    if (!aktionInhalt) aktionInhalt = baueAktionskalender(s, ctx);
-    leeren(aktionBox);
-    aktionBox.append(
-      el('div', { class: 'kopfzeile' },
-        el('h2', { text: 'Aktionskalender' }),
-        el('button', {
-          class: 'knopf knopf-hell', type: 'button', text: '← Zurück zum Kalender',
-          onclick: function () { aktionSchalten(false); }
-        })
-      ),
-      el('p', {
-        class: 'leise',
-        text: 'Öffentliche Veranstaltungen aller Klima-Gruppen. Klicke auf eine Kachel für Details.'
-      }),
-      aktionInhalt.el
-    );
-    aktionInhalt.laden();
-  }
 
   // ---- Zeichnen ----
 
@@ -295,7 +235,7 @@ export async function render(container, ctx) {
     }
     status.className = 'leise';
     status.textContent = meta.aktuell
-      ? 'Stand ' + stempelText(meta.stand)
+      ? 'Stand ' + standText(meta.stand)
       : 'Zwischengespeichert von ' + stempelText(meta.stand) + '. Aktualisiere …';
   }
 
@@ -421,10 +361,10 @@ export async function render(container, ctx) {
     const komm = kommende(liste);
     const verg = vergangene(liste);
     archivKnopf.textContent = merk.archiv
-      ? '← Termine'
+      ? '← Zurück'
       : 'Archiv' + (verg.length ? ' (' + verg.length + ')' : '');
     listeTitel.textContent = merk.archiv ? 'Archiv: vergangene Termine' : 'Kommende Termine';
-    mobiLeiste.hidden = !merk.mobiModus;
+    filter.aktualisieren();
     kachelnZeichnen(termine);
 
     ansichtAnzeige();
@@ -452,7 +392,7 @@ export async function render(container, ctx) {
         class: 'leise',
         text: daten.veranstaltungen.length || termine.length
           ? 'Keine kommenden Termine gefunden.'
-          : 'Noch keine Termine. Mit „+ Veranstaltung“ legst du den ersten an.'
+          : 'Noch keine Termine. Mit „+ Neu“ legst du den ersten an.'
       }));
     } else {
       kommBox.append(listeMitMonaten(komm));

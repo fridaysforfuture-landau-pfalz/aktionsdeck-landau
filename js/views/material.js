@@ -1,8 +1,8 @@
 // js/views/material.js
-// Reiter Material: Liste mit Suche, Kategorie- und Status-Filter, Details, Anlegen, Ändern,
+// Reiter Material: Liste mit Suche und Trichter (Kategorie, Ort, Status), Details, Anlegen, Ändern,
 // Löschen, Sammel-Ausleihe (Ausleihen / Zurückgeben) und Vormerken für Projekte.
 // Die Auswahl bleibt beim Reiterwechsel erhalten (Merker außerhalb von render).
-// Seit 1.3.0: Geteiltes Material anderer Gruppen (zum Beispiel der Bollerwagen von FFF) steht mit „von …“ in der Liste.
+// Seit 1.6.0: Geteiltes Material anderer Gruppen (zum Beispiel der Bollerwagen von FFF) steht mit „von …“ in der Liste.
 
 import { el, leeren } from '../ui/dom.js';
 import { api } from '../api.js';
@@ -12,6 +12,7 @@ import { zeigeListe } from '../ui/table.js';
 import { zeigeDetail, schliesseDetail } from '../ui/detail.js';
 import { baueFormular } from '../ui/form.js';
 import { verkleinern } from '../ui/bild.js';
+import { baueFilter } from '../ui/filter.js';
 import { toast } from '../ui/toast.js';
 import { baueDetail, fotoId } from './material-detail.js';
 import { zeigeBuchenDialog } from './material-buchen.js';
@@ -20,6 +21,7 @@ import {
   ausgeliehen, mitVerfuegbar, auswaehlbar, personenAus, zeitText,
   ausgeliehenProjekt, herkunftText, nachHerkunft, fremdMarkieren, nurEigene, gruppenName, beiWem
 } from './material-rechnen.js';
+import { standText } from './todos-rechnen.js';
 import { istFalsch, istWahr, SCHEMA } from '../schema.js';
 
 // Bleibt beim Reiterwechsel erhalten. Neue Anmeldung (anderes Token) = leer.
@@ -46,22 +48,23 @@ export async function render(container, ctx) {
 
   const status = el('p', { class: 'leise', text: 'Lade Daten …' });
   const suche = el('input', {
-    class: 'feld', type: 'search', placeholder: 'Suchen …', 'aria-label': 'Suchen'
+    class: 'feld suche-feld', type: 'search', placeholder: 'Suchen …', 'aria-label': 'Suchen'
   });
   const kat = el('select', { class: 'feld', 'aria-label': 'Kategorie' });
   const ortWahl = el('select', { class: 'feld', 'aria-label': 'Ort' });
   const stat = el('select', { class: 'feld', 'aria-label': 'Status' },
-    el('option', { value: 'aktiv', text: 'Aktive' }),
-    el('option', { value: 'inaktiv', text: 'Nicht aktive' }),
-    el('option', { value: 'alle', text: 'Alle' })
+    el('option', { value: '', text: 'Nur aktives Material' }),
+    el('option', { value: 'inaktiv', text: 'Nur nicht aktives' }),
+    el('option', { value: 'alle', text: 'Aktiv und nicht aktiv' })
   );
+  const filter = baueFilter(suche, [kat, ortWahl, stat], function () { zeichne(); });
   const box = el('div');
 
   const neuKnopf = el('button', {
     class: 'knopf', type: 'button', text: '+ Neu',
     onclick: function () { offenId = null; formZeigen(null); }
   });
-  const normal = el('div', { class: 'aktionsleiste' },
+  const normal = el('div', { class: 'knopf-reihe' },
     el('button', {
       class: 'knopf knopf-hell', type: 'button', text: 'Ausleihen',
       onclick: function () { modusSetzen('mitgenommen'); }
@@ -92,8 +95,10 @@ export async function render(container, ctx) {
   container.append(el('div', { class: 'seite' },
     el('div', { class: 'kopfzeile' }, el('h1', { text: 'Material' }), neuKnopf),
     normal,
+    // Hier kommt später die Zeile „Bollerwagen“ hin (Etappe 15): unter die drei Knöpfe, über die Suche
     hinweis,
-    el('div', { class: 'filterzeile filter-material' }, suche, kat, ortWahl, stat),
+    filter.zeile,
+    filter.kasten,
     status,
     box,
     leiste
@@ -394,6 +399,7 @@ export async function render(container, ctx) {
   async function loeschen(m) {
     const frage = '„' + String(m.name) + '“ wirklich löschen? ' +
       'Das Material verschwindet aus der Liste. Die Ausleihe-Einträge bleiben erhalten. ' +
+      (String(m.foto_id || '').trim() ? 'Das Foto bleibt noch einige Monate in Google Drive, bis zum Aufräumen. ' : '') +
       'Tipp: Zum Ausblenden reicht es, „Aktiv“ abzuhaken.';
     if (!window.confirm(frage)) return;
     try {
@@ -416,6 +422,8 @@ export async function render(container, ctx) {
   // ---- Liste ----
 
   function zeichne() {
+    stat.hidden = modus === 'zurueck';   // gilt beim Zurückgeben nicht
+    filter.aktualisieren();
     const stand = staende();
     const q = suche.value.trim().toLowerCase();
     const k = kat.value;
@@ -430,7 +438,7 @@ export async function render(container, ctx) {
         if (!auswaehlbar(z, 'zurueck')) return false;
       } else {
         const inaktiv = istFalsch(z.aktiv);
-        if (st === 'aktiv' && inaktiv) return false;
+        if (!st && inaktiv) return false;
         if (st === 'inaktiv' && !inaktiv) return false;
       }
       if (k && String(z.kategorie || '').trim() !== k) return false;
@@ -522,7 +530,7 @@ export async function render(container, ctx) {
     if (offenId && !formOffen) detailZeigen(offenId, false);
     status.className = 'leise';
     status.textContent = meta.aktuell
-      ? daten.material.length + ' Einträge · Stand ' + zeitText(meta.stand)
+      ? daten.material.length + ' Einträge · Stand ' + standText(meta.stand)
       : 'Zwischengespeichert von ' + zeitText(meta.stand) + '. Aktualisiere …';
   }
 

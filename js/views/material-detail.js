@@ -90,7 +90,7 @@ function verlaufListe(verlauf) {
 
 // m = Material aus mitVerfuegbar (mit _verfuegbar, _draussen, _verbrauch)
 // verlauf = Ausleihe-Zeilen dieses Materials
-// bei = Text „wer hat es gerade“ (seit 1.3.0, je Gruppe mit Namen), freiwillig
+// bei = Text „wer hat es gerade“ (seit 1.6.0, je Gruppe mit Namen), freiwillig
 export function baueDetail(m, verlauf, herkunft, bei) {
   const einheit = m.einheit ? ' ' + m.einheit : '';
   const kat = [m.kategorie, m.unterkategorie].filter(Boolean).join(' › ');

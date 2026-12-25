@@ -16,12 +16,14 @@ import { ladeMitCache, cacheSet } from '../cache.js';
 import { gruppenLogo } from '../ui/logo.js';
 import { fortschrittsBalken } from '../ui/balken.js';
 import { toast } from '../ui/toast.js';
+import { zeigeFenster } from '../ui/fenster.js';
+import { pfeilIcon, aufklappIcon } from '../ui/filter.js';
 import { baueKommentare } from '../ui/kommentare.js';
-import { zeichneUmfragen, zeichneArchiv, neueUmfrage, anzahlBeendet, oeffneUmfrage } from './start-umfragen.js';
+import { zeichneUmfragen, zeichneArchiv, neueUmfrage, oeffneUmfrage } from './start-umfragen.js';
 import { umfragenOffen, materialOffen, kapazitaetOffen } from './erinnerungen-rechnen.js';
 import {
   zeichneBrett, neueMitteilung, mitteilungAus, zeichneBrettArchiv,
-  findeMitteilung, anzahlNichtAngeheftet
+  findeMitteilung
 } from './start-brett.js';
 import { getName, setLetzterBesuch, teamHinweisAus, setTeamHinweisAus } from '../store.js';
 import { ladeTeamKlein } from './team-namen.js';
@@ -98,7 +100,7 @@ export async function render(container, ctx) {
   let paket = null;   // laufende Paket-Anfrage, sonst null
 
   function paketHolen() {
-    // mitGeteilt (seit 1.3.0): Namen von geteiltem Material anderer Gruppen für „Für dich“
+    // mitGeteilt (seit 1.6.0): Namen von geteiltem Material anderer Gruppen für „Für dich“
     const p = api('listMehrere', { tabellen: PAKET_TABS, mitGeteilt: true }, s.token).then(function (r) {
       return (r && r.tabellen) || {};
     });
@@ -137,11 +139,9 @@ export async function render(container, ctx) {
 
   const todoKachel = el('section', { class: 'karte dash-kachel dash-todos' },
     el('div', { class: 'dash-kachel-kopf' },
-      el('div', { class: 'dash-kachel-titel' },
-        el('h2', { text: 'ToDos' }),
-        el('a', { class: 'knopf knopf-hell', href: todosLink, text: 'Alle ToDos →' })
-      ),
-      filter
+      el('h2', { text: 'ToDos' }),
+      filter,
+      el('a', { class: 'symbol-knopf dash-pfeil', href: todosLink, title: 'Alle ToDos', 'aria-label': 'Alle ToDos' }, pfeilIcon())
     ),
     zahlen,
     liste
@@ -162,12 +162,12 @@ export async function render(container, ctx) {
   },
     el('div', { class: 'dash-kachel-titel dash-tops-titel' },
       el('h2', { text: 'TOPs' }),
-      el('a', { class: 'knopf knopf-hell', href: basis + 'protokoll', text: 'Zur Dokumentation →' }),
       // „+ Protokoll“: Reiter Dokumentation mit offenem Formular
       el('a', {
         class: 'knopf', href: basis + 'protokoll', text: '+ Protokoll',
         onclick: function () { setzeProtokollWunsch(); }
-      })
+      }),
+      el('a', { class: 'symbol-knopf dash-pfeil', href: basis + 'protokoll', title: 'Zur Dokumentation', 'aria-label': 'Zur Dokumentation' }, pfeilIcon())
     ),
     topSammlung.el
   );
@@ -211,12 +211,15 @@ export async function render(container, ctx) {
   groesseLauscher = hoehePruefen;
   window.addEventListener('resize', hoehePruefen);
 
+  const alleKlappen = el('button', { class: 'symbol-knopf', type: 'button' });
+  alleKlappen.hidden = true;   // erst sichtbar, wenn Projekte und ToDos da sind
   const projektListe = el('div', { class: 'dash-projekt-liste' },
     el('p', { class: 'leise', text: 'Lade Projekte …' }));
   const projektKachel = el('section', { class: 'karte dash-kachel dash-projekte' },
     el('div', { class: 'dash-kachel-titel' },
       el('h2', { text: 'Projekte' }),
-      el('a', { class: 'knopf knopf-hell', href: projekteLink, text: 'Alle Projekte →' })
+      alleKlappen,
+      el('a', { class: 'symbol-knopf dash-pfeil', href: projekteLink, title: 'Alle Projekte', 'aria-label': 'Alle Projekte' }, pfeilIcon())
     ),
     projektListe
   );
@@ -239,13 +242,7 @@ export async function render(container, ctx) {
     )
   );
   const archivBox = el('div', null,
-    el('div', { class: 'kopfzeile' },
-      el('h2', { text: 'Archiv' }),
-      el('button', {
-        class: 'knopf knopf-hell', type: 'button', text: '← Zurück zum Start',
-        onclick: function () { archivSchalten(false); }
-      })
-    ),
+    el('h2', { text: 'Archiv' }),
     archivListe
   );
   archivBox.hidden = true;
@@ -254,7 +251,11 @@ export async function render(container, ctx) {
     class: 'knopf knopf-hell', type: 'button', text: 'Archiv',
     onclick: function () { archivSchalten(true); }
   });
-  archivKnopf.hidden = true;
+  const zurueckKnopf = el('button', {
+    class: 'knopf knopf-hell', type: 'button', text: '← Zurück',
+    onclick: function () { archivSchalten(false); }
+  });
+  zurueckKnopf.hidden = true;
   let neuStand = null;   // { items, stand }
   const neuZahl = el('sup', { class: 'glocke-zahl' });
   const neuKnopf = el('button', {
@@ -263,16 +264,24 @@ export async function render(container, ctx) {
     onclick: function () { neuOeffnen(); }
   }, el('span', { 'aria-hidden': 'true', text: '🔔' }), neuZahl);
   neuKnopf.hidden = true;
+  // „+ Neu“: Umfrage oder Mitteilung
+  function neuWaehlen() {
+    const weiter = function (was) { fenster.schliessen(); was(extraOpt()); };
+    const fenster = zeigeFenster('Neu auf dem Start', el('div', { class: 'formular' },
+      el('button', {
+        class: 'knopf', type: 'button', text: 'Neue Umfrage',
+        onclick: function () { weiter(neueUmfrage); }
+      }),
+      el('button', {
+        class: 'knopf', type: 'button', text: 'Neue Mitteilung',
+        onclick: function () { weiter(neueMitteilung); }
+      })
+    ), null, { aussenKlick: true });
+  }
   const kopfKnoepfe = el('div', { class: 'kopf-knoepfe' },
-    el('button', {
-      class: 'knopf knopf-hell', type: 'button', text: '+ Umfrage',
-      onclick: function () { neueUmfrage(extraOpt()); }
-    }),
-    el('button', {
-      class: 'knopf knopf-hell', type: 'button', text: '+ Mitteilung',
-      onclick: function () { neueMitteilung(extraOpt()); }
-    }),
+    zurueckKnopf,
     archivKnopf,
+    el('button', { class: 'knopf', type: 'button', text: '+ Neu', onclick: neuWaehlen }),
     neuKnopf
   );
   const pinnwand = baueKommentare({
@@ -289,6 +298,7 @@ export async function render(container, ctx) {
     platzhalter: 'Notiz oder Kommentar für die Gruppe …',
     leerText: 'Noch nichts angepinnt.',
     neuesteZuerst: true,
+    kompakt: true,
     alsMitteilung: function (k) {
       const t = String(k.text || '').trim();
       const opt = extraOpt();
@@ -401,6 +411,7 @@ export async function render(container, ctx) {
   function zeichneProjekte() {
     hoehePruefen();
     leeren(projektListe);
+    alleKlappen.hidden = true;
     if (projektFehler && !projektDaten) {
       projektListe.append(el('p', {
         class: 'fehler', text: 'Projekte konnten nicht geladen werden: ' + projektFehler
@@ -426,20 +437,19 @@ export async function render(container, ctx) {
 
     if (letzte) {
       const alleAuf = gezeigt.every(function (p) { return projektOffen[String(p.id)]; });
-      projektListe.append(el('div', { class: 'dash-projekt-knopf' },
-        el('button', {
-          class: 'knopf knopf-hell knopf-klein', type: 'button',
-          text: alleAuf ? 'Alle zuklappen' : 'Alle aufklappen',
-          onclick: function () {
-            gezeigt.forEach(function (p) {
-              projektOffen[String(p.id)] = !alleAuf;
-              projektOffen[String(p.id) + ':hut'] = !alleAuf;
-              projektOffen[String(p.id) + ':mobi'] = !alleAuf;
-            });
-            zeichneProjekte();
-          }
-        })
-      ));
+      const klappText = alleAuf ? 'Alle Projekte zuklappen' : 'Alle Projekte aufklappen';
+      alleKlappen.hidden = false;
+      alleKlappen.title = klappText;
+      alleKlappen.setAttribute('aria-label', klappText);
+      alleKlappen.replaceChildren(aufklappIcon(alleAuf));
+      alleKlappen.onclick = function () {
+        gezeigt.forEach(function (p) {
+          projektOffen[String(p.id)] = !alleAuf;
+          projektOffen[String(p.id) + ':hut'] = !alleAuf;
+          projektOffen[String(p.id) + ':mobi'] = !alleAuf;
+        });
+        zeichneProjekte();
+      };
     }
 
     gezeigt.forEach(function (p) {
@@ -595,6 +605,8 @@ export async function render(container, ctx) {
   function archivSchalten(an) {
     dashBox.hidden = an;
     archivBox.hidden = !an;
+    archivKnopf.hidden = an;
+    zurueckKnopf.hidden = !an;
     if (an) archivZeichnen();
   }
 
@@ -613,9 +625,6 @@ export async function render(container, ctx) {
     zeichneUmfragen(umfrageBox, opt);
     zeichneBrett(brettBox, opt);
     extraRaster.hidden = umfrageBox.hidden && brettBox.hidden;
-    const n = anzahlBeendet(extraDaten.umfragen) + anzahlNichtAngeheftet(extraDaten.mitteilungen);
-    archivKnopf.hidden = !n;
-    archivKnopf.textContent = 'Archiv (' + n + ')';
     if (!archivBox.hidden) archivZeichnen();
   }
 

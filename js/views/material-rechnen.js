@@ -31,7 +31,7 @@ export function ausgeliehen(ausleihen) {
   return m;
 }
 
-// Seit 1.3.0: Geteiltes Material anderer Gruppen (Material.geteilt, zum Beispiel der Bollerwagen von FFF).
+// Seit 1.6.0: Geteiltes Material anderer Gruppen (Material.geteilt, zum Beispiel der Bollerwagen von FFF).
 // Zeilen einer anderen Gruppe bekommen _fremd = true. Ausleihen anderer Gruppen zählen für den Bestand,
 // aber nicht für die eigene Rückgabe (ausgeliehenProjekt, _eigenDraussen).
 export function fremdMarkieren(zeilen, gid) {
@@ -98,12 +98,15 @@ export function auswaehlbar(z, art) {
   return z._verbrauch ? true : (z._eigenDraussen === undefined ? z._draussen : z._eigenDraussen) > 0;
 }
 
+// Platzhalter vom Skript für entfernte Namen (apps-script/Aufraeumen.gs, seit 1.4.3)
+const OHNE_NAMEN = ['Name entfernt', 'Inaktive Person'];
+
 // Namen für die Vorschläge: dein Name plus alle aus früheren Buchungen
 export function personenAus(ausleihen) {
   const liste = [];
   const merke = function (p) {
     const t = String(p || '').trim();
-    if (t && liste.indexOf(t) < 0) liste.push(t);
+    if (t && OHNE_NAMEN.indexOf(t) < 0 && liste.indexOf(t) < 0) liste.push(t);
   };
   merke(getName());
   ausleihen.forEach(function (a) { merke(a.person); });
@@ -119,7 +122,7 @@ export function zeitText(iso) {
 export function ausgeliehenProjekt(ausleihen) {
   const m = {};
   ausleihen.forEach(function (a) {
-    if (a._fremd) return;   // seit 1.3.0: nur eigene Ausleihen
+    if (a._fremd) return;   // seit 1.6.0: nur eigene Ausleihen
     const id = String(a.material_id);
     const pid = String(a.projekt_id === undefined || a.projekt_id === null ? '' : a.projekt_id).trim();
     let d;

@@ -2,7 +2,7 @@
 
 - Es gibt keine Cookies, keine Tracker, keine Werbung und keine fremden Schriften.
 - Es gibt keine einzelnen Konten. Jede Gruppe hat einen gemeinsamen PIN.
-- Die Daten der Gruppen liegen in einer Google-Tabelle. Nur die eigene Gruppe sieht ihre Daten.
+- Die Daten der Gruppen liegen in einer Google-Tabelle. Nur die eigene Gruppe und die Admins (die Personen mit Zugriff auf die Tabelle) sehen ihre Daten.
 - Öffentlich sind nur veröffentlichte Termine, öffentliche Wiki-Seiten und die Links der Gruppen.
 
 ## Wer ist verantwortlich?
@@ -21,10 +21,21 @@ Datenschutzerklärung von GitHub: https://docs.github.com/site-policy/privacy-po
 
 Die App schickt Daten an ein Google-Skript (Google Apps Script). Es speichert sie in einer Google-Tabelle (Google Sheet). Anbieter ist Google Ireland Limited in Irland, die Daten können auch in den USA verarbeitet werden.
 Dabei erhält Google deine IP-Adresse. Das gilt auch für öffentliche Seiten wie die Termine.
-Fotos von Material und Bilder im Wiki liegen in Google Drive. Wer den Link kennt, kann sie ansehen. Beim Ansehen lädt dein Browser das Bild direkt von Google.
+Fotos von Material und Bilder im Wiki liegen in Google Drive. Wer den Link kennt, kann sie ansehen. Angaben zu Ort und Kamera, die im Bild stecken, werden vor dem Speichern entfernt. Beim Ansehen lädt dein Browser das Bild direkt von Google.
+Hat eine Gruppe ein Google-Dokument für Protokolle eingerichtet, schreibt das Skript fertige Protokolle auch dort hinein: Titel, Datum, Rollen, Anwesende und Text. Lesen können es alle, die Zugriff auf dieses Dokument haben.
 Datenschutzerklärung von Google: https://policies.google.com/privacy
 
 Für Gruppen mit einem Konto bei OpenCollective ruft das Skript etwa einmal pro Woche den Kontostand ab (oder wenn jemand „Jetzt abrufen“ drückt). Abgerufen werden nur Kontostand und Währung, keine Buchungen und keine Namen. Den Abruf macht das Skript, nicht dein Gerät. Anbieter ist Open Collective (https://opencollective.com/privacypolicy).
+
+## Karte in Mobi (OpenStreetMap)
+
+Die Karte im Reiter Mobi zeigt Kartenbilder von OpenStreetMap. Dein Browser lädt sie vom Server des Vereins FOSSGIS e.V. in Deutschland (tile.openstreetmap.de), aber nur, wenn du die Karte öffnest. Dabei erhält der Server deine IP-Adresse und welchen Ausschnitt du ansiehst.
+Wenn du beim Anlegen eines Orts auf „Adresse suchen“ drückst, schickt dein Browser den eingegebenen Text an den Suchdienst Nominatim der OpenStreetMap Foundation (Großbritannien). Auch dieser Dienst erhält deine IP-Adresse.
+Wenn du eine Route „Zu Fuß“ oder „Mit dem Rad“ berechnest oder eine solche Route oder Runde öffnest (auch die Route durch alle Orte, die beim Öffnen der Karte erscheint), schickt dein Browser die Lage der Orte (ohne Namen) an den Routendienst des FOSSGIS e.V. (routing.openstreetmap.de). Der Dienst erhält deine IP-Adresse und speichert Anfragen in einer Protokolldatei. Startet die Route bei „Mein Standort“, gehört auch dein Standort dazu. Mit „Luftlinie“ wird nichts an den Routendienst geschickt.
+„Mein Standort“ fragt deinen Standort nur nach deiner Erlaubnis im Browser ab. Er bleibt in deinem Gerät, außer beim Berechnen einer Route (siehe oben). Gespeichert wird er nur, wenn du damit einen Ort anlegst und auf „Anlegen“ drückst.
+Die Orte auf der Karte und gespeicherte Runden sieht nur die eigene Gruppe. Startet eine Runde bei „Mein Standort“, wird der Standort nicht mitgespeichert. Haken, die du noch nicht gespeichert hast, liegen nur in deinem Gerät, bis du speicherst oder dich abmeldest.
+Der Knopf „Navigation“ bei einem Ort öffnet Google Maps mit diesem Ziel. Dabei erhält Google deine IP-Adresse und die Lage des Orts. Es gilt die Datenschutzerklärung von Google.
+Datenschutz bei FOSSGIS: https://www.fossgis.de/datenschutzerklaerung/ · bei OpenStreetMap: https://osmfoundation.org/wiki/Privacy_Policy
 
 GitHub und Google sind nach dem Datenschutzrahmen zwischen der EU und den USA (EU-U.S. Data Privacy Framework) zertifiziert.
 
@@ -36,6 +47,7 @@ Die App speichert einige Dinge nur in deinem Browser (lokaler Speicher und Index
 - deinen Anzeigenamen („Wer bist du?“)
 - die Liste der Gruppen und eine Kopie der Daten, damit die App schnell lädt und ohne Netz lesbar ist
 - Entwürfe (zum Beispiel ein Protokoll), bis du speicherst oder dich abmeldest
+- ein Merkzeichen je Gruppe, dass dieses Gerät schon einmal angemeldet war (eine zufällige Nummer, gilt 180 Tage)
 - wann du zuletzt da warst („Was ist neu?“) und welche Hinweise du ausgeblendet hast
 - ob die App hell, dunkel oder wie das Gerät aussehen soll
 
@@ -44,22 +56,31 @@ Die App speichert einige Dinge nur in deinem Browser (lokaler Speicher und Index
 ## Anmeldung mit PIN
 
 Jede Gruppe hat einen PIN. Es gibt keine E-Mail-Adressen und keine Passwörter von einzelnen Personen.
-Der PIN wird nicht im Klartext gespeichert, nur als Prüfwert. Nach vielen falschen Versuchen ist die Anmeldung kurz gesperrt.
+Der PIN wird nicht im Klartext gespeichert, nur als Prüfwert. Nach vielen falschen Versuchen ist die Anmeldung kurz gesperrt. Die Admins bekommen dann eine E-Mail mit dem Namen der Gruppe, ohne Namen von Personen.
+Den Anzeigenamen wählt jede Person selbst. Die App prüft ihn nicht.
 
 ## Was die Gruppen eintragen
 
 Nur für die eigene Gruppe sichtbar sind zum Beispiel Projekte, ToDos, Material und Ausleihe, Mobi-Beiträge, Termine, Protokolle, Reden, Umfragen, Kommentare und Wiki-Seiten.
-Bei jedem Eintrag speichert die App den Anzeigenamen und die Zeit (wer hat angelegt, wer hat zuletzt geändert). Namen stehen auch dort, wo ihr sie selbst eintragt, zum Beispiel bei Verantwortlichen oder im Protokoll.
+Bei jedem Eintrag speichert die App den Anzeigenamen und die Zeit (wer hat angelegt, wer hat zuletzt geändert). Namen stehen auch dort, wo ihr sie selbst eintragt, zum Beispiel bei Verantwortlichen, bei der Ausleihe von Material oder im Protokoll.
+Bei Umfragen speichert die App, wer abgestimmt hat, damit jede Person nur einmal abstimmt. Bei Umfragen mit „namentlich“ steht deine Auswahl dabei. Bei allen anderen speichert sie die Auswahl getrennt und nur als Zahl je Antwort. Bei sehr wenigen Stimmen oder über den Versionsverlauf der Tabelle lässt sich eine Wahl im Einzelfall trotzdem erschließen.
 
 ## Protokoll der Änderungen (Log)
 
-Bei jeder Änderung schreibt das Skript eine Zeile ins Log: Zeit, Gruppe, Art der Änderung, Tabelle, Nummer des Eintrags und Anzeigename.
-Einträge im Log, die älter als 180 Tage sind, werden beim Aufräumen gelöscht (etwa zweimal im Jahr).
+Bei jeder Änderung schreibt das Skript eine Zeile ins Log: Zeit, Gruppe, Art der Änderung, Tabelle, Nummer des Eintrags und Anzeigename. Auch jede Anmeldung und jeder falsche PIN-Versuch stehen dort, mit Zeit, Gruppe und Anzeigename.
+Einträge im Log, die älter als 180 Tage sind, werden beim Aufräumen gelöscht. Das Aufräumen läuft einmal im Monat.
 
 ## Löschen
 
-Löschen in der App blendet einen Eintrag zuerst nur aus. Beim Aufräumen werden ausgeblendete Einträge, die älter als 90 Tage sind, endgültig entfernt.
-Protokolle und Reden werden nur einzeln von Hand gelöscht.
+Löschen in der App blendet einen Eintrag zuerst nur aus. Beim nächsten Aufräumen werden Einträge entfernt, die seit mehr als 90 Tagen ausgeblendet sind.
+Protokolle und Reden werden nur einzeln von Hand gelöscht. Steht ein Protokoll auch im Google-Dokument, bleibt es dort, bis es jemand dort löscht.
+Mit einem Eintrag gehen auch seine Kommentare und mit einer Umfrage ihre Stimmen.
+Bei der Ausleihe entfernt das Aufräumen den Namen, wenn das Material seit 90 Tagen ganz zurück ist. Bei Verbrauchsmaterial zählen die 90 Tage ab dem Mitnehmen. Die Buchung selbst bleibt ohne Namen.
+Fotos, die in keinem Eintrag mehr vorkommen und älter als 90 Tage sind, kommen beim Aufräumen in den Papierkorb von Google Drive. Dort löscht Google sie nach 30 Tagen.
+Hast du dich aus dem Team ausgetragen, steht an deinen früheren Kommentaren nach 90 Tagen „Inaktive Person“ statt deines Namens. Der Kommentar bleibt.
+Alles andere bleibt, bis es jemand löscht, zum Beispiel ToDos, Projekte und Protokolle.
+Ältere Stände der Tabelle bleiben eine Zeit lang im Versionsverlauf von Google.
+Willst du, dass deine Angaben gelöscht werden, schreib an die E-Mail-Adresse oben.
 
 ## Reiter Team
 
@@ -71,15 +92,15 @@ Im Reiter Team trägt sich jede Person freiwillig ein. Gespeichert werden:
 - eine kurze Notiz, wenn du willst
 
 Diese Angaben sieht nur die eigene Gruppe. Sie sind nie öffentlich.
-„Mich austragen“ löscht die Karte und alle Angaben zur Kapazität (zuerst ausgeblendet, nach 90 Tagen endgültig). Namen in ToDos und Protokollen bleiben.
-Abgelaufene Angaben zur Kapazität werden 6 Monate nach ihrem Ende gelöscht.
+„Mich austragen“ löscht die Karte und alle Angaben zur Kapazität (zuerst ausgeblendet, endgültig beim nächsten Aufräumen nach 90 Tagen). Namen in ToDos und Protokollen bleiben. Auf Wunsch entfernen die Admins den Namen auch dort, wo er sonst noch steht.
+Abgelaufene Angaben zur Kapazität werden beim nächsten Aufräumen gelöscht, wenn sie seit 6 Monaten vorbei sind.
 Schreib in die Notiz keine Gründe, die deine Gesundheit oder Familie betreffen.
 
 ## Öffentliche Seiten
 
 Ohne Anmeldung sichtbar sind: öffentliche Termine (auch als Kalender-Abo), öffentliche Wiki-Seiten, Impressum, Info, Datenschutz und die Links der Gruppen (Webseite, Instagram).
 Was öffentlich ist, entscheidet die Gruppe mit dem Haken „Veröffentlichen“ bzw. „Öffentlich“. Öffentliche Seiten zeigen keine Namen von Personen, die etwas eingetragen haben.
-Bei öffentlichen Abrufen speichert das Skript keinen Namen.
+Bei öffentlichen Abrufen schickt die App deinen Anzeigenamen nicht mit.
 
 ## Antrag für eine neue Gruppe
 
@@ -102,4 +123,4 @@ Klickst du auf einen Link zu einer anderen Seite (zum Beispiel Instagram, Canva 
 Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Widerspruch und Datenübertragbarkeit (Art. 15 bis 21 DSGVO). Schreib dazu an die E-Mail-Adresse oben.
 Du kannst dich auch bei der Aufsichtsbehörde beschweren. In Rheinland-Pfalz ist das der Landesbeauftragte für den Datenschutz und die Informationsfreiheit: https://www.datenschutz.rlp.de
 
-Stand: 01.11.2026
+Stand: 24.12.2026

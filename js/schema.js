@@ -3,6 +3,8 @@
 // Tabs mit eigenem Formular (Ausleihe, Protokolle, Reden, TOPs, Kommentare, Personen, Kapazitaet, Wiki) stehen
 // nicht hier (seit 0.34.6). Alle Spalten aller Tabs stehen in apps-script/Schema.gs.
 
+import { ORT_ARTEN } from './karte-arten.js';
+
 export const SCHEMA = {
   Material: {
     titel: 'Material',
@@ -90,7 +92,7 @@ export const SCHEMA = {
       { name: 'optionen', label: 'Antworten (eine pro Zeile, mindestens zwei)', typ: 'langtext', pflicht: true },
       { name: 'ablauf_am', label: 'Frist (freiwillig, beendet wird von Hand)', typ: 'datum' },
       { name: 'mehrfach', label: 'Mehrere Antworten erlaubt', typ: 'bool' },
-      { name: 'namentlich', label: 'Namentlich abstimmen (Namen stehen nach dem Beenden in der Auswertung)', typ: 'bool' }
+      { name: 'namentlich', label: 'Namentlich abstimmen (Namen stehen nach dem Beenden in der Auswertung). Sonst ist die Umfrage anonym.', typ: 'bool' }
     ]
   },
   Mitteilungen: {
@@ -172,6 +174,17 @@ export const SCHEMA = {
       { name: 'beschreibung', label: 'Beschreibung (freiwillig)', typ: 'langtext', max: 300 },
       { name: 'gewaehlt', label: 'Fest gewählt (höchstens eine Person)', typ: 'bool' },
       { name: 'sortierung', label: 'Reihenfolge', typ: 'zahl' }
+    ]
+  },
+  // Orte auf der Karte in Mobi (seit 1.3.1). Lage (lat, lng) und Material setzt js/views/mobi-karte.js selbst.
+  Karte_Orte: {
+    titel: 'Orte auf der Karte',
+    felder: [
+      { name: 'name', label: 'Name (z. B. Bäckerei am Markt)', typ: 'text', pflicht: true },
+      { name: 'ort_art', label: 'Art', typ: 'auswahl', optionen: ORT_ARTEN.map(function (a) { return { wert: a.id, label: a.name }; }) },
+      { name: 'adresse', label: 'Adresse', typ: 'text' },
+      { name: 'notiz', label: 'Notiz (z. B. nur nach Absprache)', typ: 'langtext', max: 500 },
+      { name: 'aktiv', label: 'Aktiv (sonst kommt der Ort in keine Route)', typ: 'bool' }
     ]
   }
 };

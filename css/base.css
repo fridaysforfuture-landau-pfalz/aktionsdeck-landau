@@ -62,8 +62,6 @@
   --frist-flaeche: #fbd5e3;
   --frist-text: #7a0b34;
   /* Wiki-Bereiche */
-  --wiki-anleitung: #e8eef6;
-  --wiki-entwicklung: #f3eee5;
   /* Team-Berg */
   --berg-hut: #4f5a56;
   --berg-frei: #5a96df;
@@ -76,6 +74,20 @@
   --hover-dunkel: rgba(0, 0, 0, 0.12);
   --hover-hell: rgba(255, 255, 255, 0.55);
   --link: #276650;
+  /* Karte in Mobi (seit 1.3.1): Punkte je Material, eigener Standort, Grund ohne Kartenbild */
+  --karte-plakat: #7a4fb5;
+  --karte-flyer: #b35500;
+  --karte-kreide: #8a5a2b;
+  --karte-treffpunkt: #1b7340;
+  --karte-standort: #1a73e8;
+  --karte-punkt-text: #ffffff;
+  --karte-grund: #e5e3df;
+  /* Route (seit 1.3.3): eine Farbe je Teil, Ende der Route */
+  --karte-teil-0: #1a5fc8;
+  --karte-teil-1: #c2185b;
+  --karte-teil-2: #2e7d32;
+  --karte-teil-3: #b35500;
+  --karte-ende: #1a1e20;
 }
 
 /* Dunkelmodus: Die Klasse „dunkel“ am <html> setzt js/darstellung-start.js (beim Öffnen) und js/ui/darstellung.js (Schalter).
@@ -135,8 +147,6 @@
     --frist-rosa: #f06292;
     --frist-flaeche: #4a1f30;
     --frist-text: #ffc2d6;
-    --wiki-anleitung: #1e2838;
-    --wiki-entwicklung: #2e2a22;
     --berg-hut: #a8b3af;
     --berg-frei: #6ea8ef;
     --schatten: rgba(0, 0, 0, 0.5);
@@ -147,6 +157,18 @@
     --hover-dunkel: rgba(0, 0, 0, 0.18);
     --hover-hell: rgba(255, 255, 255, 0.08);
     --link: #6cc4a1;
+    --karte-plakat: #c3a2f0;
+    --karte-flyer: #f5a54a;
+    --karte-kreide: #d8a878;
+    --karte-treffpunkt: #6cc4a1;
+    --karte-standort: #7ab4ff;
+    --karte-punkt-text: #111816;
+    --karte-grund: #2a312e;
+    --karte-teil-0: #7ab4ff;
+    --karte-teil-1: #f48fb1;
+    --karte-teil-2: #81c784;
+    --karte-teil-3: #f5a54a;
+    --karte-ende: #e3e8e6;
   }
 }
 

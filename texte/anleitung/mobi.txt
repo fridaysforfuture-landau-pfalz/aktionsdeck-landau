@@ -2,17 +2,51 @@
 
 ## Beiträge planen
 
-Jeder Beitrag gehört zu einem Projekt oder einer Veranstaltung und hat einen Kanal, zum Beispiel Instagram, Pressemitteilung, Webseite oder Radio. Am schnellsten geht es mit „+ Beiträge planen“: Du wählst die Kanäle, und die App schlägt passende Beiträge mit einem Datum vor der Aktion vor. Du kannst die Vorschläge anpassen, bevor du sie anlegst. Mit „+ Einzelner Beitrag“ legst du einen einzelnen Beitrag an.
+Jeder Beitrag gehört zu einem Projekt oder einer Veranstaltung und hat einen Kanal, zum Beispiel Instagram, Pressemitteilung, Webseite oder Radio. Tippe auf „+ Neu“ und wähle das Projekt oder die Veranstaltung. Am schnellsten geht es dann mit „Mehrere Beiträge planen“: Du wählst die Kanäle, und die App schlägt passende Beiträge mit einem Datum vor der Aktion vor. Du kannst die Vorschläge anpassen, bevor du sie anlegst. Mit „Einzelner Beitrag“ legst du nur einen an. In einem Projekt stehen beide Knöpfe direkt im Teil „Mobi“.
 
 ## Vom Entwurf bis zur Veröffentlichung
 
 Ein Beitrag geht Schritt für Schritt voran: von der Idee über den Entwurf, das Review und eine mögliche Anpassung bis „bereit“ und schließlich „veröffentlicht“. Bei Instagram und TikTok kommen die Schritte „gedreht“ und „geschnitten“ dazu.
 
+## Social Media, Kalender und Karte
+
+Oben in Mobi stehen drei Knöpfe. „Social Media“ zeigt die Beiträge mit Liste, Kanban und Zeitstrahl. „Kalender“ zeigt den Kalender nur mit den Mobi-Beiträgen, Projekt-Aktionen und Deadlines. „Karte“ zeigt die Orte eurer Gruppe für Plakate, Flyer und Kreide.
+
+## Karte: Orte für Plakate, Flyer und Kreide
+
+Jeder Punkt ist ein Ort. Der Buchstabe sagt, was er nimmt: P Plakate, F Flyer, K Kreide, ★ Treffpunkt. Blasse Punkte sind pausiert und kommen in keine Route. Tippe auf einen Punkt, dann siehst du Adresse, Notiz und wie viele Plakate oder Flyer dort hinkommen. „Navigation“ öffnet den Weg dorthin.
+
+Einen neuen Ort legst du an, indem du lange auf die Karte drückst (am PC mit der rechten Maustaste). Oder du tippst oben auf „+ Neu“ und suchst die Adresse, nimmst deinen Standort oder tippst auf die Karte. Unter „Was der Ort nimmt“ hakst du die Plakate und Flyer an und trägst die Anzahl ein. Nimmt ein Laden etwas nicht mehr, änderst du es mit „Bearbeiten“. Dort kannst du einen Ort auch pausieren, zum Beispiel wenn ein Laden länger zu hat. Für den festen Start eurer Route legst du einen Ort mit der Art „Treffpunkt“ an.
+
+Verschieben geht mit einem Finger, zoomen mit zwei Fingern oder mit + und −. 📍 zeigt deinen Standort, ⤢ zeigt alle Orte. Jede Gruppe sieht nur ihre eigenen Orte.
+
+## Route planen
+
+Über der Karte wechselst du zwischen „Orte“ (Liste aller Orte) und „Route“.
+
+Hat eure Gruppe einen Ort mit der Art „Treffpunkt“, zeigt die Karte beim Öffnen gleich die Route zu Fuß durch alle aktiven Orte. Kommt ein Ort dazu, rechnet die App neu. Zum Abhaken speicherst du sie als Runde. Mit „Schulen auslassen“ fallen alle Orte der Art „Uni / Schule“ aus der Route. Das gilt nur auf deinem Gerät, die Orte bleiben erhalten.
+
+Für eine eigene Auswahl tippe bei „Route“ auf „Andere Route“. Hake an, was ihr verteilt, zum Beispiel Plakat A3 und Flyer A5. Zur Wahl steht nur Material, das mindestens ein Ort nimmt. Kreide plant ihr am besten als eigene Runde. Wähle ein Projekt für die Überschrift, den Start (zum Beispiel euren Treffpunkt oder „Mein Standort“) und das Ende: offen, zurück zum Start oder an einem bestimmten Ort.
+
+„Route berechnen“ sucht die kürzeste Reihenfolge, auch für viele Orte und so oft ihr wollt. Auf der Karte stehen dann Nummern und Linien. Darunter siehst du die Liste in der richtigen Reihenfolge und die Summen, also wie viele Plakate und Flyer ihr druckt. Mit „Aufteilen auf“ bekommt jede Person oder Gruppe einen eigenen Teil (A, B, C …).
+
+„Kopieren“ legt die ganze Liste in die Zwischenablage, „Teil B kopieren“ nur einen Teil. Dann fügst du sie in Signal ein.
+
+Bei „Unterwegs“ wählst du „Zu Fuß“ oder „Mit dem Rad“. Dann rechnet die App mit echten Wegen, und die Linie folgt den Straßen. Die Zeit ist geschätzt und zählt nur den Weg, nicht die Halte. Ohne Netz oder mit „Luftlinie“ rechnet die App mit geraden Strecken, der echte Weg ist dann länger.
+
+## Runde speichern und abhaken
+
+Mit „Speichern“ im Kasten über der Liste sieht die ganze Gruppe die Runde. Sie steht dann bei „Route“ unter „Gespeicherte Runden“, zum Aufklappen. Öffne sie und hake unterwegs jeden erledigten Ort ab, in der Liste oder nach dem Antippen auf der Karte. Abgehakte Orte bekommen auf der Karte ein ✓.
+
+Drücke zwischendurch auf „💾 Speichern“. Erst dann sehen die anderen deine Haken, und du siehst ihre. Haken von mehreren Leuten kommen zusammen, nichts wird überschrieben. Ohne Netz bleiben deine Haken im Handy, bis du wieder speichern kannst. „↻ Neuen Stand holen“ zeigt, was die anderen inzwischen geschafft haben.
+
+„Löschen“ löscht die Runde für alle. Die Orte auf der Karte bleiben.
+
 ## Ansichten und Filter
 
-Die Liste zeigt die Beiträge als Kacheln, geordnet nach Kanalgruppen. Im Kanban stehen sie in Spalten nach ihrem Schritt. Mit „‹ Zurück“ und „Weiter ›“ schiebst du sie weiter. Der Zeitstrahl zeigt alle Beiträge eines Projekts auf einer Zeitleiste. Der Knopf „Kalender“ öffnet den Kalender nur mit den Mobi-Beiträgen.
+Die Liste zeigt die Beiträge als Kacheln, geordnet nach Kanalgruppen. Im Kanban stehen sie in Spalten nach ihrem Schritt. Mit „‹ Zurück“ und „Weiter ›“ schiebst du sie weiter. Der Zeitstrahl zeigt alle Beiträge eines Projekts auf einer Zeitleiste.
 
-Mit den Filtern wählst du ein Projekt oder eine Veranstaltung, einen Kanal, einen Schritt oder eine verantwortliche Person. „Nur meine“ zeigt deine eigenen Beiträge. Mit „Mehrere bearbeiten“ änderst du viele Beiträge auf einmal, zum Beispiel die Verantwortlichen.
+Der Trichter neben der Suche öffnet die Filter. Dort wählst du ein Projekt oder eine Veranstaltung, einen Kanal, einen Schritt oder eine verantwortliche Person. „Nur meine“ zeigt deine eigenen Beiträge. Mit dem Stift neben dem Trichter änderst du viele Beiträge auf einmal, zum Beispiel die Verantwortlichen.
 
 ## Hinweise
 

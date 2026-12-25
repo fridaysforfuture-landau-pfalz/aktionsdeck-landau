@@ -613,7 +613,7 @@ export function baueTodoTeil(opt) {
     hd.append(
       el('summary', null,
         el('span', { class: 'teil-pfeil', 'aria-hidden': 'true', text: '▸' }),
-        el('strong', { text: 'Offene Hüte' }),
+        el('strong', { text: 'Freie Hüte' }),
         el('span', { class: 'leise', text: freie.length + ' ToDos ohne Verantwortliche' })
       ),
       el('div', { class: 'projekt-teil-body' },

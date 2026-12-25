@@ -3,7 +3,7 @@
 
 import { el, leeren } from '../ui/dom.js';
 import { api } from '../api.js';
-import { setSession, getSession } from '../store.js';
+import { setSession, getSession, clearSession, getGeraet, setGeraet } from '../store.js';
 import { cacheLeeren } from '../cache.js';
 import { balken } from '../ui/kopf.js';
 import { gruppenLogo } from '../ui/logo.js';
@@ -82,11 +82,15 @@ export function render(container, ctx) {
     knopf.textContent = 'Prüfe …';
     try {
       // Das Skript erwartet das Feld "gruppe" (gruppe_id oder kurzname)
-      const daten = await api('login', { gruppe: g.gruppe_id, pin: pin.value });
+      const daten = await api('login', { gruppe: g.gruppe_id, pin: pin.value, geraet: getGeraet(g.gruppe_id) });
       if (!daten || !daten.token) throw new Error('Keine Anmeldung erhalten.');
+      if (daten.geraet) setGeraet(g.gruppe_id, daten.geraet);
       // 12.4: Wechsel zu einer anderen Gruppe ohne Abmelden: Daten der alten Gruppe aus dem Gerät löschen
       const alt = getSession();
-      if (alt && alt.gruppe_id !== g.gruppe_id) await cacheLeeren();
+      if (alt && alt.gruppe_id !== g.gruppe_id) {
+        clearSession();   // seit 1.4.0 zuerst: späte Antworten der alten Gruppe werden dann nicht mehr gespeichert
+        await cacheLeeren();
+      }
       setSession({
         token: daten.token,
         gruppe_id: g.gruppe_id,

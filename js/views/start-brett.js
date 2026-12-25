@@ -11,6 +11,7 @@ import { toast } from '../ui/toast.js';
 import { SCHEMA, istWahr } from '../schema.js';
 import { datumText } from './todos-rechnen.js';
 import { pastell } from './kalender-rechnen.js';
+import { stiftIcon } from '../ui/filter.js';
 import { istDunkel } from '../ui/darstellung.js';
 
 function norm(v) {
@@ -33,10 +34,6 @@ export function findeMitteilung(liste, text) {
     return norm(m.text) === n || (!norm(m.text) && norm(m.titel) === n);
   });
   return treffer.find(function (m) { return istWahr(m.angeheftet); }) || treffer[0] || null;
-}
-
-export function anzahlNichtAngeheftet(liste) {
-  return (liste || []).filter(function (m) { return !istWahr(m.angeheftet); }).length;
 }
 
 async function anheften(m, wert, opt) {
@@ -130,16 +127,17 @@ function mitteilung(m, opt) {
         el('strong', { text: (fest ? '📌 ' : '') + txt(m.titel) }),
         el('span', { class: 'leise', text: wer })
       ),
-      el('div', { class: 'hut-knoepfe' },
-        el('button', {
-          class: 'knopf knopf-hell knopf-klein', type: 'button',
-          text: fest ? 'Lösen' : 'Anheften',
-          onclick: function () { anheften(m, !fest, opt); }
+      el('div', { class: 'mitteilung-knoepfe' },
+        // Lösen geht im Fenster hinter dem Stift („Angeheftet“), Anheften im Archiv direkt
+        fest ? null : el('button', {
+          class: 'knopf knopf-hell knopf-klein', type: 'button', text: 'Anheften',
+          onclick: function () { anheften(m, true, opt); }
         }),
         el('button', {
-          class: 'knopf knopf-hell knopf-klein', type: 'button', text: 'Bearbeiten',
+          class: 'symbol-knopf', type: 'button', title: 'Mitteilung bearbeiten oder lösen',
+          'aria-label': 'Mitteilung bearbeiten oder lösen: ' + txt(m.titel),
           onclick: function () { formZeigen(m, opt); }
-        })
+        }, stiftIcon())
       )
     ),
     txt(m.text) ? el('p', { class: 'notiz', text: txt(m.text) }) : null

@@ -4,11 +4,14 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.3.0** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.6.0** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: **15 „Bollerwagen“**, Plan in `docs/PLAN-ETAPPE-15.md`. 15.0 „Gemeinsames Material“ gebaut mit 1.3.0 (27.11.2026).
-- Nächster Schritt: Die Person legt die Spalte `geteilt` an, spielt das Skript ein und prüft 15.0. Danach 15.1 (Unterreiter „Bollerwagen“).
+- Laufende Etappe: **15 „Bollerwagen“** (wieder aufgenommen 25.12.2026), Plan in `docs/PLAN-ETAPPE-15.md`. 15.0 „Gemeinsames Material“ gebaut mit 1.6.0 (Pull Request #99).
+- Nächster Schritt: Die Person legt die Spalte `Material.geteilt` an, spielt das Skript ein und prüft 15.0. Danach 15.1 (Bereich „Bollerwagen“).
+- Vorher: **Etappe 18 „Optimierung des Layouts“** ist fertig (1.5.0 bis 1.5.11), Festlegungen in 4.12.
+  **Etappe 17 „Sicherheit und Datenschutz“** ist fertig (1.4.0 bis 1.4.4), Etappe 16 (Mobi mit Unterreitern und Karte) auch (1.3.0 bis 1.3.7).
+- 17.6 wird vorerst nicht gebaut (Entscheidung der Person, 24.12.2026).
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte · Anhang A Standard-ToDos · Anhang B Mobi-Standard-Beiträge
@@ -101,7 +104,7 @@ Du kannst das Skript nicht ausführen und das Sheet nicht ändern. Das macht die
   3. Welche Funktion im Editor einmal ausgeführt wird (zum Beispiel `formatieren`) und was im Protokoll stehen soll.
   4. Danach: Bereitstellen → Bereitstellungen verwalten → Stift → „Neue Version“ → Bereitstellen.
 - Gibt es keine Änderung an Sheet oder Skript, schreibe ausdrücklich: „Sheet und Skript bleiben unverändert.“
-- Neue Sheet-Spalte oder neuer Tab: erst im Sheet ergänzen (Kopfzeile von Hand tippen, ohne unsichtbare Zeichen),
+- Neue Sheet-Spalte oder neuer Tab: erst im Sheet ergänzen (Kopfzeile von Hand tippen, ohne unsichtbare Zeichen; einen neuen Tab legt seit 1.3.2 `fehlendeTabsAnlegen` an, nachdem `Schema.gs` und `Werkzeuge.gs` im Editor ersetzt sind),
   dann `Schema.gs` (Editor und GitHub), dann `formatieren()` (nur bei neuen Text-Spalten nötig), dann neu bereitstellen.
 - Erfahrung: Kennt die App eine neue Aktion nicht („Bitte neu anmelden“, „Unbekannte Aktion“), ist meist eine alte Fassung von
   `Code.gs` bereitgestellt. Dann `Code.gs` ersetzen und eine neue Version bereitstellen.
@@ -180,12 +183,14 @@ Hinweis für die Person in jeder Prüfliste: Nach dem Merge die Action grün abw
   `css/` (base, layout, components), `apps-script/` (Kopie des Google-Skripts),
   `js/` (app, config, api, store, cache, schema, vorlagen, kanaele, wiki-format, gruppeninfo, darstellung-start, ui/, views/),
   `texte/` (feste Texte im Wiki-Format, öffentlich abrufbar).
-- **PC (ab 960 px):** Seitenleiste links, Inhalt in der Mitte, Details rechts. Seitenleiste unten: „Name ändern“, „Abmelden“,
-  Schalter Hell/Dunkel, Links Impressum, Info, Datenschutz, Wiki. Seit 0.34.7 ohne Grenze der Breite: Die App füllt den Bildschirm.
+- **PC (ab 960 px):** Seitenleiste links, Inhalt in der Mitte, Details rechts. Seitenleiste unten: der eigene Name (Popup mit „Name ändern“, „Abmelden“,
+  Schalter Hell/Dunkel, seit 1.5.9), Links Impressum, Info, Datenschutz, Wiki. Seit 0.34.7 ohne Grenze der Breite: Die App füllt den Bildschirm.
   Ist die Seitenleiste zu niedrig, rutschen die unteren Reiter in „Mehr ▾“ zum Aufklappen (`js/ui/nav.js`, `mehrAmPc`, neu verteilt bei jeder Größenänderung).
   Kacheln werden auf breiten Bildschirmen breiter, nicht mehr Spalten (Team-Karten höchstens 4, Mobi-Kanban-Spalten wachsen mit).
   Lesetexte und Formulare bleiben schmal und mittig: Wiki-Seite 800 px, Formulare Protokoll und Wiki 1100 px, Berg im Team 1100 px.
   **Handy (bis 959 px):** untere Leiste (Start, Projekte, ToDos, Mobi, Mehr), Details als Vollbild.
+  „Mehr“ öffnet seit 1.5.9 ein Popup mit den übrigen Reitern (`popupAn` in `js/ui/nav.js`). „Einstellungen“ darin führt zur Seite `…/mehr` (Name, Darstellung, Abmelden).
+  Wischen (seit 1.5.10, `js/ui/wischen.js`) wechselt den Reiter: untere Leiste, übrige Reiter, zuletzt „Mehr“. Flächen, die seitwärts scrollen oder `touch-action: none` haben, sind von selbst ausgenommen.
 - **Reiter:** Start, Projekte, ToDos, Mobi, Material, Kalender, Dokumentation (Kennung `protokoll`), Team, Wiki, Cloud
   (am Handy alle ab Material unter „Mehr“). Cloud erscheint nur, wenn die Gruppe einen Cloud-Link hat (`js/gruppeninfo.js`).
 - **Öffentlich ohne Login:** `#/info/<seite>` (Impressum, Info, Datenschutz; Texte in `texte/<seite>.txt`), `#/termine`, `#/wiki`,
@@ -202,24 +207,26 @@ Hinweis für die Person in jeder Prüfliste: Nach dem Merge die Action grün abw
   `uploadImage`, `buchen`, `projektLoeschen`, `protokollSpeichern`, `protokollInsDokument`, `protokollInfo`, `gruppeInfo`, `kontoAktualisieren`.
   Ohne Login: `gruppen` (seit 1.1.0 alphabetisch nach Name), `termine` (auch als GET, mit `format=ics`), `wiki` (nur öffentliche Daten, keine Namen), `signal`
   (Rechenaufgabe, danach der Signal-Link aus der Skripteigenschaft `SIGNAL_LINK`), `gruppeBeantragen` (seit 1.1.0, `Antrag.gs`: Rechenaufgabe, dann Antrag in `Antraege`).
-- **Zugang:** Ein PIN pro Gruppe (mindestens 6 Zeichen), kein Admin-PIN, keine Einzelkonten. Das Skript prüft den PIN
-  (SHA-256 mit Salt, Hash im Tab `Zugang`) und gibt ein signiertes Token (HMAC, 14 Tage) mit `gruppe_id`, `zugang_id` und `v` (Stand des PINs, aus Salt und Hash).
+- **Zugang:** Ein PIN pro Gruppe (neue seit 1.4.1 mindestens 12 Zeichen, „neu“ im Fenster = das Skript erzeugt einen), kein Admin-PIN, keine Einzelkonten. Das Skript prüft den PIN
+  (Prüfwert im Tab `Zugang`: seit 1.4.1 HMAC mit Salt und `PIN_GEHEIMNIS`, Vorsatz `h2:`; ältere ohne Vorsatz gelten weiter) und gibt ein signiertes Token (HMAC, 14 Tage) mit `gruppe_id`, `zugang_id` und `v` (Stand des PINs, aus Salt und Hash).
   Ein neuer PIN macht damit alle alten Anmeldungen der Gruppe ungültig.
   Geheimnis nur in den Skripteigenschaften (`TOKEN_GEHEIMNIS`). Jeder Aufruf prüft Token, Gruppe und ob der Zugang aktiv ist.
   Ein Token sieht nur Daten seiner Gruppe. Sperre pro Gruppe: 8 Fehlversuche in 15 Minuten → 15 Minuten gesperrt.
-- **Anzeigename:** „Wer bist du?“ wird nur im Gerät gespeichert und landet im Log. Das Skript entfernt Steuerzeichen und vorne `= + - @` (höchstens 60 Zeichen).
+  Seit 1.4.1: Geräte mit gültigem Merkzeichen (`geraet` aus der Anmeldung, gebunden an den PIN-Stand, 180 Tage) zählen für sich und werden nicht mitgesperrt.
+  Bei einer Sperre geht höchstens eine E-Mail je Gruppe und Tag an `ADMIN_EMAIL`. `gueltig_bis`: JJJJ-MM-TT oder TT.MM.JJJJ, Unlesbares gilt als abgelaufen.
+- **Anzeigename:** „Wer bist du?“ wird nur im Gerät gespeichert und landet im Log. Die App schickt ihn nur beim Anmelden und bei Aufrufen mit Anmeldung mit (seit 1.4.0). Das Skript entfernt Steuerzeichen und vorne `= + - @` (höchstens 60 Zeichen).
 - **Schutz vor Formeln:** Jeder Text, der ins Sheet geht, läuft durch `schuetzen` (Util.gs), auch beim Zurückschreiben ganzer Blöcke
   (`schreibeSpalten`, `teamZellenSchreiben`). Neue Schreibstellen immer mit `schuetzen`.
 - **Content-Security-Policy** als `<meta>` in `index.html`: Skripte und Stile nur von der eigenen Seite, Bilder von allen `https:`-Adressen (Google leitet Drive-Vorschaubilder auf wechselnde Adressen um; nur Drive und
   `googleusercontent.com` blockierte die Fotos in 0.34.1),
-  Verbindungen nur zum Skript. Neue Adressen nach außen hier eintragen, sonst blockiert der Browser sie. Kein Inline-Skript, kein `style="…"` im HTML.
+  Verbindungen nur zum Skript (seit 1.3.1 auch zur Adresssuche `nominatim.openstreetmap.org`, seit 1.3.5 zum Routendienst `routing.openstreetmap.de`). Neue Adressen nach außen hier eintragen, sonst blockiert der Browser sie. Kein Inline-Skript, kein `style="…"` im HTML.
   **Link-Vorschau (seit 1.1.4):** `index.html` hat `description`, Open-Graph-Tags (`og:…`) und `twitter:card`; Bild `icons/vorschau.png` (1200 x 630).
   Bild und `og:url` brauchen die volle Adresse mit `https://`. Zieht die App um, beide Adressen anpassen. Das Bild steht nicht in `HUELLE` (die App braucht es nicht).
   `404.html` (seit 0.34.10) hat eine eigene, engere Policy und `<base href="/aktionsdeck-landau/">`: Zieht die App in einen anderen Ordner, dort anpassen.
 - **Gleichzeitiges Arbeiten:** Beim Ändern schickt die App den bekannten Wert `geaendert_am` als `bekannt` mit.
-  Weicht er ab, zeigt sie einen Hinweis statt zu überschreiben. Löschen ist weich (`geloescht = TRUE`).
+  Weicht er ab, zeigt sie einen Hinweis statt zu überschreiben. Löschen ist weich (`geloescht = TRUE`). Mit `seit` kommen gelöschte Zeilen nur als `id, gruppe_id, geaendert_am, geloescht` (seit 1.4.1).
   Offene Seiten laden alle 30 bis 60 Sekunden neu. Zwischenspeicher: IndexedDB (`js/cache.js`, `ladeMitCache`).
-- Fotos: Drive-Ordner je Gruppe mit Link-Freigabe, im Sheet steht nur die `foto_id`. Keine Personen auf Fotos.
+- Fotos: Drive-Ordner je Gruppe mit Link-Freigabe, im Sheet steht nur die `foto_id`. Keine Personen auf Fotos. Seit 1.4.4 prüft `jpegSaeubern` (`Upload.gs`) den Aufbau, entfernt Exif und Kommentare; höchstens 50 Fotos je Gruppe und Tag (`fotos_<gruppe_id>`).
 
 ### 2.3 Google Sheet (Tabs)
 
@@ -235,7 +242,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   Die Spalte `Gruppen.sortierung` wird seit 1.1.0 nicht mehr gebraucht (Startseite alphabetisch).
 - Daten-Tabs (Spalten siehe `Schema.gs`): Personen, Material, Ausleihe, ToDos, Projekte, Meilensteine, Projekt_Material, Finanzen,
   Protokolle, Reden, TOPs, Kommentare, Learnings, Umfragen, Umfrage_Antworten, Mitteilungen, Ideen,
-  Veranstaltungen, Termin_Vorlagen, Mobi_Plan, Gruppen_Rollen, Kapazitaet, Wiki.
+  Veranstaltungen, Termin_Vorlagen, Mobi_Plan, Gruppen_Rollen, Kapazitaet, Wiki, Karte_Orte (seit 1.3.1), Karte_Runden (seit 1.3.4).
 - Seit 0.34.6 nicht mehr im Skript (waren ungenutzt): Tabs `Posts`, `Projekt_Team`, `Vorlagen_ToDo`, `Einstellungen`, Spalten
   `ToDos.post_id` und `Projekte.kanaele`. Die Person löscht sie im Sheet (siehe 3.2). Das Skript braucht sie nicht, auch solange sie noch da sind.
 - Höchstlänge für Textfelder 5000 Zeichen, Ausnahmen 20 000 (`MAX_TEXT`, `MAX_TEXT_AUSNAHMEN` in `Schema.gs`).
@@ -252,8 +259,17 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
 - Etappe 12 „Prüfung und Qualität“ ist fertig (0.33.16 bis 1.0.0, 28. und 29.10.2026). **Version 1.0.0** ist die erste fertige Version.
 - Etappe 13 „Gruppen eröffnen sich selbst“ ist fertig (1.1.0 bis 1.1.2, 01.11.2026): Antrag auf der Startseite, Freischalten im Sheet-Menü, Hinweis für Admins. Die Person prüft noch 13.3 im echten Sheet.
 - Etappe 14 „Zeitplan pro Projekt“ ist fertig (1.2.0 bis 1.2.2, 06. und 07.11.2026): Teil „Zeitplan“ im Projekt, Bearbeiten und Abhaken daraus, Drucken quer. Sheet unverändert. Die Person prüft noch 14.3.
-- Etappe 15 „Bollerwagen“ läuft (Plan `docs/PLAN-ETAPPE-15.md`): 15.0 (1.3.0) geteiltes Material für alle Gruppen, neue Spalte `Material.geteilt`.
+- Etappe 15 „Bollerwagen“ läuft (Plan `docs/PLAN-ETAPPE-15.md`): 15.0 (1.6.0) geteiltes Material für alle Gruppen, neue Spalte `Material.geteilt`.
   Berichte zu Sicherheit, Geschwindigkeit, Ungenutztem, Barrierefreiheit und CSS liegen nur in den Projektdateien im Chat (`pruefung/`), nicht im Repo.
+- Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“ ist fertig (1.3.0 bis 1.3.7, 20. bis 24.12.2026). `Schema.gs` und `Werkzeuge.gs` mit
+  `Karte_Orte` und `Karte_Runden` hat die Person eingespielt. Für FFF stehen 42 Orte im Sheet (2 davon pausiert). Auf einem echten Handy prüft die Person.
+- Etappe 17 „Sicherheit und Datenschutz“ ist fertig (1.4.0 bis 1.4.4, 24.12.2026). Alle Handgriffe an Skript und Sheet hat die Person erledigt (gemeldet 25.12.2026). 17.1 (1.4.0): genauere Texte zu Umfragen und Datenschutz, Speichern nach dem Abmelden verhindert,
+  Anzeigename nur noch bei Aufrufen mit Anmeldung. Sheet und Skript unverändert.
+  17.2 (1.4.1): Anmeldung und Speichern im Skript. Die Person spielt das Skript ein und setzt danach neue PINs für alle Gruppen.
+  17.3 (1.4.2): anonyme Umfragen (`Umfragen.gs`), Regeln für Umfragen und fertige Protokolle auch im Skript.
+  17.4 (1.4.3): monatliches Aufräumen, Namen in Ausleihe und an Kommentaren, Fotos ohne Eintrag, „Person entfernen“.
+  17.5 (1.4.4): Prüfung der Fotos im Skript, Rechenaufgaben gelten nur einmal.
+- Etappe 18 „Optimierung des Layouts“ ist fertig (1.5.0 bis 1.5.11, 25.12.2026). Sheet und Skript unverändert. Rückmeldung der Person nach 18.9: „läuft erstmal alles“ (25.12.2026). 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter. 18.2 (1.5.2): Mobi mit „+ Neu“, Trichter und Stift. 18.3 (1.5.3): Projekte mit drei Unterreitern. 18.4 (1.5.4): Material mit Trichter. 18.5 (1.5.5): Kalender mit zwei Unterreitern und Trichter. 18.5b (1.5.6): Karte in Mobi mit Umschalter „Orte | Route“. 18.6 (1.5.7): Start mit Symbolen statt Knöpfen. 18.7 (1.5.8): Dokumentation, Team und Wiki mit „+ Neu“ und Trichter. 18.8 (1.5.9): Popup über „Mehr“, kürzerer Fuß der Seitenleiste. 18.9 (1.5.10): Wischen zwischen den Reitern.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -270,8 +286,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
 - **Möglich nach 1.0 (aus 12.7, D4):** Ähnlicher, aber nicht gleicher Code: `ideen.js` und `projekt-learnings.js` und das Muster „Liste mit
   Formular, Speichern, Löschen, Meldung bei Konflikt“ (auch `start-brett.js`, `start-umfragen.js`, `mobi-eintrag.js`) könnten einen
   gemeinsamen Baustein bekommen. Dazu kleine ähnliche Helfer (`zahl`, `euro`, `kopieren` u. a.). Nur mit Bildschirmfoto-Vergleich.
-- **Bewusst offen aus 12.3:** Mit falschen PINs kann jemand, der den Gruppennamen kennt, die Anmeldung immer wieder 15 Minuten sperren
-  (Notweg in der Admin-Anleitung). Der Service Worker gilt nur für den App-Ordner; die Hauptseite auf derselben Adresse lädt nur OpenCollective-Daten (nach 1.0 ansehen).
+- **Bewusst offen aus 12.3:** Der Service Worker gilt nur für den App-Ordner; die Hauptseite auf derselben Adresse lädt nur OpenCollective-Daten (nach 1.0 ansehen).
 - Der alte Signal-Link steht noch in der Geschichte des Repos (0.33.11). Der aktuelle Link steht nur in der Skripteigenschaft.
 - Wenn `formatieren` wieder mit „Ein unbekannter Fehler ist aufgetreten“ abbricht: Pull Request #52 (nicht übernommen) enthält einen fertigen Notweg.
 
@@ -283,31 +298,36 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 ### 4.1 Start (Etappe 5, 11)
 
-- Kopf: „Hallo Name“ mit „+ Umfrage“, „+ Mitteilung“, „Archiv (n)“ und Glocke „Was ist neu?“ (`js/ui/neu-seit.js`, letzter Besuch je Gerät und Gruppe).
+- Kopf: „Hallo Name“ mit „Archiv“, „+ Neu“ (Umfrage oder Mitteilung, seit 1.5.7) und Glocke „Was ist neu?“ (`js/ui/neu-seit.js`, letzter Besuch je Gerät und Gruppe).
   Quellen: Umfragen, Mitteilungen, Veranstaltungen, Kommentare (auch zu Mobi, Reden, Wiki), Projekte mit Meilensteinen und ToDos, ToDos ohne Projekt,
   Mobi-Beiträge, Protokolle und Reden, neue Team-Mitglieder. Eigene Änderungen stehen nicht drin.
 - **„Für dich (n)“** ganz oben (`js/views/erinnerungen-rechnen.js`), gelb mit orangem Rand, nur wenn es etwas gibt: laufende Umfrage ohne eigene Stimme,
   selbst mitgenommenes Material eines Projekts, dessen Aktion vorbei ist, fehlende oder abgelaufene Kapazität (✕ blendet 7 Tage aus). Zahl am App-Symbol
   (`navigator.setAppBadge`), nur auf dem Start neu berechnet, beim Abmelden gelöscht.
 - Umfragen (`js/views/start-umfragen.js`): Kachel zeigt nur laufende. Beendet wird **nur von Hand** (Spalte `beendet`). Frist sperrt nur in der App.
-  Anonym ist Standard. Nach der ersten Stimme sind Antworten und „namentlich“ fest. Eine Stimme je Anzeigename.
-- Schwarzes Brett (`js/views/start-brett.js`): Kachel zeigt nur angeheftete Mitteilungen, neue sind angeheftet, übrige im Archiv.
+  Standard ist anonym (seit 1.4.2, `Umfragen.gs`): je Person eine Zeile ohne Auswahl, je Umfrage eine Zeile `summe:3|0|5` (person leer). Eine anonyme Stimme lässt sich nicht ändern.
+  Die App sagt nur „Anonym“, wenn das Skript die Zeile mit `summe` schickt (sonst ist es noch das alte Skript). Nach der ersten Stimme sind Antworten und „namentlich“ fest. Eine Stimme je Anzeigename.
+- Schwarzes Brett (`js/views/start-brett.js`): Kachel zeigt nur angeheftete Mitteilungen, neue sind angeheftet, übrige im Archiv. Stift öffnet das Fenster, dort auch lösen („Angeheftet“).
+- „Archiv“: beendete Umfragen und gelöste Mitteilungen. Am Handy stehen die Knöpfe des Kopfs in einer Zeile unter dem Namen.
+- Symbole in Kacheln (`.symbol-knopf`, Bilder in `js/ui/filter.js`): Pfeil = zum Reiter, Doppelwinkel = alle Projekte auf- oder zuklappen.
 - Pinnwand (Kommentare mit `bezug_art pinnwand`), unter den Kacheln Projekte und ToDos (rechte Spalte ToDos und TOPs).
-  „Als Mitteilung anheften“. Kommentare mit Farbe sind angeheftete Veranstaltungen.
+  „Als Mitteilung anheften“ (Nadel). Aussehen über `kompakt` in `baueKommentare`. Kommentare mit Farbe sind angeheftete Veranstaltungen.
 - Kacheln: Projekte (ohne Status Planung), ToDos (nur allgemeine, ohne `projekt_id` und `post_id`), TOPs mit „+ Protokoll“.
 - Kommentare überall über `baueKommentare` (`js/ui/kommentare.js`), Marke „💬 n“.
-- Aktionsideen (`js/views/ideen.js`): Aufklapper im Reiter Projekte, „Als Projekt starten“ öffnet „Neues Projekt“ vorausgefüllt; die Idee bleibt.
+- Aktionsideen (`js/views/ideen.js`): Unterreiter im Reiter Projekte (`#/g/<kurz>/projekte/ideen`), „Als Projekt starten“ öffnet „Neues Projekt“ vorausgefüllt; die Idee bleibt.
 - Vorschlagslisten (datalist in `form.js`): höchstens 30 Einträge, je höchstens 40 Zeichen.
 
 ### 4.2 Projekte (Etappe 4, 11)
 
+- **Unterreiter (seit 1.5.3, `js/ui/unterreiter.js`, auch in Mobi):** Projekte, Aktionsideen (`projekte/ideen`), Learnings (`projekte/learnings`). „+ Neu“ legt je nach Unterreiter an.
+  Archiv und Suche nur bei Projekte. Im Projekt: „Abschließen“ und Stift (Bearbeiten, darin „Löschen“).
 - Status `planung|aktiv|erledigt|archiviert`. Erledigt = Archiv (Filter Archiv). „In Planung“ als Aufklapper unten, nie im Kalender.
 - **Zeitplan** (seit 1.2.0, `js/views/projekt-zeitplan.js`): erster Teil im Block, Gantt-Diagramm nur zur Anzeige. Zeilen Projekt (Start bis Aktion, sonst erstes bis
   letztes Datum), je Meilenstein Balken und Raute, ToDos je Meilenstein zum Aufklappen, „Ohne Meilenstein“, Sammelzeile Mobi (ohne „Idee“).
   Anfang eines Meilensteins berechnet (`zeitplanDaten`): erstes fälliges ToDo, sonst Meilenstein davor, sonst Projektstart (keine Spalte `start_datum`, Entscheidung 07.11.2026).
   Antippen zeigt ein Info-Fenster; seit 1.2.1 mit „Bearbeiten“ und „✓ Erledigt“ (Meilenstein nur ohne ToDos). Formulare und Speichern liefert `projekt-todos.js` über `opt.aktionen`.
   Kein gemeinsamer Zeitplan aller Projekte (Entscheidung 07.11.2026).
-- Teile im Block: Zeitplan, ToDos (mit Meilensteinen und „Offene Hüte“), Material, Finanzen, Learnings, Reden, Team, Mobi. Sprung per `#/g/<kurz>/projekte/<id>`.
+- Teile im Block: Zeitplan, ToDos (mit Meilensteinen und „Freie Hüte“), Material, Finanzen, Learnings, Reden, Team, Mobi. Sprung per `#/g/<kurz>/projekte/<id>`.
 - Abschließen gesperrt, wenn festes Material draußen ist. Warnung bei offenen ToDos und nicht beschafftem Material.
 - `projektLoeschen` (Skript) prüft zuerst Material draußen (Code `draussen`), löscht weich alle abhängigen Tabs; Learnings und Protokolle bleiben.
 - **Standard-ToDos** beim Anlegen (Anhang A, `js/vorlagen.js` `STANDARD_TODOS`), Fälligkeit vom Aktionsdatum.
@@ -322,7 +342,10 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 ### 4.3 ToDos (Etappe 3)
 
 - `text` = Titel, `details` = weitere Informationen. Offene oben, „Erledigt, letzte 2 Wochen“, Archiv (erledigt_am, sonst geaendert_am, 14 Tage).
-- Überfällig rot, heute orange. Filter: Suche, Verantwortlich, Fälligkeit, Priorität, Nur meine. Abhaken ohne Konfliktprüfung, Bearbeiten mit.
+- **Filter (seit 1.5.0):** Schnellfilter mit Zahl „Überfällig“, „Heute“ (höchstens einer davon) und „Für mich“; Knöpfe ohne Treffer fallen weg, „Für mich“ bleibt.
+  Suche mit Trichter für Verantwortlich, Termine (diese Woche, ohne Datum) und Priorität, am Handy und am PC. „Archiv“ steht neben „+ Neu“ (Wunsch der Person). Keine Spalte „Status“.
+  Der rote Kasten „Freie Hüte (n)“ zeigt ToDos ohne Verantwortliche, Filter gelten dort nicht.
+- Überfällig rot, heute orange. Abhaken ohne Konfliktprüfung, Bearbeiten mit.
 - Sammel-ToDos „📣 Kanalgruppe“ aus Mobi-Beiträgen (berechnet, nicht gespeichert, `js/views/mobi-todo.js`).
 
 ### 4.4 Material und Ausleihe (Etappe 2)
@@ -331,8 +354,9 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   Verfügbar = anzahl − Summe mitgenommen + Summe zurueck.
 - `buchen`: `{ art, person, datum, projekt_id, notiz, positionen:[{material_id, anzahl, defekt, projekt_id}] }`, höchstens 100.
   Fehlercodes: ungueltig, zuwenig, nicht_gefunden, beschaeftigt. Ausleihe wird nur angehängt, nur über `buchen`.
-- Filter oben: Suche, Kategorie, Ort (seit 1.1.6), Status. Kategorie und Ort bieten alle Werte an, die im Material der Gruppe stehen.
-- **Geteiltes Material** (seit 1.3.0, Etappe 15): `Material.geteilt = TRUE` (Haken „Für alle Gruppen“ im Formular, ohne Wert aus) zeigt das Material in allen Gruppen
+- Filter: Suche, dahinter der Trichter (seit 1.5.4) mit Kategorie, Ort und Status (ohne Wahl: nur aktives Material; beim Zurückgeben gilt der Status nicht). Darüber eine Reihe
+  Ausleihen, Zurückgeben, Vormerken. **Bollerwagen (Etappe 15):** bekommt eine eigene Zeile unter diesen drei Knöpfen und über der Suche (Wunsch der Person, 25.12.2026). Kategorie und Ort bieten alle Werte an, die im Material der Gruppe stehen.
+- **Geteiltes Material** (seit 1.6.0, Etappe 15): `Material.geteilt = TRUE` (Haken „Für alle Gruppen“ im Formular, ohne Wert aus) zeigt das Material in allen Gruppen
   mit „von <Gruppe>“. Lesen nur mit `listMehrere` und `mitGeteilt: true` (`geteiltFremd` in `Daten.gs`): andere Gruppen bekommen nur geteiltes Material und dessen Ausleihen.
   `buchen` nimmt eigenes oder geteiltes Material (`bMaterialFinden`); der Bestand zählt die Ausleihen **aller** Gruppen, zurückgeben nur, was die eigene Gruppe hat.
   Ändern und Löschen nur die Besitzer-Gruppe. In der App: Zeilen anderer Gruppen haben `_fremd` (`fremdMarkieren`), `ausgeliehenProjekt` zählt nur eigene,
@@ -344,7 +368,8 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 - Termine werden berechnet (`js/views/kalender-rechnen.js`): Veranstaltungen, öffentliche Termine anderer Gruppen, Projekt-Aktion, Deadline,
   Projektbalken, Meilensteine, ToDo-Fristen, Mobi-Beiträge. Nichts davon wird gespeichert.
-- Ansichten Liste, Monat (Start), Woche, Aktionskalender. Ansicht, Monat, Filter bleiben beim Reiterwechsel.
+- Unterreiter (seit 1.5.5): „Unser Kalender“ mit Umschalter Liste, Monat (Start), Woche, und „Aktionskalender“ (`…/kalender/aktionen`). Oben „Archiv“ und „+ Neu“
+  (neue Veranstaltung oder aus Vorlage). Häkchen hinter dem Trichter, die Zahl zählt Abweichungen von der Vorgabe. Ansicht, Monat, Filter bleiben beim Reiterwechsel.
 - Veranstaltung: intern/extern, mehrere Tage, freie Farbe. „Veröffentlichen“ nur bei extern.
 - Anheften: eigene externe Veranstaltung = Mitteilung; interne oder fremde = Pinnwand-Kasten in Farbe.
 - Termin-Vorlagen: Plenum FFF (Donnerstag 18:30), Plenum GP (Dienstag 19:00), beide KHG, Moltkestraße 9, Landau.
@@ -357,13 +382,42 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 - Tab `Mobi_Plan`, Bezug Projekt oder Veranstaltung (`Mobi.gs`, `mobiKaskade`). Kanäle fest in `js/kanaele.js` (Farben, Zeichengrenzen, Gruppen
   social, digital, print, extern, sonstiges). Status-Reihenfolgen `SCHRITTE_STANDARD` und `SCHRITTE_VIDEO` (Instagram, TikTok).
-- Reiter Mobi: Liste (Kacheln), Kanban (eine Reihe, Seitenknöpfe), Kalender, Zeitstrahl (ohne Status „Idee“). Im Projekt: Balken statt Zeitstrahl.
-- „+ Beiträge planen“: Standard-Beiträge je Kanal (Anhang B, `STANDARD_BEITRAEGE`), Bezugsdatum = Aktionsdatum, nichts doppelt.
+- Reiter Mobi hat seit 1.3.0 drei Unterreiter (`baueUnterreiter` in `js/views/mobi.js`, Adressen `…/mobi/social`, `…/mobi/kalender`, `…/mobi/karte`;
+  `…/mobi` öffnet den zuletzt gewählten, ein Sammel-ToDo immer Social Media):
+  **Social Media** mit Liste (Kacheln), Kanban (eine Reihe, Seitenknöpfe), Zeitstrahl (ohne Status „Idee“);
+  **Kalender** = `js/views/kalender.js` eingebettet (`ctx.mobiUnterreiter`), immer im Mobi-Modus, Überschrift „Mobi“;
+  **Karte** (`js/views/mobi-karte.js`, seit 1.3.1): Orte der Gruppe im Tab `Karte_Orte` (`name, ort_art, adresse, lat, lng, material, notiz, aktiv`).
+  Feste Listen (Arten, Material Plakat A1 bis A4, Flyer A5 und A6, Kreide) in `js/karte-arten.js`; `material` als Text `plakat_a3=2;flyer_a5=20`.
+  Aufbau (seit 1.5.6): „+ Neu“ in der Zeile der Überschrift, Umschalter „Orte | Route“, „Mein Standort“ und „Alle Orte zeigen“ als Symbole auf der Karte (`knoepfe`).
+  Unter der Karte bei „Route“: gespeicherte Runden zum Aufklappen, dann ein Kasten mit Titel, Summen und einer Reihe Knöpfe (`.knopf-reihe`, auch in Material).
+  Kartenbaustein `js/ui/karte.js` ohne Bibliothek, Kacheln von `tile.openstreetmap.de` (FOSSGIS), Hinweis „© OpenStreetMap-Mitwirkende“ ist Pflicht.
+  Adresssuche über `nominatim.openstreetmap.org` nur beim Knopfdruck (in `connect-src` der Content-Security-Policy). Standort bleibt im Gerät.
+  **Route** (seit 1.3.3, `js/views/karte-runde.js`, Rechnen in `js/views/karte-route.js`): Material wählen (Kreide als eigene Runde), Projekt nur für die
+  Überschrift, Start (Ort oder eigener Standort), Ende (offen, zurück zum Start, ein Ort), Aufteilen auf 1 bis 8 (Tortenstücke vom Start aus).
+  **Echte Wege** (seit 1.3.5, `js/views/karte-wege.js`): Wahl „Unterwegs“ (zu Fuß, Rad, Luftlinie). Entfernungen (Tabelle) und Linien kommen vom OSRM-Dienst des
+  FOSSGIS auf `routing.openstreetmap.de`. Regeln dort: höchstens eine Anfrage pro Sekunde, keine starke Nutzung, Hinweis auf OpenStreetMap und Link „fixthemap“.
+  Alle Anfragen laufen darum nacheinander mit Pause (1,1 s). Bis 200 Punkte. Fehler im Dienst: Luftlinie. Zeit geschätzt (75 bzw. 195 m je Minute, wie der Dienst).
+  In `Karte_Runden.meter` steht der Weg davor (`fuss;1830|2100`), ohne = Luftlinie. Linien werden nicht gespeichert, sondern beim Öffnen neu geholt.
+  **Standard-Route** (seit 1.3.6): Beim Öffnen der Karte erscheint die Route zu Fuß durch alle aktiven Orte mit Material ab dem ersten Ort der Art „Treffpunkt“
+  (`standard` in `karte-runde.js`, gemerkt in IndexedDB `<gruppe>:karte-standard`, neu gerechnet nur bei geänderten Orten). Ohne Treffpunkt: Liste aller Orte.
+  Haken „Schulen auslassen“: Orte mit `ort_art` = `uni` fallen weg, auch beim eigenen Planen (`merk.ohneSchulen`, je Gerät gemerkt). Start und Ende bleiben.
+  Die Reihenfolge rechnet das Gerät (nächster Ort, dann 2-opt und Or-opt, 30 Versuche mit festen Zufallszahlen: gleiche Orte = gleiche Route).
+  Nur aktive Orte, die gewähltes Material nehmen. Start- oder End-Ort mit Material zählt einmal (im Teil A). Ungespeichert liegt die Route nur im Gerät (`merk.ergebnis`).
+  **Runden** (seit 1.3.4, `js/views/karte-haken.js`): „Runde speichern“ legt eine Zeile im Tab `Karte_Runden` an
+  (`projekt_id, titel, material, start, ende, teile, meter, abgehakt`; `teile` = „id,id|id,id“, `abgehakt` = „id,id“). Alle in der Gruppe sehen sie und haken ab.
+  Offene Haken liegen im Gerät (`merk.haken`, IndexedDB `<gruppe>:karte-haken`) bis „Speichern“. Bei einem Konflikt kommen sie zum neuen Stand dazu.
+  Der eigene Standort als Start wird nie gespeichert (nur das Wort `standort`). Fehlt der Tab noch, lädt die Karte ohne Runden.
+  **Entschieden (Etappe 16):** Jede Gruppe sieht nur ihre eigene Karte. Keine Gebiete für Flyer in Briefkästen, nur einzelne Orte. Kreide ist eine eigene Runde.
+  Meist zu Fuß, Start meist „Uni (Drucker / Poolraum)“, Ende offen. „Flyer“ heißt DIN A5.
+  Im Projekt: Balken statt Zeitstrahl.
+- **Kopf von Social Media (seit 1.5.2):** nur „Archiv“ und „+ Neu“ (Fenster: Projekt oder Veranstaltung, dann „Mehrere Beiträge planen“ oder „Einzelner Beitrag“). Trichter mit Kanal, Projekt,
+  Verantwortliche, Status und „Nur meine“, rechts daneben der Stift für „Mehrere bearbeiten“. Liste, Kanban, Zeitstrahl als Umschalter, am PC so breit wie ein Unterreiter. Keine Schnellfilter mit Zahl (Wunsch der Person).
+- „Mehrere Beiträge planen“ (im Projekt „+ Beiträge planen“): Standard-Beiträge je Kanal (Anhang B, `STANDARD_BEITRAEGE`), Bezugsdatum = Aktionsdatum, nichts doppelt.
 - Warnungen: „Projekt ohne Mobi“ (Aktion in 21 Tagen), „Beiträge ohne Datum“. Kein Drag-and-Drop.
 
 ### 4.7 Dokumentation: Protokolle, Reden, Learnings (Etappe 8)
 
-- Reiter „Dokumentation“, Kennung `protokoll`. Protokoll-Formular im Inhalt, Entwurf im Gerät und gemeinsamer Entwurf im Sheet (`entwurf`).
+- Reiter „Dokumentation“, Kennung `protokoll`. Oben „+ Neu“ und zwei Knöpfe (Protokolle, Reden, Aussehen `.mobi-bereich`), Reden mit Trichter (seit 1.5.8). Protokoll-Formular im Inhalt, Entwurf im Gerät und gemeinsamer Entwurf im Sheet (`entwurf`).
 - Modus je Gruppe aus `protokollInfo`: Dokument (`PROTOKOLL_DOK_<gruppe_id>`), extern (`PROTOKOLL_LINK_<gruppe_id>`, nur https) oder keins.
   Einfügen im Google-Dokument unter `[[NEUE PROTOKOLLE HIER]]`. Die App liest und ändert das Dokument sonst nie.
 - Markierungen im Text (☐ ToDo, 💡 Learning, 📅 Termin, 📌 Mitteilung, 📊 Umfrage, 👉 Beschluss, auch als Wort mit Doppelpunkt) legen Einträge an
@@ -376,13 +430,17 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 - Hüte = Aufgaben mit Verantwortlichen oder offen („Hut frei“). Dauerhafte Zuständigkeiten = „Gruppen-Rollen“.
 - Personen (`rollen`, `notiz`, `aktiv` = dabei/Pause), Gruppen_Rollen (`gewaehlt` = höchstens eine Person), Kapazitaet 1 bis 10, höchstens 183 Tage gültig.
-- `Team.gs`: `teamPruefen`, `teamKaskade`, `teamUmbenennen` (neuer Name auch in ToDos, Meilensteinen, Mobi_Plan, Umfrage_Antworten).
+- `Team.gs`: `teamPruefen`, `teamKaskade`, `teamUmbenennen` (neuer Name auch in ToDos, Meilensteinen, Mobi_Plan, Umfrage_Antworten, seit 1.4.3 auch Ausleihe).
+- **Löschen und Namen (seit 1.4.3):** Kommentare und Stimmen gehen mit ihrem Eintrag (`kommentareLoeschen`, `mitloeschen` in `Daten.gs`). Name in der Ausleihe wird 90 Tage nach der vollständigen Rückgabe zu „Name entfernt“,
+  an Kommentaren von Ausgetragenen nach 90 Tagen zu „Inaktive Person“ (`Aufraeumen.gs`). Kommentare selbst bleiben, Protokolle werden nie geändert (Entscheidung der Person, 24.12.2026).
+  „Person entfernen“ im Sheet-Menü (`Personen.gs`) ersetzt einen Namen überall außer in Protokollen und freien Texten.
 - Diagramm „Berg“ (Kraft der Gruppe) mit „Fällige Hüte je Woche“. Angaben sind für die ganze Gruppe sichtbar, Zuordnung über den Anzeigenamen.
+- „+ Neu“ (seit 1.5.8) trägt jemanden ein, zum Beispiel eine Person ohne Handy. Rollen-Filter hinter dem Trichter.
 - Team ist freiwillig. Jede Person pflegt Kapazität, Name und Notiz ihrer eigenen Karte; Rollen dürfen alle zuweisen.
 
 ### 4.9 Wiki und öffentliche Seiten (Etappe 10)
 
-- Reiter Wiki mit drei Knöpfen: Skillshare (Seiten aus dem Tab `Wiki`, feste Themen in `js/views/wiki-rechnen.js`), Anleitung (feste Seiten aus
+- Reiter Wiki mit „+ Neu“ oben (nicht bei Entwicklung App) und drei Knöpfen: Skillshare (Seiten aus dem Tab `Wiki`, feste Themen in `js/views/wiki-rechnen.js`), Anleitung (feste Seiten aus
   `texte/anleitung/`, Liste in `liste.txt`, dazu „Von unserer Gruppe“), Entwicklung App (`texte/entwicklung.txt` und „Zuständig für die App“).
 - Textformat (`js/wiki-format.js`): `##`, `###`, Listen, `**fett**`, Links, `[[Titel]]`, `> Hinweis`, `![Beschreibung](bild:<id>)`, Backticks.
   Bilder ab 600 px höchstens halb so breit, anklickbar.
@@ -408,7 +466,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   (`a–z0–9`, 2 bis 12, nicht wie `g4`), Farbe, freiwillig Webseite (`https://`) und Instagram, „Wer seid ihr?“ (`beschreibung`, 10 bis 500 Zeichen,
   nur für die Prüfung im Sheet, beim Freischalten geleert). Rechenaufgabe und unsichtbares Feld `falle`.
   Keine Kontaktdaten: Für den PIN meldet sich die Gruppe über den Signal-Knopf (Danke-Seite erklärt das). Die App prüft wie das Skript (`antragPruefen`).
-- **Skript** (`apps-script/Antrag.gs`): Aktion `gruppeBeantragen` ohne Login, höchstens 5 offene Anträge und 5 neue pro Tag (`antraege_tag`).
+- **Skript** (`apps-script/Antrag.gs`): Aktion `gruppeBeantragen` ohne Login, höchstens 20 offene Anträge und 10 neue pro Tag (seit 1.4.4), jede Rechenaufgabe gilt nur einmal (`antraege_tag`).
   Name und Abkürzung dürfen bei keiner Gruppe (auch inaktiv) und keinem offenen Antrag vorkommen. Tab `Antraege` ist ein System-Tab (über `list` nicht lesbar).
 - **Freischalten** nur im Sheet: Menü „AktionsDeck“ → „Gruppe freischalten“ (`onOpen`, `gruppeFreischalten`). Ja = freischalten (PIN zweimal),
   Nein = ablehnen (Zeile wird gelöscht), Abbrechen = später. Reihenfolge beim Freischalten: Zugang, dann Gruppe, dann Antrag auf `freigeschaltet`,
@@ -418,14 +476,28 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   Anzeigename zu `ADMIN_GRUPPE` und `ADMIN_NAME` passen. Offene Anträge stehen oben im Fenster, bis sie erledigt sind, und zählen in der Glocke mit.
 - **Logo** weiter über GitHub (`icons/gruppen/`). Startseite und Gruppenliste alphabetisch nach Name (`sortierung` wird nicht mehr gebraucht).
 
+### 4.12 Layout aller Reiter (Etappe 18)
+
+Ziel der Person (25.12.2026): Alle Funktionen bleiben, aber es sind weniger Knöpfe und Filter auf einmal zu sehen. Einzelheiten je Reiter stehen in 4.1 bis 4.9, zu Seitenleiste und unterer Leiste in Abschnitt 2.
+
+- **Kopf:** Überschrift, daneben „Archiv“ (wo es eins gibt) und „+ Neu“. „+ Neu“ legt an, was gerade offen ist, oder fragt nach der Art.
+- **Bereiche einer Seite** sind gleich breite Knöpfe nebeneinander (`.mobi-bereich`, `js/ui/unterreiter.js`). Ansichten (Liste, Monat, Kanban …) sind ein Umschalter, am PC so breit wie ein Unterreiter.
+- **Filter:** Suche mit Trichter (`baueFilter`), am Handy und am PC. Eine Zahl zeigt, wie viele Filter gelten. Schnellfilter mit Zahl gibt es nur bei den ToDos.
+- **Bearbeiten** ist ein Stift. „Löschen“ steht im Fenster dahinter. „Stand“ zeigt heute nur die Uhrzeit.
+- **Wischen am Handy**, Reihenfolge von der Person: Start, Projekte, ToDos, Mobi, Material, Kalender, Dokumentation, Team, Wiki, Cloud, Seite „Mehr“. An den Enden passiert nichts.
+  Kein Wechsel auf der Karte, im Kanban, im Zeitstrahl, in breiten Tabellen, bei offenen Fenstern und Details, beim Tippen, bei laufender Auswahl und am Bildschirmrand. Unterreiter wechselt man mit den Knöpfen.
+- **Nicht gewünscht** (Entscheidungen der Person, 25.12.2026): auf dem Start „Beenden“ nur im Fenster, kürzere Schalter in den Projekten und „Erledigte anzeigen“ unter der Liste;
+  „Mehr“ als Kacheln; breiterer Hinweis „Neue Version da“ am PC.
+- **Ablauf bei Änderungen am Layout:** Vorschlag je Seite besprechen, die Person bestätigt, dann direkt der Pull Request.
+
 ---
 
 ## 5. Technik-Merkzettel
 
-- **Hilfsmodule, die du vor dem Neubauen suchst und wiederverwendest:** `js/ui/dom.js` (`el`, `leeren`, `txt`; seit 0.34.6 `txt` nur noch dort), `js/ui/fenster.js` (`zeigeFenster`),
+- **Hilfsmodule, die du vor dem Neubauen suchst und wiederverwendest:** `js/ui/filter.js` (`baueFilter`: Suche mit Trichter, `baueSchnellfilter`: Knöpfe mit Zahl, `filterIcon`, `stiftIcon`; seit 1.5.0), `standText` in `js/views/todos-rechnen.js` („Stand 15:20“), `js/ui/dom.js` (`el`, `leeren`, `txt`; seit 0.34.6 `txt` nur noch dort), `js/ui/fenster.js` (`zeigeFenster`),
   `js/ui/form.js` (`baueFormular`; Feldtypen text, zahl, datum, zeit, farbe, langtext, auswahl, bool, foto; Vorschlag darf `{ wert, label }` sein),
   `js/ui/table.js` (`zeigeListe`), `js/ui/toast.js`, `js/ui/kommentare.js` (`baueKommentare`), `js/views/todos-rechnen.js`,
-  `js/views/kalender-rechnen.js`, `js/views/mobi-rechnen.js`, `js/views/mobi-zeitstrahl.js` (`beschriftungen`, `kurzDatum`: Zeitachse, auch im Zeitplan), `js/wiki-format.js` (`zeichneText`), `js/views/wiki-rechnen.js`,
+  `js/views/kalender-rechnen.js`, `js/views/mobi-rechnen.js`, `js/views/mobi-zeitstrahl.js` (`beschriftungen`, `kurzDatum`: Zeitachse, auch im Zeitplan), `js/ui/karte.js` (`baueKarte`: Karte mit Punkten), `js/wiki-format.js` (`zeichneText`), `js/views/wiki-rechnen.js`,
   `js/gruppeninfo.js` (Kontostand und Cloud-Link), `js/views/erinnerungen-rechnen.js`, `js/views/uebersicht-rechnen.js`,
   `js/ui/druck.js` (`drucke`), `js/ui/darstellung.js` (`istDunkel`), `js/views/team-namen.js` (Namen mit Rollen für andere Reiter).
   Lies die Datei, bevor du sie benutzt. Rate keine Signaturen.
@@ -443,17 +515,18 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   Text aus einem Wert: `textVon(v)`, zum Vergleichen `textKlein(v)` (beide `Util.gs`, seit 0.34.6); nicht in jeder Datei neu schreiben.
 - **Skripteigenschaften** (nur im Editor): `TOKEN_GEHEIMNIS`, `FOTO_ORDNER_g1/g2/g3`, `PROTOKOLL_DOK_g1`, `PROTOKOLL_DOK_g2`,
   freiwillig `PROTOKOLL_LINK_<gruppe_id>`, `OC_KONTO_<gruppe_id>`, `KONTO_STAND_<gruppe_id>` (nur vom Skript), `CLOUD_LINK_<gruppe_id>`, `SIGNAL_LINK`;
-  seit Etappe 13 `GRUPPEN_ORDNER`, `ADMIN_GRUPPE`, `ADMIN_NAME` und `antraege_tag` (nur vom Skript: Zähler der Anträge heute).
+  seit Etappe 13 `GRUPPEN_ORDNER`, `ADMIN_GRUPPE`, `ADMIN_NAME` und `antraege_tag` (nur vom Skript: Zähler der Anträge heute);
+  seit 1.4.1 `PIN_GEHEIMNIS` (legt das Skript an, nie löschen), `ADMIN_EMAIL` (Adresse nie ins Repo) und `meldung_<gruppe_id>` (nur vom Skript); seit 1.4.4 `fotos_<gruppe_id>` (nur vom Skript).
 - **Editor-Funktionen:** `formatieren` (Schema.gs); `aufraeumenTesten`, `aufraeumen` (löscht `geloescht=TRUE` älter als 90 Tage,
-  Log älter als 180 Tage, alte Kapazitäten), `testdatenListe` (Aufraeumen.gs); `setupGeheimnis`, `setupPins` (Setup.gs);
+  Log älter als 180 Tage, alte Kapazitäten, seit 1.4.3 auch Namen, Reste und Fotos), `aufraeumenAusloeserEinrichten` (monatlich, am 1.), `personEntfernen` (Personen.gs, im Sheet-Menü), `testdatenListe` (Aufraeumen.gs); `setupGeheimnis`, `setupPins` (Setup.gs);
   Tests `testenTermine`, `testenTermineSicher`, `testenProtokollDok`, `testenProtokollAnhaengen`, `testenTeam`, `testenWiki`, `testenWikiSicher`,
-  `testenFotoOrdner`, `testenFotoSchreiben`, `testenRechte` (Auth.gs, Rechte je Gruppe und Token), `testenAntrag` (Antrag.gs, Regeln für Anträge, schreibt nichts), `gruppeFreischalten` (Antrag.gs, auch im Sheet-Menü „AktionsDeck“), `messenSkript` (Werkzeuge.gs, misst Laufzeiten, schreibt nichts),
-  `tabsSortieren` und `tabsSortierenAZ` (Werkzeuge.gs, ordnen die Tabs nach Wichtigkeit oder Alphabet und färben sie je Bereich; ein neuer Tab gehört in `TAB_BEREICHE`), `kontoTesten`, `kontoAbrufen`, `kontoAusloeserEinrichten`.
+  `testenFotoOrdner`, `testenFotoSchreiben`, `testenRechte` (Auth.gs, Rechte je Gruppe und Token), `umfragenAnonymisieren` (Umfragen.gs, einmal nach 1.4.2), `testenZugang` (Auth.gs, Ablaufdatum und Form der PINs), `testenMeldung` (Auth.gs, Test-E-Mail, holt die Erlaubnis zum Senden), `testenAntrag` (Antrag.gs, Regeln für Anträge, schreibt nichts), `gruppeFreischalten` (Antrag.gs, auch im Sheet-Menü „AktionsDeck“), `messenSkript` (Werkzeuge.gs, misst Laufzeiten, schreibt nichts),
+  `fehlendeTabsAnlegen` (Werkzeuge.gs, seit 1.3.2: legt fehlende Tabs mit Spaltenköpfen an, meldet fehlende Spalten in vorhandenen Tabs), `tabsSortieren` und `tabsSortierenAZ` (Werkzeuge.gs, ordnen die Tabs nach Wichtigkeit oder Alphabet und färben sie je Bereich; ein neuer Tab gehört in `TAB_BEREICHE`), `kontoTesten`, `kontoAbrufen`, `kontoAusloeserEinrichten`.
 - **Zwischenspeicher (IndexedDB)** `ladeMitCache(key, ladeFn, anzeigen, zuerstCache)`, Schlüssel `<gruppe_id>:<name>`: todos, projekteliste, startextra,
   startmobi, startfuerdich, projekte, kalender, protokoll, reden, team, wiki, gruppeinfo, uebersicht. Öffentlich: `oeffentlich:termine`,
-  `oeffentlich:wiki`, `oeffentlich:wiki:<gruppe>:<adresse>`. Ältere Zwischenspeicher können neue Felder noch nicht enthalten: in `zeigen()` Fehlendes ergänzen.
+  `oeffentlich:wiki`, `oeffentlich:wiki:<gruppe>:<adresse>`. `cacheSet` speichert Gruppendaten nur, solange das Gerät bei dieser Gruppe angemeldet ist (seit 1.4.0). Ältere Zwischenspeicher können neue Felder noch nicht enthalten: in `zeigen()` Fehlendes ergänzen.
 - **Im Gerät (localStorage, `js/store.js`):** `aktionsdeck_session`, `aktionsdeck_name`, `aktionsdeck_gruppen`, `aktionsdeck_besuch_…` (Was ist neu?), `aktionsdeck_name_vorher`, `aktionsdeck_teamhinweis_<gruppe_id>`,
-  `aktionsdeck_darstellung`, Entwürfe `aktionsdeck_entwurf_protokoll_<gruppe_id>`, `…_rede_<gruppe_id>`, `…_wiki_<gruppe_id>`.
+  `aktionsdeck_darstellung`, `aktionsdeck_geraet_<gruppe_id>` (seit 1.4.1, bleibt nach dem Abmelden), Entwürfe `aktionsdeck_entwurf_protokoll_<gruppe_id>`, `…_rede_<gruppe_id>`, `…_wiki_<gruppe_id>`.
   Abmelden löscht Sitzung und Zwischenspeicher, eine Anmeldung bei einer anderen Gruppe löscht den Zwischenspeicher auch; der Knopf „Abmelden“ löscht außerdem die Entwürfe (vorher Warnung). Die Darstellung bleibt.
 - **Service Worker** (`sw.js`): App-Dateien zuerst aus dem Netz, sonst Zwischenspeicher (`aktionsdeck-<VERSION>`). Daten nicht im Service Worker.
   Nur Dateien im App-Ordner, gespeichert ohne `?…`; offline gibt es `index.html` nur für Seitenaufrufe.
@@ -488,15 +561,15 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 - `icons/`: `icon.svg` (Favicon, Ladebildschirm), `icon-192.png`, `icon-512.png`, `icon-maskable.svg`, `icon-maskable-192.png`, `icon-maskable-512.png` (vollflächig für Android, seit 0.34.9), `apple-touch-icon.png` (iPhone, vollflächig), `logo.svg`, `vorschau.png` (Bild der Link-Vorschau, 1200 x 630, seit 1.1.4), `gruppen/`.
 - `css/`: `base.css` (alle Farb-Variablen, hell und dunkel), `layout.css` (Gerüst), `components.css` (alle übrigen Regeln, nach Themen).
 - `apps-script/`: Code.gs, Auth.gs, Daten.gs, Schema.gs, Util.gs, Ausleihe.gs, Upload.gs, Aufraeumen.gs, Termine.gs, Mobi.gs, Protokoll.gs,
-  Team.gs, Wiki.gs, Konto.gs, Signal.gs, Antrag.gs (Anträge neuer Gruppen, seit 1.1.0), Setup.gs, Werkzeuge.gs (nur Editor-Werkzeuge, keine Bereitstellung nötig).
-- `js/`: app, config, api, store, cache, schema, vorlagen, kanaele, wiki-format, gruppeninfo, darstellung-start (normales Skript).
-- `js/ui/`: dom, toast, modal, nav, table, detail, form, logo, kopf, bild, lightbox, fenster, balken, kommentare, neu-seit, druck, darstellung, signal.
+  Team.gs, Wiki.gs, Konto.gs, Signal.gs, Antrag.gs (Anträge neuer Gruppen, seit 1.1.0), Umfragen.gs (Abstimmen, seit 1.4.2), Personen.gs (Person entfernen, seit 1.4.3), Setup.gs, Werkzeuge.gs (nur Editor-Werkzeuge, keine Bereitstellung nötig).
+- `js/`: app, config, api, store, cache, schema, vorlagen, kanaele, karte-arten, wiki-format, gruppeninfo, darstellung-start (normales Skript).
+- `js/ui/`: dom, toast, modal, nav, table, detail, form, logo, kopf, bild, lightbox, fenster, filter, balken, kommentare, neu-seit, druck, darstellung, signal, karte, unterreiter, wischen, fokus.
 - `js/views/`: gruppen, neue-gruppe, login, nicht-gefunden, start, start-umfragen, start-brett, mehr, info, platzhalter, ideen,
   material, material-detail, material-rechnen, material-buchen, material-vormerken,
   todos, todos-rechnen, todos-abhaken, todos-hut,
   projekte, projekt-rechnen, projekt-zeitplan, projekt-todos, projekt-material, projekt-finanzen, projekt-learnings, projekt-reden, projekt-team, uebersicht, uebersicht-rechnen,
   kalender, kalender-rechnen, kalender-vorlagen, termine, termine-liste,
-  mobi, mobi-plan, mobi-eintrag, mobi-rechnen, mobi-kachel, mobi-sammlung, mobi-todo, mobi-zeitstrahl,
+  mobi, mobi-plan, mobi-eintrag, mobi-rechnen, mobi-kachel, mobi-sammlung, mobi-todo, mobi-zeitstrahl, mobi-karte, karte-runde, karte-route, karte-haken, karte-wege,
   protokoll, protokoll-rechnen, protokoll-eintrag, protokoll-marken, protokoll-vorschlaege, tops, reden, rede-eintrag, rede-text,
   team, team-rechnen, team-rollen, team-eintrag, team-berg, team-namen,
   wiki, wiki-rechnen, wiki-eintrag, wiki-oeffentlich, cloud, erinnerungen-rechnen.
@@ -508,7 +581,8 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 ## 7. Pläne
 
-- **Jetzt:** Etappe 15 „Bollerwagen“ (`docs/PLAN-ETAPPE-15.md`). Ideen sammelt die Person. Jede neue Etappe beginnt mit einem Plan mit Rückfragen
+- **Jetzt:** Etappe 15 „Bollerwagen“ (`docs/PLAN-ETAPPE-15.md`, Pull Request #99).
+  Ideen sammelt die Person. Jede neue Etappe beginnt mit einem Plan mit Rückfragen
   (`docs/PLAN-ETAPPE-<n>.md`), dann Schritt für Schritt je ein Pull Request; nach jedem Schritt prüft die Person am Handy und am PC.
 - **Mögliche Aufgaben nach 1.0** (aus Etappe 12, Einzelheiten in 3.2): Schriftgrößen in `rem`, gemeinsamer Baustein für ähnliche Listen,
   Hauptseite neben dem App-Ordner ansehen (Service Worker), Farben mit zu wenig Kontrast nur auf Wunsch.
@@ -548,8 +622,35 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 14.1 (1.2.0): Teil „Zeitplan“ im Projekt, Anleitung ergänzt.
   - 14.2 (1.2.1): Bearbeiten und Abhaken von ToDos und Meilensteinen aus dem Zeitplan.
   - 14.3 (1.2.2): Zeitplan drucken (quer, mit Farben), Plan eingearbeitet und gelöscht.
-- **Etappe 15** (ab 1.3.0, 27.11.2026, Pull Request #99): Bollerwagen.
-  - 15.0 (1.3.0): Geteiltes Material für alle Gruppen (Spalte `Material.geteilt`, Skript `Daten.gs`, `Ausleihe.gs`, `Schema.gs`).
+- **Etappe 16** (1.3.0 bis 1.3.7, 20. bis 24.12.2026, Pull Requests ab #100): Mobi mit Unterreitern und Karte für Plakate und Flyer.
+  - 16.1 (1.3.0): Unterreiter Social Media, Kalender (eingebettet), Karte (Platzhalter).
+  - 16.2 (1.3.1): Karte mit Orten (Tab `Karte_Orte`), Adresssuche, Standort, Datenschutztext.
+  - Zwischendurch (1.3.2): Editor-Funktion `fehlendeTabsAnlegen` (neue Tabs nicht mehr von Hand anlegen).
+  - 16.3 (1.3.3): Route planen mit kürzester Reihenfolge, Aufteilen, Summen und Nachricht zum Kopieren.
+  - 16.4 (1.3.4): Runden speichern und gemeinsam abhaken (Tab `Karte_Runden`).
+  - 16.5 (1.3.5): Echte Wege zu Fuß oder mit dem Rad, Linie entlang der Straßen, geschätzte Zeit.
+  - Zwischendurch (1.3.6): Route durch alle Orte beim Öffnen der Karte. 42 Orte für FFF direkt im Sheet eingetragen.
+  - 16.6 (1.3.7): Abschluss, Plan eingearbeitet und gelöscht, Anleitung ergänzt.
+- **Etappe 17** (1.4.0 bis 1.4.4, 24.12.2026, Pull Requests #108 bis #112): Sicherheit und Datenschutz, Plan nur in den Projektdateien.
+  - 17.1 (1.4.0): Texte zu Umfragen und Datenschutz, Gerätespeicher nach dem Abmelden, Name nur bei Aufrufen mit Anmeldung, kaputte Links.
+  - 17.2 (1.4.1): Anmeldung (bekannte Geräte, längere PINs, E-Mail bei Sperre, Ablaufdatum) und sicheres Speichern im Skript.
+  - 17.3 (1.4.2): Anonyme Umfragen, Regeln für Umfragen und fertige Protokolle im Skript.
+  - 17.4 (1.4.3): Monatliches Aufräumen (Ausleihe, Reste, Fotos), Kommentare gehen mit, „Person entfernen“ im Sheet.
+  - 17.5 (1.4.4): Fotos im Skript geprüft und begrenzt, Rechenaufgaben nur einmal gültig.
+- **Etappe 18** (1.5.0 bis 1.5.11, 25.12.2026, Pull Requests ab #113): Optimierung des Layouts, weniger Knöpfe und Filter auf einmal, Seite für Seite.
+  - 18.1 (1.5.0, 1.5.1): ToDos mit Schnellfiltern, Trichter, „Freie Hüte“.
+  - 18.2 (1.5.2): Mobi (Social Media) mit „+ Neu“, Trichter, Stift und Umschalter.
+  - 18.3 (1.5.3): Projekte mit den Unterreitern Projekte, Aktionsideen, Learnings, ohne doppelte Liste, Stift zum Bearbeiten und Löschen.
+  - 18.4 (1.5.4): Material mit Trichter und einer Reihe für Ausleihen, Zurückgeben, Vormerken.
+  - 18.5 (1.5.5): Kalender mit den Unterreitern „Unser Kalender“ und „Aktionskalender“, „+ Neu“ (auch aus Vorlage), Umschalter, Trichter auch am PC.
+  - 18.5b (1.5.6): Karte in Mobi mit „+ Neu“, Umschalter „Orte | Route“, Symbolen auf der Karte und einem Kasten für die Route.
+  - 18.6 (1.5.7): Start mit Pfeilen und Symbolen in den Kacheln, „+ Neu“, Pinnwand kürzer.
+  - 18.7 (1.5.8): Dokumentation und Wiki mit breiten Knöpfen wie Mobi, „+ Neu“ in Dokumentation, Team und Wiki, Trichter bei Reden und Team.
+  - 18.8 (1.5.9): Handy: „Mehr“ öffnet ein Popup mit den übrigen Reitern. PC: Name, Abmelden, Darstellung hinter dem Namen, alle Reiter sichtbar.
+  - 18.9 (1.5.10): Wischen am Handy wechselt den Reiter, Hinweis „Neue Version da“ am Handy über die ganze Breite.
+  - Abschluss (1.5.11): Plan eingearbeitet (4.12) und gelöscht.
+- **Etappe 15** (Pull Request #99, gebaut 27.11.2026, wieder aufgenommen 25.12.2026 mit 1.6.0): Bollerwagen.
+  - 15.0 (1.6.0): Geteiltes Material für alle Gruppen (Spalte `Material.geteilt`, Skript `Daten.gs`, `Ausleihe.gs`, `Schema.gs`).
 
 ---
 
@@ -586,7 +687,7 @@ Danach Version hochzählen und diesen Anhang anpassen.
 
 Zum Nachlesen. Die App liest die Werte aus `js/kanaele.js` (Liste `STANDARD_BEITRAEGE`). Wer dort etwas ändert, ändert es auch hier.
 
-- Im Projekt (Teil „Mobi“) oder im Reiter Mobi (mit gewähltem Projekt oder gewählter Veranstaltung): „+ Beiträge planen“. Einzelne Beiträge mit „+ Einzelner Beitrag“.
+- Im Projekt (Teil „Mobi“) „+ Beiträge planen“ und „+ Einzelner Beitrag“, im Reiter Mobi beides über „+ Neu“.
 - **Bezugsdatum** ist das Aktionsdatum (bei einer Veranstaltung ihr Datum). **Tage vorher**: 0 = am Tag, negativ = danach.
   Ohne Bezugsdatum kein Datum (in der Vorschau eintragbar). In der Vorschau lässt sich jeder Beitrag abwählen und ändern.
 - Gleicher Titel auf gleichem Kanal im Projekt wird nicht noch einmal angelegt („Gibt es schon“). Neue Beiträge starten mit Status „Idee“.

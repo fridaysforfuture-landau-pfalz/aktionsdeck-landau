@@ -72,17 +72,7 @@ function wikiPruefen(ctx, tab, d, id, cache, geaendert) {
 // Seite gelöscht: ihre Kommentare weich mitlöschen (innerhalb der Sperre von aktionDelete)
 function wikiKaskade(ctx, tab, z, zeit, anzeige) {
   if (tab !== 'Wiki') return 0;
-  var kt = lies('Kommentare');
-  pruefeKopf('Kommentare', kt.kopf);
-  var weg = kt.zeilen.filter(function (r) {
-    return String(r.gruppe_id) === String(ctx.gruppe_id) && !truthy(r.geloescht) &&
-      String(r.bezug_art) === 'wiki' && String(r.bezug_id) === String(z.id);
-  });
-  if (weg.length) {
-    schreibeSpalten(kt, weg, { geloescht: true, geaendert_am: zeit, geaendert_von: schuetzen(anzeige) });
-    protokoll(ctx, 'delete', 'Kommentare', weg.map(function (r) { return r.id; }), anzeige);
-  }
-  return weg.length;
+  return kommentareLoeschen(ctx, { wiki: [z] }, zeit, anzeige);   // Daten.gs
 }
 
 // ---- Öffentlich (ohne Login) ----
