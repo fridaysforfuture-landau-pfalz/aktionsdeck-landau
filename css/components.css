@@ -1691,6 +1691,7 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 .boller-inhalt th:not(:first-child), .boller-inhalt td { overflow-wrap: normal; word-break: normal; }
 .boller-inhalt td { white-space: nowrap; }
 .boller-inhalt th:first-child { text-align: left; }
+@media (max-width: 599px) { .boller-inhalt table { font-size: 14px; } }
 .boller-inhalt p { margin-top: 8px; }
 .wiki-text a.boller-aufbau { color: var(--gruppe-text); text-decoration: none; }
 .boller-inhalt tbody th { font-weight: 400; }
