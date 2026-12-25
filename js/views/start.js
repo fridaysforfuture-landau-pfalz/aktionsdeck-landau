@@ -16,13 +16,14 @@ import { ladeMitCache, cacheSet } from '../cache.js';
 import { gruppenLogo } from '../ui/logo.js';
 import { fortschrittsBalken } from '../ui/balken.js';
 import { toast } from '../ui/toast.js';
+import { zeigeFenster } from '../ui/fenster.js';
 import { pfeilIcon, aufklappIcon } from '../ui/filter.js';
 import { baueKommentare } from '../ui/kommentare.js';
-import { zeichneUmfragen, zeichneArchiv, neueUmfrage, anzahlBeendet, oeffneUmfrage } from './start-umfragen.js';
+import { zeichneUmfragen, zeichneArchiv, neueUmfrage, oeffneUmfrage } from './start-umfragen.js';
 import { umfragenOffen, materialOffen, kapazitaetOffen } from './erinnerungen-rechnen.js';
 import {
   zeichneBrett, neueMitteilung, mitteilungAus, zeichneBrettArchiv,
-  findeMitteilung, anzahlNichtAngeheftet
+  findeMitteilung
 } from './start-brett.js';
 import { getName, setLetzterBesuch, teamHinweisAus, setTeamHinweisAus } from '../store.js';
 import { ladeTeamKlein } from './team-namen.js';
@@ -240,23 +241,20 @@ export async function render(container, ctx) {
     )
   );
   const archivBox = el('div', null,
-    el('div', { class: 'kopfzeile' },
-      el('h2', { text: 'Archiv' }),
-      el('button', {
-        class: 'knopf knopf-hell', type: 'button', text: '← Zurück',
-        onclick: function () { archivSchalten(false); }
-      })
-    ),
+    el('h2', { text: 'Archiv' }),
     archivListe
   );
   archivBox.hidden = true;
 
-  // Kleiner Link unter Umfragen und Schwarzem Brett, nur wenn etwas im Archiv steht
   const archivKnopf = el('button', {
-    class: 'start-archiv', type: 'button',
+    class: 'knopf knopf-hell', type: 'button', text: 'Archiv',
     onclick: function () { archivSchalten(true); }
   });
-  archivKnopf.hidden = true;
+  const zurueckKnopf = el('button', {
+    class: 'knopf knopf-hell', type: 'button', text: '← Zurück',
+    onclick: function () { archivSchalten(false); }
+  });
+  zurueckKnopf.hidden = true;
   let neuStand = null;   // { items, stand }
   const neuZahl = el('sup', { class: 'glocke-zahl' });
   const neuKnopf = el('button', {
@@ -265,15 +263,24 @@ export async function render(container, ctx) {
     onclick: function () { neuOeffnen(); }
   }, el('span', { 'aria-hidden': 'true', text: '🔔' }), neuZahl);
   neuKnopf.hidden = true;
+  // „+ Neu“: Umfrage oder Mitteilung
+  function neuWaehlen() {
+    const weiter = function (was) { fenster.schliessen(); was(extraOpt()); };
+    const fenster = zeigeFenster('Neu auf dem Start', el('div', { class: 'formular' },
+      el('button', {
+        class: 'knopf', type: 'button', text: 'Neue Umfrage',
+        onclick: function () { weiter(neueUmfrage); }
+      }),
+      el('button', {
+        class: 'knopf', type: 'button', text: 'Neue Mitteilung',
+        onclick: function () { weiter(neueMitteilung); }
+      })
+    ), null, { aussenKlick: true });
+  }
   const kopfKnoepfe = el('div', { class: 'kopf-knoepfe' },
-    el('button', {
-      class: 'knopf', type: 'button', text: '+ Umfrage',
-      onclick: function () { neueUmfrage(extraOpt()); }
-    }),
-    el('button', {
-      class: 'knopf', type: 'button', text: '+ Mitteilung',
-      onclick: function () { neueMitteilung(extraOpt()); }
-    }),
+    zurueckKnopf,
+    archivKnopf,
+    el('button', { class: 'knopf', type: 'button', text: '+ Neu', onclick: neuWaehlen }),
     neuKnopf
   );
   const pinnwand = baueKommentare({
@@ -319,7 +326,6 @@ export async function render(container, ctx) {
   
   const dashBox = el('div', null,
     extraRaster,
-    archivKnopf,
     el('div', { class: 'dash-raster' },
       ...KACHELN.map(function (k) {
         if (k.projekte) return projektKachel;
@@ -597,6 +603,8 @@ export async function render(container, ctx) {
   function archivSchalten(an) {
     dashBox.hidden = an;
     archivBox.hidden = !an;
+    archivKnopf.hidden = an;
+    zurueckKnopf.hidden = !an;
     if (an) archivZeichnen();
   }
 
@@ -615,9 +623,6 @@ export async function render(container, ctx) {
     zeichneUmfragen(umfrageBox, opt);
     zeichneBrett(brettBox, opt);
     extraRaster.hidden = umfrageBox.hidden && brettBox.hidden;
-    const n = anzahlBeendet(extraDaten.umfragen) + anzahlNichtAngeheftet(extraDaten.mitteilungen);
-    archivKnopf.hidden = !n;
-    archivKnopf.textContent = 'Archiv (' + n + ')';
     if (!archivBox.hidden) archivZeichnen();
   }
 

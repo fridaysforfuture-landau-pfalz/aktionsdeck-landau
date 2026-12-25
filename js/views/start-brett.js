@@ -36,10 +36,6 @@ export function findeMitteilung(liste, text) {
   return treffer.find(function (m) { return istWahr(m.angeheftet); }) || treffer[0] || null;
 }
 
-export function anzahlNichtAngeheftet(liste) {
-  return (liste || []).filter(function (m) { return !istWahr(m.angeheftet); }).length;
-}
-
 async function anheften(m, wert, opt) {
   try {
     await api('update', { tabelle: 'Mitteilungen', id: m.id, daten: { angeheftet: wert } }, opt.token);

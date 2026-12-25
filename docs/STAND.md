@@ -295,7 +295,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 ### 4.1 Start (Etappe 5, 11)
 
-- Kopf: „Hallo Name“ mit „+ Umfrage“, „+ Mitteilung“ und Glocke „Was ist neu?“ (`js/ui/neu-seit.js`, letzter Besuch je Gerät und Gruppe).
+- Kopf: „Hallo Name“ mit „Archiv“, „+ Neu“ (Umfrage oder Mitteilung, seit 1.5.7) und Glocke „Was ist neu?“ (`js/ui/neu-seit.js`, letzter Besuch je Gerät und Gruppe).
   Quellen: Umfragen, Mitteilungen, Veranstaltungen, Kommentare (auch zu Mobi, Reden, Wiki), Projekte mit Meilensteinen und ToDos, ToDos ohne Projekt,
   Mobi-Beiträge, Protokolle und Reden, neue Team-Mitglieder. Eigene Änderungen stehen nicht drin.
 - **„Für dich (n)“** ganz oben (`js/views/erinnerungen-rechnen.js`), gelb mit orangem Rand, nur wenn es etwas gibt: laufende Umfrage ohne eigene Stimme,
@@ -305,7 +305,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   Standard ist anonym (seit 1.4.2, `Umfragen.gs`): je Person eine Zeile ohne Auswahl, je Umfrage eine Zeile `summe:3|0|5` (person leer). Eine anonyme Stimme lässt sich nicht ändern.
   Die App sagt nur „Anonym“, wenn das Skript die Zeile mit `summe` schickt (sonst ist es noch das alte Skript). Nach der ersten Stimme sind Antworten und „namentlich“ fest. Eine Stimme je Anzeigename.
 - Schwarzes Brett (`js/views/start-brett.js`): Kachel zeigt nur angeheftete Mitteilungen, neue sind angeheftet, übrige im Archiv. Stift öffnet das Fenster, dort auch lösen („Angeheftet“).
-- „Archiv (n)“ (beendete Umfragen, gelöste Mitteilungen): kleiner Link unter Umfragen und Schwarzem Brett (seit 1.5.7).
+- „Archiv“: beendete Umfragen und gelöste Mitteilungen. Am Handy stehen die Knöpfe des Kopfs in einer Zeile unter dem Namen.
 - Symbole in Kacheln (`.symbol-knopf`, Bilder in `js/ui/filter.js`): Pfeil = zum Reiter, Doppelwinkel = alle Projekte auf- oder zuklappen.
 - Pinnwand (Kommentare mit `bezug_art pinnwand`), unter den Kacheln Projekte und ToDos (rechte Spalte ToDos und TOPs).
   „Als Mitteilung anheften“ (Nadel). Aussehen über `kompakt` in `baueKommentare`. Kommentare mit Farbe sind angeheftete Veranstaltungen.
@@ -622,7 +622,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 18.4 (1.5.4): Material mit Trichter und einer Reihe für Ausleihen, Zurückgeben, Vormerken.
   - 18.5 (1.5.5): Kalender mit den Unterreitern „Unser Kalender“ und „Aktionskalender“, „+ Neu“ (auch aus Vorlage), Umschalter, Trichter auch am PC.
   - 18.5b (1.5.6): Karte in Mobi mit „+ Neu“, Umschalter „Orte | Route“, Symbolen auf der Karte und einem Kasten für die Route.
-  - 18.6 (1.5.7): Start mit Pfeilen und Symbolen in den Kacheln, Archiv als kleiner Link, Pinnwand kürzer.
+  - 18.6 (1.5.7): Start mit Pfeilen und Symbolen in den Kacheln, „+ Neu“, Pinnwand kürzer.
 
 ---
 

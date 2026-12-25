@@ -102,10 +102,6 @@ function meineStimme(u, antworten) {
   }) || null;
 }
 
-export function anzahlBeendet(liste) {
-  return (liste || []).filter(beendet).length;
-}
-
 // Text in die Zwischenablage legen
 function kopieren(text) {
   const fehlt = function () { toast('Kopieren hat nicht geklappt. Bitte den Text markieren.'); };

@@ -993,21 +993,6 @@ p.notiz.erledigt {
 .symbol-knopf[hidden] { display: none; }
 .symbol-knopf:hover { background: var(--gruen-hell); }
 .symbol-knopf:focus-visible { outline: 2px solid var(--gruppe); }
-
-/* Archiv: kleiner Link unter Umfragen und Schwarzem Brett */
-.start-archiv {
-  display: block;
-  min-height: 44px;
-  margin: -8px 0 4px auto;
-  padding: 0 8px;
-  border: 0;
-  background: none;
-  color: var(--text-leise);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.start-archiv[hidden] { display: none; }
 .dash-logo {
   width: 56px;
   height: 56px;
@@ -1038,6 +1023,7 @@ p.notiz.erledigt {
   border-left: 6px solid transparent;
   color: var(--text);
   text-decoration: none;
+  overflow-wrap: anywhere;   /* lange Wörter auf schmalen Handys */
 }
 .dash-todo:hover { background: var(--gruen-hell); }
 .dash-todo.ueberfaellig { border-left-color: var(--fehler); }
@@ -1267,12 +1253,13 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 .fuer-dich .leise { color: var(--fuer-dich-text); }
 
 @media (max-width: 599px) {
-  /* Handy: Logo und Knöpfe in einer Zeile, darunter „Hallo …“ */
-  .dash-kopf { gap: 8px; }
-  .dash-kopf h1 { order: 1; width: 100%; }
-  .dash-kopf .kopf-knoepfe { gap: 6px; }
-  .dash-kopf .kopf-knoepfe .knopf { padding: 0 10px; font-size: 14px; white-space: nowrap; }
-  .dash-kopf .kopf-knoepfe .knopf.glocke { font-size: 18px; }
+  /* Handy: Logo und „Hallo …“ in einer Zeile, darunter Archiv, „+ Neu“ und Glocke */
+  .dash-kopf { gap: 10px; }
+  .dash-kopf h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .dash-kopf .dash-logo { width: 48px; height: 48px; }
+  .dash-kopf .kopf-knoepfe { width: 100%; margin-left: 0; flex-wrap: nowrap; }
+  .dash-kopf .kopf-knoepfe .knopf { flex: 1; min-width: 0; }
+  .dash-kopf .kopf-knoepfe .knopf.glocke { flex: none; }
 }
 
 @media (max-width: 959px) {

@@ -78,8 +78,7 @@ Stand: 25.12.2026, App-Version 1.5.7.
 
 ## 18.6 Start (bestätigt mit Änderungen)
 
-- Oben „+ Umfrage“, „+ Mitteilung“ und die Glocke im Stil der anderen Reiter, am Handy neben dem Logo. „+ Neu“ und „Archiv“ stehen dort nicht (Wunsch der Person).
-- „Archiv (n)“ ist ein kleiner Link unter Umfragen und Schwarzem Brett, damit beendete Umfragen und gelöste Mitteilungen erreichbar bleiben.
+- Oben „Archiv“, „+ Neu“ (Umfrage oder Mitteilung) und die Glocke wie in den anderen Reitern, am Handy in einer eigenen Zeile unter dem Namen (Wunsch der Person).
 - Schwarzes Brett: ein Stift statt „Lösen“ und „Bearbeiten“. Gelöst wird im Fenster mit „Angeheftet“.
 - Projekte, ToDos, TOPs: ein Pfeil rechts in der Überschrift führt zum Reiter. „Alle aufklappen“ ist ein Symbol daneben.
 - Pinnwand: „Senden“ neben dem Textfeld, Nadel und Papierkorb statt Knöpfen mit Text.
