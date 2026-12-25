@@ -3,6 +3,7 @@
 // Löschen, Sammel-Ausleihe (Ausleihen / Zurückgeben) und Vormerken für Projekte.
 // Die Auswahl bleibt beim Reiterwechsel erhalten (Merker außerhalb von render).
 // Seit 1.6.0: Geteiltes Material anderer Gruppen (zum Beispiel der Bollerwagen von FFF) steht mit „von …“ in der Liste.
+// Seit 1.6.1: Zeile „Bollerwagen“ unter den drei Knöpfen (js/views/material-bollerwagen.js).
 
 import { el, leeren } from '../ui/dom.js';
 import { api } from '../api.js';
@@ -22,10 +23,14 @@ import {
   ausgeliehenProjekt, herkunftText, nachHerkunft, fremdMarkieren, nurEigene, gruppenName, beiWem
 } from './material-rechnen.js';
 import { standText } from './todos-rechnen.js';
+import { baueBollerwagen } from './material-bollerwagen.js';
 import { istFalsch, istWahr, SCHEMA } from '../schema.js';
 
 // Bleibt beim Reiterwechsel erhalten. Neue Anmeldung (anderes Token) = leer.
 let merk = { token: '', modus: null, gewaehlt: {} };
+
+const OHNE_KAT = 'Ohne Kategorie';
+function katVon(z) { return String(z.kategorie || '').trim() || OHNE_KAT; }
 
 const OK_TEXT = { mitgenommen: 'Ausbuchen', zurueck: 'Zurückbuchen', vormerken: 'Vormerken' };
 const HINWEIS = {
@@ -62,7 +67,7 @@ export async function render(container, ctx) {
 
   const neuKnopf = el('button', {
     class: 'knopf', type: 'button', text: '+ Neu',
-    onclick: function () { offenId = null; formZeigen(null); }
+    onclick: function () { offenId = null; boller.zu(); formZeigen(null); }
   });
   const normal = el('div', { class: 'knopf-reihe' },
     el('button', {
@@ -92,10 +97,20 @@ export async function render(container, ctx) {
     )
   );
 
+  const boller = baueBollerwagen({
+    ctx: ctx,
+    daten: function () { return daten; },
+    mitStand: function (m) { return mitStand(m); },
+    gruppeVon: function (gid) { return gruppeVon(gid); },
+    beimOeffnen: function () { offenId = null; formOffen = false; },
+    geladen: function () { if (daten.material.length) zeichne(); },
+    ausleihen: function (items) { buchenFenster('mitgenommen', items); }
+  });
+
   container.append(el('div', { class: 'seite' },
     el('div', { class: 'kopfzeile' }, el('h1', { text: 'Material' }), neuKnopf),
     normal,
-    // Hier kommt später die Zeile „Bollerwagen“ hin (Etappe 15): unter die drei Knöpfe, über die Suche
+    boller.zeile,   // Bollerwagen (Etappe 15): unter den drei Knöpfen, über der Suche
     hinweis,
     filter.zeile,
     filter.kasten,
@@ -117,6 +132,7 @@ export async function render(container, ctx) {
 
   function modusAnzeige() {
     normal.hidden = !!modus;
+    boller.zeile.classList.toggle('versteckt', !!modus);
     hinweis.hidden = !modus;
     leiste.hidden = !modus;
     neuKnopf.disabled = !!modus;
@@ -125,6 +141,7 @@ export async function render(container, ctx) {
   }
 
   function modusSetzen(art) {
+    boller.zu();
     modus = art;
     gewaehlt = {};
     offenId = null;
@@ -211,10 +228,14 @@ export async function render(container, ctx) {
       items = nachHerkunft(items, ausgeliehenProjekt(daten.ausleihe), titelMap());
       if (!items.length) return;
     }
+    buchenFenster(modus, items);
+  }
+
+  function buchenFenster(art, items) {
     zeigeBuchenDialog({
       ctx: ctx,
       token: s.token,
-      art: modus,
+      art: art,
       items: items,
       personen: personenAus(daten.ausleihe),
       projekte: offeneProjekte(),
@@ -425,12 +446,13 @@ export async function render(container, ctx) {
     stat.hidden = modus === 'zurueck';   // gilt beim Zurückgeben nicht
     filter.aktualisieren();
     const stand = staende();
+    boller.aktualisieren();
     const q = suche.value.trim().toLowerCase();
     const k = kat.value;
     const o = ortWahl.value;
     const st = stat.value;
 
-    const zeilen = daten.material.map(function (m) {
+    let zeilen = daten.material.map(function (m) {
       return mitStand(m, stand);
     }).filter(function (z) {
       if (modus === 'zurueck') {
@@ -448,9 +470,18 @@ export async function render(container, ctx) {
         .join(' ').toLowerCase().indexOf(q) >= 0;
     });
 
+    // Nach Kategorie (mit Überschrift, „Ohne Kategorie“ zuletzt), darin nach Name
     zeilen.sort(function (a, b) {
+      const ka = katVon(a), kb = katVon(b);
+      if (ka !== kb) {
+        if (ka === OHNE_KAT) return 1;
+        if (kb === OHNE_KAT) return -1;
+        return ka.localeCompare(kb, 'de');
+      }
       return String(a.name).localeCompare(String(b.name), 'de');
     });
+
+    zeilen = boller.sortieren(zeilen);   // Teile des Bollerwagens eingerückt darunter
 
     const auswahl = modus ? {
       gewaehlt: function (z) { return !!gewaehlt[z.id]; },
@@ -472,7 +503,7 @@ export async function render(container, ctx) {
           label: 'Name',
           wert: nameText
         },
-        { name: 'kategorie', label: 'Kategorie' },
+        { name: 'unterkategorie', label: 'Unterkategorie' },
         { name: 'ort', label: 'Ort' },
         { name: '_art', label: 'Art', wert: function (z) { return z._verbrauch ? 'Verbrauch' : 'Fest'; } },
         { name: 'anzahl', label: 'Anzahl', zahl: true },
@@ -495,7 +526,7 @@ export async function render(container, ctx) {
         return {
           titel: nameText(z),
           zeilen: [
-            [z.kategorie, z.ort, z._verbrauch ? 'Verbrauch' : ''].filter(Boolean).join(' · '),
+            [z.unterkategorie, z.ort, z._verbrauch ? 'Verbrauch' : ''].filter(Boolean).join(' · '),
             mengen,
             !z._verbrauch && z._draussen > 0 ? 'Draußen: ' + z._draussen + einheit : ''
           ]
@@ -503,11 +534,14 @@ export async function render(container, ctx) {
       },
       function (z) {
         formOffen = false;
+        boller.zu();
         offenId = z.id;
         detailZeigen(z.id, true);
       },
       leerText,
-      auswahl
+      auswahl,
+      null,
+      katVon
     );
   }
 

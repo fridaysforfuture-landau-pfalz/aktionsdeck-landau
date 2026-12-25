@@ -1610,6 +1610,45 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 @media (max-width: 599px) {
   .knopf-reihe .knopf { padding: 0 2px; font-size: 14px; }
 }
+/* Zwischenüberschriften in Listen (js/ui/table.js, Material nach Kategorie, seit 1.6.1) */
+.tabelle tr.listen-gruppe th {
+  padding: 16px 8px 6px;
+  border-bottom: 2px solid var(--rand);
+  background: var(--flaeche);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  text-align: left;
+}
+.tabelle tbody tr.listen-gruppe:first-child th { padding-top: 6px; }
+h2.listen-gruppe { margin: 16px 0 6px; font-size: 17px; }
+h2.listen-gruppe:first-child { margin-top: 0; }
+
+/* Zubehör eingerückt unter dem Hauptteil */
+.tabelle tr.unter td:first-child:not(.auswahl-spalte), .tabelle tr.unter .auswahl-spalte + td { padding-left: 32px; }
+.listenkarte.unter { margin-left: 20px; }
+
+/* Bollerwagen im Material (js/views/material-bollerwagen.js, seit 1.6.1) */
+.boller-zeile {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--rand);
+  border-left: 4px solid var(--gruppe);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+}
+.boller-zeile[hidden], .boller-zeile.versteckt { display: none; }
+.boller-symbol { font-size: 20px; }
+.boller-text { flex: 1 1 12em; font-weight: 600; }
+.boller-liste { list-style: none; margin: 12px 0 0; padding: 0; }
+.boller-teil { padding: 10px 0; border-bottom: 1px solid var(--rand); }
+.boller-teil p { margin: 4px 0 0; }
+.boller-teil-kopf { display: flex; justify-content: space-between; gap: 12px; }
+.boller-ok { font-weight: 600; }
 .buch-kopf {
   display: grid;
   gap: 14px;
