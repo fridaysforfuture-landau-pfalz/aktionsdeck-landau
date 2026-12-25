@@ -142,14 +142,18 @@ function resteAusblenden(echt) {
 // Verbrauchsmaterial und Material, das es nicht mehr gibt: ab der Buchung selbst.
 function ausleiheFertig(zeilen, material, grenze) {
   var typ = {};
-  material.forEach(function (m) { typ[m.gruppe_id + '|' + m.id] = bTyp(m); });
+  material.forEach(function (m) {
+    typ[m.gruppe_id + '|' + m.id] = bTyp(m);
+    // Seit 1.6.0: geteiltes Material (Bollerwagen) leihen auch andere Gruppen aus, ihre Buchungen tragen ihre eigene gruppe_id
+    if (truthy(m.geteilt)) typ['*|' + m.id] = bTyp(m);
+  });
   var offen = {};
   var fertig = [];
   zeilen.forEach(function (z) {
     var am = String(z.erstellt_am || '');
     var alt = am !== '' && am < grenze;
     var mat = z.gruppe_id + '|' + z.material_id;
-    if (typ[mat] !== 'fest' || truthy(z.geloescht)) {
+    if ((typ[mat] || typ['*|' + z.material_id]) !== 'fest' || truthy(z.geloescht)) {
       if (alt) fertig.push(z);
       return;
     }

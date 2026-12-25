@@ -4,12 +4,13 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.5.11** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.6.0** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: keine. **Etappe 18 „Optimierung des Layouts“** ist fertig (1.5.0 bis 1.5.11), Festlegungen in 4.12.
+- Laufende Etappe: **15 „Bollerwagen“** (wieder aufgenommen 25.12.2026), Plan in `docs/PLAN-ETAPPE-15.md`. 15.0 „Gemeinsames Material“ gebaut mit 1.6.0 (Pull Request #99).
+- Nächster Schritt: Die Person legt die Spalte `Material.geteilt` an, spielt das Skript ein und prüft 15.0. Danach 15.1 (Bereich „Bollerwagen“).
+- Vorher: **Etappe 18 „Optimierung des Layouts“** ist fertig (1.5.0 bis 1.5.11), Festlegungen in 4.12.
   **Etappe 17 „Sicherheit und Datenschutz“** ist fertig (1.4.0 bis 1.4.4), Etappe 16 (Mobi mit Unterreitern und Karte) auch (1.3.0 bis 1.3.7).
-  Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
 - 17.6 wird vorerst nicht gebaut (Entscheidung der Person, 24.12.2026).
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
@@ -258,6 +259,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
 - Etappe 12 „Prüfung und Qualität“ ist fertig (0.33.16 bis 1.0.0, 28. und 29.10.2026). **Version 1.0.0** ist die erste fertige Version.
 - Etappe 13 „Gruppen eröffnen sich selbst“ ist fertig (1.1.0 bis 1.1.2, 01.11.2026): Antrag auf der Startseite, Freischalten im Sheet-Menü, Hinweis für Admins. Die Person prüft noch 13.3 im echten Sheet.
 - Etappe 14 „Zeitplan pro Projekt“ ist fertig (1.2.0 bis 1.2.2, 06. und 07.11.2026): Teil „Zeitplan“ im Projekt, Bearbeiten und Abhaken daraus, Drucken quer. Sheet unverändert. Die Person prüft noch 14.3.
+- Etappe 15 „Bollerwagen“ läuft (Plan `docs/PLAN-ETAPPE-15.md`): 15.0 (1.6.0) geteiltes Material für alle Gruppen, neue Spalte `Material.geteilt`.
   Berichte zu Sicherheit, Geschwindigkeit, Ungenutztem, Barrierefreiheit und CSS liegen nur in den Projektdateien im Chat (`pruefung/`), nicht im Repo.
 - Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“ ist fertig (1.3.0 bis 1.3.7, 20. bis 24.12.2026). `Schema.gs` und `Werkzeuge.gs` mit
   `Karte_Orte` und `Karte_Runden` hat die Person eingespielt. Für FFF stehen 42 Orte im Sheet (2 davon pausiert). Auf einem echten Handy prüft die Person.
@@ -354,6 +356,11 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   Fehlercodes: ungueltig, zuwenig, nicht_gefunden, beschaeftigt. Ausleihe wird nur angehängt, nur über `buchen`.
 - Filter: Suche, dahinter der Trichter (seit 1.5.4) mit Kategorie, Ort und Status (ohne Wahl: nur aktives Material; beim Zurückgeben gilt der Status nicht). Darüber eine Reihe
   Ausleihen, Zurückgeben, Vormerken. **Bollerwagen (Etappe 15):** bekommt eine eigene Zeile unter diesen drei Knöpfen und über der Suche (Wunsch der Person, 25.12.2026). Kategorie und Ort bieten alle Werte an, die im Material der Gruppe stehen.
+- **Geteiltes Material** (seit 1.6.0, Etappe 15): `Material.geteilt = TRUE` (Haken „Für alle Gruppen“ im Formular, ohne Wert aus) zeigt das Material in allen Gruppen
+  mit „von <Gruppe>“. Lesen nur mit `listMehrere` und `mitGeteilt: true` (`geteiltFremd` in `Daten.gs`): andere Gruppen bekommen nur geteiltes Material und dessen Ausleihen.
+  `buchen` nimmt eigenes oder geteiltes Material (`bMaterialFinden`); der Bestand zählt die Ausleihen **aller** Gruppen, zurückgeben nur, was die eigene Gruppe hat.
+  Ändern und Löschen nur die Besitzer-Gruppe. In der App: Zeilen anderer Gruppen haben `_fremd` (`fremdMarkieren`), `ausgeliehenProjekt` zählt nur eigene,
+  `mitVerfuegbar(m, alle, eigen)` setzt `_eigenDraussen`; Details zeigen „Gerade bei“ (`beiWem`). Start (Für dich) und Jahresübersicht zählen nur eigene Ausleihen.
 - Vormerken: Zeile in Projekt_Material, senkt die Verfügbarkeit nie. „Auch vorgemerkt für …“ nennt nur aktive Projekte.
 - Foto-Upload: Browser verkleinert auf 1000 px, Skript prüft JPEG, speichert in `FOTO_ORDNER_<gruppe_id>`.
 
@@ -550,7 +557,7 @@ Ziel der Person (25.12.2026): Alle Funktionen bleiben, aber es sind weniger Knö
 ## 6. Dateiübersicht
 
 - Hauptordner: `index.html`, `404.html` (Fehlerseite von GitHub Pages, seit 0.34.10), `manifest.webmanifest`, `sw.js`, `README.md`, `LICENSE`, `CLAUDE.md` (zeigt nur hierher).
-- `docs/`: `STAND.md` (diese Datei); während einer Etappe ihr Plan.
+- `docs/`: `STAND.md` (diese Datei); während einer Etappe ihr Plan (jetzt `PLAN-ETAPPE-15.md`).
 - `icons/`: `icon.svg` (Favicon, Ladebildschirm), `icon-192.png`, `icon-512.png`, `icon-maskable.svg`, `icon-maskable-192.png`, `icon-maskable-512.png` (vollflächig für Android, seit 0.34.9), `apple-touch-icon.png` (iPhone, vollflächig), `logo.svg`, `vorschau.png` (Bild der Link-Vorschau, 1200 x 630, seit 1.1.4), `gruppen/`.
 - `css/`: `base.css` (alle Farb-Variablen, hell und dunkel), `layout.css` (Gerüst), `components.css` (alle übrigen Regeln, nach Themen).
 - `apps-script/`: Code.gs, Auth.gs, Daten.gs, Schema.gs, Util.gs, Ausleihe.gs, Upload.gs, Aufraeumen.gs, Termine.gs, Mobi.gs, Protokoll.gs,
@@ -574,7 +581,7 @@ Ziel der Person (25.12.2026): Alle Funktionen bleiben, aber es sind weniger Knö
 
 ## 7. Pläne
 
-- **Jetzt:** keine laufende Etappe. Offen bleibt Etappe 15 Bollerwagen (#99).
+- **Jetzt:** Etappe 15 „Bollerwagen“ (`docs/PLAN-ETAPPE-15.md`, Pull Request #99).
   Ideen sammelt die Person. Jede neue Etappe beginnt mit einem Plan mit Rückfragen
   (`docs/PLAN-ETAPPE-<n>.md`), dann Schritt für Schritt je ein Pull Request; nach jedem Schritt prüft die Person am Handy und am PC.
 - **Mögliche Aufgaben nach 1.0** (aus Etappe 12, Einzelheiten in 3.2): Schriftgrößen in `rem`, gemeinsamer Baustein für ähnliche Listen,
@@ -642,6 +649,8 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 18.8 (1.5.9): Handy: „Mehr“ öffnet ein Popup mit den übrigen Reitern. PC: Name, Abmelden, Darstellung hinter dem Namen, alle Reiter sichtbar.
   - 18.9 (1.5.10): Wischen am Handy wechselt den Reiter, Hinweis „Neue Version da“ am Handy über die ganze Breite.
   - Abschluss (1.5.11): Plan eingearbeitet (4.12) und gelöscht.
+- **Etappe 15** (Pull Request #99, gebaut 27.11.2026, wieder aufgenommen 25.12.2026 mit 1.6.0): Bollerwagen.
+  - 15.0 (1.6.0): Geteiltes Material für alle Gruppen (Spalte `Material.geteilt`, Skript `Daten.gs`, `Ausleihe.gs`, `Schema.gs`).
 
 ---
 
