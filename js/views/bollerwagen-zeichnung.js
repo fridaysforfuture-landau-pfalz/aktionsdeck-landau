@@ -2,7 +2,8 @@
 // Vereinfachte Zeichnungen (SVG) für die Aufbau-Anleitung des Bollerwagens (Etappe 15, seit 1.6.2).
 // Steckplan (zeichnung): Alle Teile haben einen festen Platz. Jeder Schritt zeigt, was schon steckt, und hebt
 // hervor, was dazukommt (grün) oder abgezogen wird (rot gestrichelt).
-// Eigene Bilder (eigenesBild, seit 1.6.4): beladener Wagen, Schalter an/aus, Regler, Pfeifen.
+// Eigene Bilder (eigenesBild, seit 1.6.4): Wagen leer und beladen, Klemmen, Schalter an/aus, Regler, Mischpult, Test, Pfeifen.
+// Kabelfarben: Plus rot, Minus blau, Strom orange, Ton lila.
 // Farben nur über Klassen (css/components.css, „bz-…“), damit es hell und dunkel passt.
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -108,27 +109,101 @@ function lautsprecher(x, y, b, h, text) {
   return g;
 }
 
-// Beladener Wagen aus Holz: Box, Akku, Box (bei einer Box: Box, Akku), das Mischpult liegt auf dem Akku
-function wagen(alle) {
+function wagenRad(x, y, r) {
+  const d = Math.round(r * 0.7);
+  return s('g', { class: 'bz-rad' },
+    s('circle', { cx: x, cy: y, r: r }),
+    s('path', { d: 'M' + (x - r) + ' ' + y + ' h' + 2 * r + ' M' + x + ' ' + (y - r) + ' v' + 2 * r +
+      ' M' + (x - d) + ' ' + (y - d) + ' l' + 2 * d + ' ' + 2 * d + ' M' + (x + d) + ' ' + (y - d) + ' l-' + 2 * d + ' ' + 2 * d }),
+    s('circle', { cx: x, cy: y, r: 6 }));
+}
+
+// Leerer Wagen aus Holz, schräg von oben: So sind alle vier Wände zu sehen
+function wagenLeer() {
+  const g = s('g', null, s('path', { d: 'M340 150 L378 66 M364 59 L392 73', class: 'bz-griff' }),
+    wagenRad(142, 176, 20), wagenRad(310, 176, 20),
+    s('path', { d: 'M52 122 L112 62 H344 L284 122 Z', class: 'bz-innen' }));
+  // hinten, links, rechts, vorne: je drei Bretter
+  [0, 1, 2].forEach(function (i) {
+    const y = i * 20;
+    g.append(s('rect', { x: 112, y: 62 + y, width: 232, height: 19, rx: 2, class: 'bz-holz' }));
+  });
+  [0, 1, 2].forEach(function (i) {
+    const y = i * 20;
+    g.append(s('path', { d: 'M52 ' + (122 + y) + ' L112 ' + (62 + y) + ' v19 L52 ' + (141 + y) + ' Z', class: 'bz-holz' }));
+  });
+  [0, 1, 2].forEach(function (i) {
+    const y = i * 20;
+    g.append(s('path', { d: 'M284 ' + (122 + y) + ' L344 ' + (62 + y) + ' v19 L284 ' + (141 + y) + ' Z', class: 'bz-holz' }));
+  });
+  [0, 1, 2].forEach(function (i) {
+    g.append(s('rect', { x: 52, y: 122 + i * 20, width: 232, height: 19, rx: 2, class: 'bz-holz' }));
+  });
+  [58, 161, 264].forEach(function (x) { g.append(s('rect', { x: x, y: 117, width: 14, height: 70, rx: 2, class: 'bz-holz' })); });
+  g.append(wagenRad(100, 212, 26), wagenRad(236, 212, 26));
+  return rahmen('leerer Bollerwagen mit allen vier Wänden', g);
+}
+
+// Beladener Wagen aus Holz: Box, Akku, Box (bei einer Box: Box, Akku). mitPult: Mischpult liegt auf dem Konverter
+function wagen(alle, mitPult) {
   const zwei = alle.indexOf('box2') >= 0;
-  const pult = alle.indexOf('mischpult') >= 0;
   const g = s('g', null, s('path', { d: 'M322 186 L368 92 M354 85 L382 99', class: 'bz-griff' }));
   if (zwei) {
     g.append(lautsprecher(80, 44, 74, 110, 'Box'), kiste(160, 106, 76, 48, 'Akku'), lautsprecher(242, 44, 74, 110, 'Box'));
-    if (pult) g.append(kiste(160, 66, 76, 34, 'Mischpult'));
+    if (mitPult) {
+      const pult = kiste(160, 48, 76, 28, 'Mischpult');
+      pult.setAttribute('class', 'bz-teil neu');
+      g.append(kiste(160, 78, 76, 26, 'Konverter'), pult);
+    }
   } else {
     g.append(lautsprecher(100, 44, 82, 110, 'Box'), kiste(200, 106, 90, 48, 'Akku'));
   }
   // Seitenwand aus drei Brettern mit Pfosten
   [150, 168, 186].forEach(function (y) { g.append(s('rect', { x: 72, y: y, width: 252, height: 16, rx: 2, class: 'bz-holz' })); });
   [84, 191, 298].forEach(function (x) { g.append(s('rect', { x: x, y: 146, width: 14, height: 60, rx: 2, class: 'bz-holz' })); });
-  [122, 274].forEach(function (x) {
-    g.append(s('g', { class: 'bz-rad' },
-      s('circle', { cx: x, cy: 222, r: 26 }),
-      s('path', { d: 'M' + (x - 26) + ' 222 h52 M' + x + ' 196 v52 M' + (x - 18) + ' 204 l36 36 M' + (x + 18) + ' 204 l-36 36' }),
-      s('circle', { cx: x, cy: 222, r: 6 })));
-  });
-  return rahmen('Bollerwagen, beladen mit ' + (zwei ? 'Box, Akku, Box' : 'Box und Akku') + (pult ? ' und Mischpult' : ''), g);
+  g.append(wagenRad(122, 222, 26), wagenRad(274, 222, 26));
+  return rahmen('Bollerwagen, beladen mit ' + (zwei ? 'Box, Akku, Box' : 'Box und Akku') + (mitPult ? ' und Mischpult' : ''), g);
+}
+
+// Konverter und Akku mit dem roten (Plus) und dem blauen Kabel (Minus).
+// stand: 'konverter' (Klemmen am Konverter), 'liegt' (Konverter auf dem Akku), 'plus', 'minus' (am Akku angeklemmt)
+function klemmen(stand) {
+  const akku = stand !== 'konverter';
+  const plusAn = stand === 'plus' || stand === 'minus';
+  const minusAn = stand === 'minus';
+  const y = akku ? 62 : 84;   // Oberkante des Konverters
+  const g = s('g', null);
+  if (akku) {
+    g.append(s('g', { class: 'bz-teil' }, s('rect', { x: 60, y: 148, width: 280, height: 104, rx: 8 })),
+      s('text', { x: 200, y: 214, class: 'bz-gross' }, 'Akku'),
+      s('text', { x: 88, y: 186, class: 'bz-gross bz-plus' }, '+'), s('text', { x: 312, y: 186, class: 'bz-gross bz-minus' }, '−'),
+      s('g', { class: 'bz-klemme plus' }, s('rect', { x: 76, y: 132, width: 24, height: 16 })),
+      s('g', { class: 'bz-klemme minus' }, s('rect', { x: 300, y: 132, width: 24, height: 16 })));
+  }
+  g.append(s('g', { class: 'bz-teil' + (stand === 'liegt' ? ' neu' : '') }, s('rect', { x: 125, y: y, width: 150, height: 84, rx: 8 })),
+    s('text', { x: 200, y: y + 34, class: 'bz-gross' }, 'Konverter'),
+    s('text', { x: 158, y: y + 66, class: 'bz-gross bz-plus' }, '+'), s('text', { x: 242, y: y + 66, class: 'bz-gross bz-minus' }, '−'));
+  function seite(art, links, an) {
+    const x = function (v) { return links ? v : 400 - v; };
+    const k = s('g', { class: 'bz-klemme ' + art });
+    // Kabel vom Konverter zum Pol am Akku oder lose daneben
+    k.append(s('path', { d: 'M' + x(125) + ' ' + (y + 60) + (an ? ' C' + x(96) + ' ' + (y + 60) + ' ' + x(60) + ' 60 ' + x(88) + ' 126' : ' C' + x(80) + ' ' + (y + 60) + ' ' + x(90) + ' ' + (y - 10) + ' ' + x(34) + ' ' + (y - 6)), class: 'bz-' + art }));
+    k.append(s('circle', { cx: x(125), cy: y + 60, r: 9 }));
+    if (an) k.append(s('rect', { x: x(88) - 9, y: 110, width: 18, height: 26, rx: 4 }));
+    else k.append(s('path', { d: 'M' + x(34) + ' ' + (y - 6) + ' L' + x(14) + ' ' + (y - 16) + ' M' + x(34) + ' ' + (y - 6) + ' L' + x(14) + ' ' + (y + 6), class: 'bz-' + art }));
+    if (stand === 'konverter') k.append(s('circle', { cx: x(125), cy: y + 60, r: 18, class: 'bz-ziel' }));
+    if (stand === art) k.append(s('circle', { cx: x(88), cy: 126, r: 26, class: 'bz-ziel' }));
+    return k;
+  }
+  g.append(seite('plus', true, plusAn), seite('minus', false, minusAn));
+  if (stand === 'liegt') g.append(s('path', { d: 'M200 10 V44 M186 31 L200 46 L214 31', class: 'bz-pfeil' }));
+  const wort = {
+    konverter: 'rotes Kabel an Plus und blaues Kabel an Minus vom Konverter',
+    liegt: 'Konverter liegt auf dem Akku',
+    plus: 'rotes Kabel am Pluspol vom Akku',
+    minus: 'blaues Kabel am Minuspol vom Akku'
+  };
+  return rahmen(wort[stand], g);
 }
 
 // Kleines Bild für den Knopf „Bollerwagen“ im Material
@@ -174,6 +249,35 @@ function regler(leise) {
     s('text', { x: 284, y: 214, class: 'bz-gross' }, '10'));
 }
 
+// Mischpult: je Quelle ein Schieber
+function pult(namen) {
+  const b = 320 / namen.length;
+  return rahmen('Mischpult, Regler für ' + namen.join(', '),
+    s('g', { class: 'bz-teil' }, s('rect', { x: 28, y: 20, width: 344, height: 230, rx: 12 })),
+    ...namen.map(function (name, i) {
+      const x = 40 + b * i + b / 2;
+      const y = [92, 122, 82][i % 3];
+      return s('g', null,
+        s('path', { d: 'M' + x + ' 48 V188', class: 'bz-schiene' }),
+        s('rect', { x: x - 24, y: y, width: 48, height: 26, rx: 5, class: 'bz-griffel' }),
+        s('text', { x: x, y: 228, class: 'bz-gross' }, name));
+    }));
+}
+
+// Kommt aus der Box, was in Mikro und Handy hineingeht?
+function test() {
+  return rahmen('Mikro und Handy testen',
+    lautsprecher(270, 66, 90, 140, 'Box'),
+    s('g', { class: 'bz-mikro' }, s('path', { d: 'M64 64 V112' }), s('circle', { cx: 64, cy: 48, r: 17 })),
+    s('text', { x: 64, y: 140, class: 'bz-gross' }, 'Mikro'),
+    s('g', { class: 'bz-teil' }, s('rect', { x: 44, y: 160, width: 40, height: 64, rx: 6 })),
+    s('path', { d: 'M58 204 V178 L72 174 V200', class: 'bz-note' }), s('circle', { cx: 55, cy: 205, r: 5, class: 'bz-notenkopf' }), s('circle', { cx: 69, cy: 201, r: 5, class: 'bz-notenkopf' }),
+    s('text', { x: 64, y: 250, class: 'bz-gross' }, 'Handy'),
+    s('path', { d: 'M112 82 L238 118 M220 100 L240 119 L214 127', class: 'bz-pfeil' }),
+    s('path', { d: 'M112 194 L238 158 M214 149 L240 157 L220 176', class: 'bz-pfeil' }),
+    s('g', { class: 'bz-wellen' }, s('path', { d: 'M370 120 q10 18 0 36' }), s('path', { d: 'M380 110 q16 28 0 56' })));
+}
+
 // Rückkopplung: Mikro nicht vor die Box
 function pfeifen() {
   function mikro(x) {
@@ -194,9 +298,12 @@ export function eigenesBild(text, alle) {
   const m = String(text || '').trim().match(/^(\S+)\s*(.*)$/);
   if (!m) return null;
   const art = m[1].toLowerCase();
-  const namen = m[2].split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2);
-  if (art === 'wagen') return wagen(alle);
-  if ((art === 'an' || art === 'aus') && namen.length) return schalter(namen, art === 'an');
+  const namen = m[2].split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3);
+  if (art === 'wagen') return m[2] === 'leer' ? wagenLeer() : wagen(alle, m[2] === 'mischpult');
+  if (art === 'klemmen' && ['konverter', 'liegt', 'plus', 'minus'].indexOf(m[2]) >= 0) return klemmen(m[2]);
+  if (art === 'pult' && namen.length) return pult(namen);
+  if (art === 'test') return test();
+  if ((art === 'an' || art === 'aus') && namen.length) return schalter(namen.slice(0, 2), art === 'an');
   if (art === 'leise' || art === 'lauter') return regler(art === 'leise');
   if (art === 'pfeifen') return pfeifen();
   return null;

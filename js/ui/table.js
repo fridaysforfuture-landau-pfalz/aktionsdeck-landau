@@ -1,14 +1,14 @@
 // js/ui/table.js
 // Zeigt eine Liste: Tabelle am PC, Karten am Handy (CSS schaltet um).
-// spalten: [{ name, label, wert?: function(zeile), zahl?: true }]
-// karte:   function(zeile) -> { titel, zeilen: [text, ...] }
+// spalten: [{ name, label, wert?: function(zeile), zahl?: true, klasse?: function(zeile) }]
+// karte:   function(zeile) -> { titel, zeilen: [text oder { text, klasse }, ...] }
 // onKlick: function(zeile) oder null
 // auswahl (optional): { gewaehlt(z), erlaubt(z), umschalten(z, wert) } -> Checkboxen, Klick wählt aus
 // haken (optional):   { gewaehlt(z), umschalten(z, wert) } -> Kästchen "erledigt", Klick auf die Zeile öffnet weiter das Detail
 // gruppe (optional):  function(zeile) -> Text der Überschrift. Ändert er sich von einer Zeile zur nächsten,
 //                     steht davor eine Zwischenüberschrift (seit 1.6.1, Material nach Kategorie). Die Zeilen
 //                     müssen dafür schon passend sortiert sein.
-// zeile._unter = true: Zeile eingerückt zeigen (Zubehör unter dem Hauptteil, seit 1.6.1)
+// zeile._unter = true: Zeile eingerückt zeigen (Teile auf der Seite „Demo-Bollerwagen“)
 
 import { el, leeren } from './dom.js';
 
@@ -102,7 +102,7 @@ export function zeigeListe(container, zeilen, spalten, karte, onKlick, leerText,
     const zellen = spalten.map(function (sp) {
       const w = sp.wert ? sp.wert(z) : z[sp.name];
       return el('td', {
-        class: sp.zahl ? 'zahl' : '',
+        class: (sp.zahl ? 'zahl' : '') + (sp.klasse ? ' ' + sp.klasse(z) : ''),
         text: w === null || w === undefined ? '' : String(w)
       });
     });
@@ -117,7 +117,7 @@ export function zeigeListe(container, zeilen, spalten, karte, onKlick, leerText,
     const text = el('div', { class: 'karten-text' },
       el('strong', { text: k.titel }),
       ...k.zeilen.filter(Boolean).map(function (t) {
-        return el('p', { class: 'leise', text: t });
+        return typeof t === 'string' ? el('p', { class: 'leise', text: t }) : el('p', { class: t.klasse, text: t.text });
       })
     );
     let kk;

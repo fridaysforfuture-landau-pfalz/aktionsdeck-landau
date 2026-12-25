@@ -3,7 +3,7 @@
 // Löschen, Sammel-Ausleihe (Ausleihen / Zurückgeben) und Vormerken für Projekte.
 // Die Auswahl bleibt beim Reiterwechsel erhalten (Merker außerhalb von render).
 // Seit 1.6.0: Geteiltes Material anderer Gruppen (zum Beispiel der Bollerwagen von FFF) steht mit „von …“ in der Liste.
-// Seit 1.6.1: Zeile „Bollerwagen“ unter den drei Knöpfen (js/views/material-bollerwagen.js).
+// Seit 1.6.1: Knopf „Bollerwagen“ unter den drei Knöpfen, seit 1.6.5 mit eigener Seite (js/views/material-bollerwagen.js).
 
 import { el, leeren } from '../ui/dom.js';
 import { api } from '../api.js';
@@ -67,7 +67,7 @@ export async function render(container, ctx) {
 
   const neuKnopf = el('button', {
     class: 'knopf', type: 'button', text: '+ Neu',
-    onclick: function () { offenId = null; boller.zu(); formZeigen(null); }
+    onclick: function () { offenId = null; formZeigen(null); }
   });
   const normal = el('div', { class: 'knopf-reihe' },
     el('button', {
@@ -97,20 +97,24 @@ export async function render(container, ctx) {
     )
   );
 
+  // Eigene Seite „Demo-Bollerwagen“ (#/g/<gruppe>/material/bollerwagen, seit 1.6.5), sonst nur der Knopf dorthin
+  const aufBoller = ctx.unter === 'bollerwagen';
+  if (aufBoller) { modus = null; gewaehlt = {}; }
   const boller = baueBollerwagen({
-    ctx: ctx,
+    basis: '#/g/' + encodeURIComponent(s.kurzname) + '/material',
+    status: aufBoller ? status : null,
     daten: function () { return daten; },
     mitStand: function (m) { return mitStand(m); },
     gruppeVon: function (gid) { return gruppeVon(gid); },
-    beimOeffnen: function () { offenId = null; formOffen = false; },
-    geladen: function () { if (daten.material.length) zeichne(); },
-    ausleihen: function (items) { buchenFenster('mitgenommen', items); }
+    geladen: function () { if (daten.material.length) zeigen(daten, letztesMeta); else boller.zeichne(); },
+    ausleihen: function (items) { buchenFenster('mitgenommen', items); },
+    oeffnen: function (id) { formOffen = false; offenId = id; detailZeigen(id, true); }
   });
 
-  container.append(el('div', { class: 'seite' },
+  container.append(aufBoller ? boller.seite : el('div', { class: 'seite' },
     el('div', { class: 'kopfzeile' }, el('h1', { text: 'Material' }), neuKnopf),
     normal,
-    boller.zeile,   // Bollerwagen (Etappe 15): unter den drei Knöpfen, über der Suche
+    boller.zeile,   // Knopf „Bollerwagen“ (Etappe 15): unter den drei Knöpfen, über der Suche
     hinweis,
     filter.zeile,
     filter.kasten,
@@ -141,7 +145,6 @@ export async function render(container, ctx) {
   }
 
   function modusSetzen(art) {
-    boller.zu();
     modus = art;
     gewaehlt = {};
     offenId = null;
@@ -160,7 +163,13 @@ export async function render(container, ctx) {
 
   // Vom Detail aus: dieses Material gleich auswählen
   function startMitMaterial(art, m) {
-    modusSetzen(art);
+    if (aufBoller && auswaehlbar(mitStand(m), art)) {
+      // Auf der Bollerwagen-Seite gibt es keine Auswahl: gleich das Fenster für dieses eine Teil
+      if (art === 'vormerken') zeigeVormerkDialog({ ctx: ctx, token: s.token, items: [mitStand(m)], onFertig: fertig });
+      else buchenFenster(art, art === 'zurueck' ? nachHerkunft([mitStand(m)], ausgeliehenProjekt(daten.ausleihe), titelMap()) : [mitStand(m)]);
+      return;
+    }
+    if (!aufBoller) modusSetzen(art);
     const z = mitStand(m);
     if (auswaehlbar(z, art)) {
       gewaehlt[m.id] = true;
@@ -446,13 +455,14 @@ export async function render(container, ctx) {
     stat.hidden = modus === 'zurueck';   // gilt beim Zurückgeben nicht
     filter.aktualisieren();
     const stand = staende();
-    boller.aktualisieren();
+    boller.zeichne();
+    if (aufBoller) return;
     const q = suche.value.trim().toLowerCase();
     const k = kat.value;
     const o = ortWahl.value;
     const st = stat.value;
 
-    let zeilen = daten.material.map(function (m) {
+    const zeilen = daten.material.map(function (m) {
       return mitStand(m, stand);
     }).filter(function (z) {
       if (modus === 'zurueck') {
@@ -480,8 +490,6 @@ export async function render(container, ctx) {
       }
       return String(a.name).localeCompare(String(b.name), 'de');
     });
-
-    zeilen = boller.sortieren(zeilen);   // Teile des Bollerwagens eingerückt darunter
 
     const auswahl = modus ? {
       gewaehlt: function (z) { return !!gewaehlt[z.id]; },
@@ -534,7 +542,6 @@ export async function render(container, ctx) {
       },
       function (z) {
         formOffen = false;
-        boller.zu();
         offenId = z.id;
         detailZeigen(z.id, true);
       },
@@ -545,7 +552,9 @@ export async function render(container, ctx) {
     );
   }
 
+  let letztesMeta = {};
   function zeigen(neu, meta) {
+    letztesMeta = meta;
     if (!neu.projekte) neu.projekte = [];
     daten = neu;
     kategorienAufbauen();
@@ -564,7 +573,7 @@ export async function render(container, ctx) {
     if (offenId && !formOffen) detailZeigen(offenId, false);
     status.className = 'leise';
     status.textContent = meta.aktuell
-      ? daten.material.length + ' Einträge · Stand ' + standText(meta.stand)
+      ? (aufBoller ? boller.stand() : daten.material.length + ' Einträge') + ' · Stand ' + standText(meta.stand)
       : 'Zwischengespeichert von ' + zeitText(meta.stand) + '. Aktualisiere …';
   }
 

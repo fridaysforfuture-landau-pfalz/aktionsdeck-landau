@@ -1,4 +1,4 @@
-# Aufbau-Anleitung für den Bollerwagen (seit 1.6.2, kurze Fassung mit mehr Bildern seit 1.6.4)
+# Aufbau-Anleitung für den Bollerwagen (seit 1.6.2, kurze Fassung mit mehr Bildern seit 1.6.4, Reihenfolge seit 1.6.5)
 #
 # So ist die Datei aufgebaut:
 # - Zeilen mit einem # und Leerzeichen am Anfang sind Hinweise für euch. Die App zeigt sie nicht.
@@ -13,68 +13,107 @@
 #        funk-box, mikro-box, handy-box, zweites-box
 #   "Weg: ton" zieht alle Tonkabel samt Mikros und Handy ab, "Weg: strom" alle Kabel mit Steckdosen-Strom.
 # - "Bild: …" zeigt statt des Steckplans ein eigenes Bild:
-#   wagen (beladen), aus Name, an Name (Schalter, mehrere Namen mit Komma), leise, lauter, pfeifen
+#   wagen leer, wagen (beladen), wagen mischpult (beladen, mit Konverter und Mischpult),
+#   klemmen konverter, klemmen liegt (Konverter auf dem Akku), klemmen plus, klemmen minus,
+#   aus Name, an Name (Schalter, zwei Namen mit Komma), leise, lauter, pult Name, Name, Name (Schieber), test, pfeifen
+#   "Neu:" und "Weg:" gehen auch dort. Der nächste Steckplan zeigt die Teile dann schon.
 # - "Foto: datei.jpg | Beschreibung" zeigt ein echtes Foto unter der Zeichnung. Mehrere Zeilen sind möglich.
+#   Fehlt die Datei noch, zeigt die App nur die Zeichnung. Zwei Namen sind schon eingetragen: klemme-rot.jpg, klemme-blau.jpg.
 #   Das Foto liegt im Ordner texte/bollerwagen/bilder/. Bitte keine Personen auf den Fotos, sie sind öffentlich.
 
 [Groß]
-## Einladen
+## Leerer Bollerwagen
+Bild: wagen leer
+Mit allen 4 Wänden, von Foodsharing.
+
+## Box, Akku, Box reinstellen
 Bild: wagen
-Mit dem Bollerwagen von Foodsharing.
+Neu: akku
+
+## Klemmen an den Konverter
+Bild: klemmen konverter
+Rot an Rot, Blau an Blau.
+Foto: klemme-rot.jpg | Rot an Rot
+Foto: klemme-blau.jpg | Blau an Blau
 
 ## Konverter aus?
 Bild: aus Konverter
 
-## Plus anklemmen
-Neu: akku, konverter, klemme-plus
+## Konverter auf den Akku legen
+Bild: klemmen liegt
+Neu: konverter
 
-## Minus anklemmen
+## Plus an den Akku
+Bild: klemmen plus
+Neu: klemme-plus
+Rotes Kabel
+
+## Minus an den Akku
+Bild: klemmen minus
 Neu: klemme-minus
+Blaues Kabel
 
-## Mehrfachsteckdose
+## Mehrfachsteckdose in den Konverter
 Neu: leiste, strom-leiste
 
-## Boxen und Mischpult aus?
-Bild: aus Boxen, Mischpult
+## Kaltgerätekabel in die Mehrfachsteckdose
+Neu: strom-box1, strom-box2
 
-## Boxen an den Strom
-Neu: box1, box2, strom-box1, strom-box2
+## Boxen aus?
+Bild: aus Boxen
 
-## Mischpult an den Strom
+## Kaltgerätekabel in die Boxen
+Neu: box1, box2
+
+## Mischpult in den Bollerwagen
+Bild: wagen mischpult
+
+## Mischpult aus?
+Bild: aus Mischpult
+
+## Kaltgerätekabel ans Mischpult
 Neu: mischpult, strom-mischpult
 
-## Mischpult an die Boxen
+## XLR-Kabel in die Boxen
 Neu: ton-box1, ton-box2
-2 XLR-Kabel
+2 Kabel vom Mischpult
 
 ## Funkmikro ins Mischpult
 Neu: funk, funk-mischpult
+Mit dem Adapter
 
 ## Kabelmikro (freiwillig)
 Neu: mikro, mikro-mischpult
 XLR-Kabel
 
-## Handy (freiwillig)
+## Kabel fürs Handy ins Mischpult
 Neu: handy, handy-mischpult
-Klinkenkabel
+Klinkenkabel, freiwillig
 
 ## Alles leise drehen
 Bild: leise
 
-## Konverter an
+## 1. Konverter an
 Bild: an Konverter
 
-## Mischpult an
+## 2. Mischpult an
 Bild: an Mischpult
 
-## Funkmikro an
+## 3. Funkmikro an
 Bild: an Funkmikro
 
-## Boxen an
+## 4. Boxen an
 Bild: an Boxen
 
-## Langsam lauter drehen
+## Lautstärke einstellen
 Bild: lauter
+Langsam lauter drehen.
+
+## Mischpult einstellen
+Bild: pult Mikro, Handy, Gesamt
+
+## Mikro und Handy testen
+Bild: test
 
 ## Pfeift es?
 Bild: pfeifen
@@ -106,55 +145,79 @@ Weg: klemme-minus
 Weg: klemme-plus
 
 ## Einladen und nachzählen
-Bild: wagen
+Bild: wagen mischpult
 Im Material zurückgeben.
 
 [Klein]
-## Einladen
+## Leerer Bollerwagen
+Bild: wagen leer
+Mit allen 4 Wänden, von Foodsharing.
+
+## Box, Akku, Box reinstellen
 Bild: wagen
-Mit dem Bollerwagen von Foodsharing.
+Neu: akku
+
+## Klemmen an den Konverter
+Bild: klemmen konverter
+Rot an Rot, Blau an Blau.
+Foto: klemme-rot.jpg | Rot an Rot
+Foto: klemme-blau.jpg | Blau an Blau
 
 ## Konverter aus?
 Bild: aus Konverter
 
-## Plus anklemmen
-Neu: akku, konverter, klemme-plus
+## Konverter auf den Akku legen
+Bild: klemmen liegt
+Neu: konverter
 
-## Minus anklemmen
+## Plus an den Akku
+Bild: klemmen plus
+Neu: klemme-plus
+Rotes Kabel
+
+## Minus an den Akku
+Bild: klemmen minus
 Neu: klemme-minus
+Blaues Kabel
 
-## Mehrfachsteckdose
+## Mehrfachsteckdose in den Konverter
 Neu: leiste, strom-leiste
+
+## Kaltgerätekabel in die Mehrfachsteckdose
+Neu: strom-box1, strom-box2
 
 ## Boxen aus?
 Bild: aus Boxen
 
-## Boxen an den Strom
-Neu: box1, box2, strom-box1, strom-box2
+## Kaltgerätekabel in die Boxen
+Neu: box1, box2
+
+## XLR-Kabel von Box zu Box
+Neu: ton-durch
 
 ## Kabelmikro in die vordere Box
 Neu: mikro, mikro-box
 XLR-Kabel
 
-## Vordere Box an hintere Box
-Neu: ton-durch
-XLR-Kabel
-
-## Handy oder zweites Mikro (freiwillig)
+## Kabel fürs Handy in die vordere Box
 Neu: handy, handy-box
-Klinkenkabel oder XLR-Kabel
+Klinkenkabel, freiwillig. Oder ein zweites Kabelmikro.
 
 ## Alles leise drehen
 Bild: leise
 
-## Konverter an
+## 1. Konverter an
 Bild: an Konverter
 
-## Boxen an
+## 2. Boxen an
 Bild: an Boxen
 
-## Langsam lauter drehen
+## Lautstärke einstellen
 Bild: lauter
+Langsam lauter drehen.
+
+## Mikro und Handy testen
+Bild: test
 
 ## Pfeift es?
 Bild: pfeifen
@@ -187,46 +250,72 @@ Bild: wagen
 Im Material zurückgeben.
 
 [Ganz klein]
-## Einladen
+## Leerer Bollerwagen
+Bild: wagen leer
+Mit allen 4 Wänden, von FFF.
+
+## Box und Akku reinstellen
 Bild: wagen
-Mit dem Bollerwagen von FFF.
+Neu: akku
+
+## Klemmen an den Konverter
+Bild: klemmen konverter
+Rot an Rot, Blau an Blau.
+Foto: klemme-rot.jpg | Rot an Rot
+Foto: klemme-blau.jpg | Blau an Blau
 
 ## Konverter aus?
 Bild: aus Konverter
 
-## Plus anklemmen
-Neu: akku, konverter, klemme-plus
+## Konverter auf den Akku legen
+Bild: klemmen liegt
+Neu: konverter
 
-## Minus anklemmen
+## Plus an den Akku
+Bild: klemmen plus
+Neu: klemme-plus
+Rotes Kabel
+
+## Minus an den Akku
+Bild: klemmen minus
 Neu: klemme-minus
+Blaues Kabel
+
+## Kaltgerätekabel in den Konverter
+Neu: strom-direkt
 
 ## Box aus?
 Bild: aus Box
 
-## Box an den Strom
-Neu: box1, strom-direkt
+## Kaltgerätekabel in die Box
+Neu: box1
 
 ## Funkmikro in die Box
 Neu: funk, funk-box
+Mit dem Adapter
 
-## Kabelmikro oder Handy (freiwillig)
+## Kabel fürs Handy in die Box
 Neu: zweites, zweites-box
-XLR-Kabel oder Klinkenkabel
+Klinkenkabel, freiwillig. Oder ein Kabelmikro.
 
 ## Alles leise drehen
 Bild: leise
 
-## Konverter an
+## 1. Konverter an
 Bild: an Konverter
 
-## Funkmikro an
+## 2. Funkmikro an
 Bild: an Funkmikro
 
-## Box an
+## 3. Box an
 Bild: an Box
 
-## Langsam lauter drehen
+## Lautstärke einstellen
 Bild: lauter
+Langsam lauter drehen.
+
+## Mikro und Handy testen
+Bild: test
 
 ## Pfeift es?
 Bild: pfeifen

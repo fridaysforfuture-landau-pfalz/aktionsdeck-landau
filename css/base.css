@@ -66,6 +66,8 @@
 /* Holz: Bollerwagen */
   --holz: #d9a866;
   --holz-rand: #8a5a2b;
+  --kabel-minus: #1a6fe0;
+  --kabel-ton: #7a4fb5;
   --berg-hut: #4f5a56;
   --berg-frei: #5a96df;
   /* Schatten und Abdunkeln */
@@ -152,6 +154,8 @@
     --frist-text: #ffc2d6;
     --holz: #a87440;
     --holz-rand: #dcae78;
+    --kabel-minus: #6ab0ff;
+    --kabel-ton: #c3a5f0;
     --berg-hut: #a8b3af;
     --berg-frei: #6ea8ef;
     --schatten: rgba(0, 0, 0, 0.5);

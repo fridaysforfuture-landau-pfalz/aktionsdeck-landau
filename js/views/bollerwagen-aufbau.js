@@ -97,7 +97,7 @@ export async function render(container, ctx) {
     wahl,
     kachel,
     el('p', null, sitzung
-      ? el('a', { href: '#/g/' + encodeURIComponent(sitzung.kurzname) + '/material', text: '← Zurück zum Material' })
+      ? el('a', { href: '#/g/' + encodeURIComponent(sitzung.kurzname) + '/material/bollerwagen', text: '← Zurück zum Demo-Bollerwagen' })
       : el('a', { href: '#/wiki', text: '← Zum Wiki' }))
   );
   container.append(balken(), seite);
@@ -173,13 +173,13 @@ export async function render(container, ctx) {
       el('div', { class: 'aufbau-punkte', 'aria-hidden': 'true' },
         ...alleSchritte.map(function (y, k) { return el('span', { class: k <= i ? 'voll' : '' }); })),
       titel,
-      el('div', { class: 'aufbau-inhalt' + (x.fotos.length ? ' mit-foto' : '') },
+      el('div', { class: 'aufbau-inhalt' },
         el('div', null,
           eigenes || zeichnung(da, x.neu, x.weg, fertig),
           el('div', { class: 'aufbau-unten' }, eigenes ? null : el('p', { class: 'leise aufbau-legende' },
             el('span', { class: 'bz-punkt strom' }), 'Strom ', el('span', { class: 'bz-punkt ton' }), 'Ton'),
           txt(x.text) ? el('div', { class: 'aufbau-text' }, zeichneText(x.text)) : null)),
-        x.fotos.length ? el('div', null, ...x.fotos.map(fotoKnopf)) : null
+        x.fotos.length ? el('div', { hidden: '' }, ...x.fotos.map(fotoKnopf)) : null
       ),
       el('div', { class: 'aufbau-knoepfe' }, zurueck, weiter)
     );
@@ -192,8 +192,13 @@ export async function render(container, ctx) {
   function fotoKnopf(f) {
     const quelle = BILDER + encodeURIComponent(f.datei);
     const b = el('button', { class: 'aufbau-foto', type: 'button', 'aria-label': 'Foto groß zeigen' + (f.text ? ': ' + f.text : ''), onclick: function () { zeigeBild(quelle, f.text || 'Foto'); } },
-      el('img', { src: quelle, alt: '', loading: 'lazy' }),
+      el('img', { src: quelle, alt: '' }),
       f.text ? el('span', { class: 'leise', text: f.text }) : null);
+    // Der Platz für Fotos erscheint erst, wenn eins da ist. Fehlt die Datei noch, bleibt nur die Zeichnung.
+    b.firstChild.addEventListener('load', function () {
+      b.parentNode.hidden = false;
+      b.parentNode.parentNode.classList.add('mit-foto');
+    });
     b.firstChild.addEventListener('error', function () { b.remove(); });
     return b;
   }
