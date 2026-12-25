@@ -103,12 +103,8 @@ export async function render(container, ctx) {
     mitStand: function (m) { return mitStand(m); },
     gruppeVon: function (gid) { return gruppeVon(gid); },
     beimOeffnen: function () { offenId = null; formOffen = false; },
-    ausleihen: function (ids) {
-      modusSetzen('mitgenommen');
-      ids.forEach(function (id) { gewaehlt[id] = true; });
-      leisteAktualisieren();
-      zeichne();
-    }
+    geladen: function () { if (daten.material.length) zeichne(); },
+    ausleihen: function (items) { buchenFenster('mitgenommen', items); }
   });
 
   container.append(el('div', { class: 'seite' },
@@ -232,10 +228,14 @@ export async function render(container, ctx) {
       items = nachHerkunft(items, ausgeliehenProjekt(daten.ausleihe), titelMap());
       if (!items.length) return;
     }
+    buchenFenster(modus, items);
+  }
+
+  function buchenFenster(art, items) {
     zeigeBuchenDialog({
       ctx: ctx,
       token: s.token,
-      art: modus,
+      art: art,
       items: items,
       personen: personenAus(daten.ausleihe),
       projekte: offeneProjekte(),
@@ -452,7 +452,7 @@ export async function render(container, ctx) {
     const o = ortWahl.value;
     const st = stat.value;
 
-    const zeilen = daten.material.map(function (m) {
+    let zeilen = daten.material.map(function (m) {
       return mitStand(m, stand);
     }).filter(function (z) {
       if (modus === 'zurueck') {
@@ -480,6 +480,8 @@ export async function render(container, ctx) {
       }
       return String(a.name).localeCompare(String(b.name), 'de');
     });
+
+    zeilen = boller.sortieren(zeilen);   // Teile des Bollerwagens eingerückt darunter
 
     const auswahl = modus ? {
       gewaehlt: function (z) { return !!gewaehlt[z.id]; },

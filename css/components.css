@@ -1624,6 +1624,10 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 h2.listen-gruppe { margin: 16px 0 6px; font-size: 17px; }
 h2.listen-gruppe:first-child { margin-top: 0; }
 
+/* Zubehör eingerückt unter dem Hauptteil */
+.tabelle tr.unter td:first-child:not(.auswahl-spalte), .tabelle tr.unter .auswahl-spalte + td { padding-left: 32px; }
+.listenkarte.unter { margin-left: 20px; }
+
 /* Bollerwagen im Material (js/views/material-bollerwagen.js, seit 1.6.1) */
 .boller-zeile {
   display: flex;

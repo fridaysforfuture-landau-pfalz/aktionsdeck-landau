@@ -8,6 +8,7 @@
 // gruppe (optional):  function(zeile) -> Text der Überschrift. Ändert er sich von einer Zeile zur nächsten,
 //                     steht davor eine Zwischenüberschrift (seit 1.6.1, Material nach Kategorie). Die Zeilen
 //                     müssen dafür schon passend sortiert sein.
+// zeile._unter = true: Zeile eingerückt zeigen (Zubehör unter dem Hauptteil, seit 1.6.1)
 
 import { el, leeren } from './dom.js';
 
@@ -108,7 +109,7 @@ export function zeigeListe(container, zeilen, spalten, karte, onKlick, leerText,
     if (boxen) {
       zellen.unshift(el('td', { class: 'auswahl-spalte' }, checkbox(z, boxen, container, suffix)));
     }
-    const tr = el('tr', { class: gesperrt ? 'gesperrt' : '' }, ...zellen);
+    const tr = el('tr', { class: (gesperrt ? 'gesperrt' : '') + (z._unter ? ' unter' : '') }, ...zellen);
     klickbar(tr, z, klick);
     rumpf.append(tr);
 
@@ -122,10 +123,10 @@ export function zeigeListe(container, zeilen, spalten, karte, onKlick, leerText,
     let kk;
     if (boxen) {
       kk = el('div', {
-        class: 'karte listenkarte mit-box' + (gesperrt ? ' gesperrt' : '')
+        class: 'karte listenkarte mit-box' + (gesperrt ? ' gesperrt' : '') + (z._unter ? ' unter' : '')
       }, checkbox(z, boxen, container, suffix), text);
     } else {
-      kk = el('div', { class: 'karte listenkarte' }, text);
+      kk = el('div', { class: 'karte listenkarte' + (z._unter ? ' unter' : '') }, text);
     }
     klickbar(kk, z, klick);
     karten.append(kk);

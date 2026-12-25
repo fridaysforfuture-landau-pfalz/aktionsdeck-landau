@@ -2,11 +2,14 @@
 #
 # So ist die Datei aufgebaut:
 # - Zeilen mit # am Anfang sind Hinweise für euch. Die App zeigt sie nicht.
+# - "Hauptteil: …" ist das Material, unter dem die anderen Teile in der Material-Liste eingerückt stehen.
 # - [Name] beginnt einen Aufbau. Die Reihenfolge hier ist die Reihenfolge der Knöpfe in der App.
 # - "Hinweis: …" steht in der App über der Liste des Aufbaus.
 # - Jede andere Zeile ist ein Teil: Name | Anzahl | Hinweis (der Hinweis darf fehlen).
 #   Der Name muss genau so heißen wie das Material im Reiter Material (Groß- und Kleinschreibung egal).
 #   Anzahl: eine Zahl (2) oder von–bis (1-2). Beginnt sie mit 0 (0-2), ist das Teil freiwillig.
+
+Hauptteil: Bollerwagen FFF
 
 [Groß]
 Hinweis: Zwei Boxen mit Mischpult und Funkmikro. Zwei Boxen passen nicht in den Bollerwagen von FFF, leiht dafür den Bollerwagen von Foodsharing aus.
