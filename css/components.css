@@ -322,6 +322,48 @@ p.notiz.erledigt {
 }
 .kopf-knoepfe { display: flex; gap: 8px; flex-wrap: wrap; }
 
+/* Suche mit Trichter-Knopf und aufklappbarem Kasten (js/ui/filter.js) */
+.filter-suche { display: flex; gap: 8px; margin-bottom: 12px; }
+.filter-suche .feld { flex: 1; min-width: 0; }
+.filter-knopf { flex: none; display: inline-flex; align-items: center; gap: 6px; min-width: 44px; padding: 0 11px; }
+.filter-knopf.auf { box-shadow: 0 0 0 2px var(--gruppe); }
+.filter-kasten {
+  display: grid;
+  gap: 8px;
+  margin: -4px 0 12px;
+  padding: 10px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche-leise);
+}
+.filter-kasten[hidden], .filter-kasten .knopf[hidden], .filter-zahl[hidden] { display: none; }
+
+/* Schnellfilter: kleine Knöpfe mit Zahl */
+.schnellfilter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.schnellfilter[hidden] { display: none; }
+.schnell-knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--rand);
+  border-radius: 22px;
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.schnell-knopf.ueberfaellig { color: var(--fehler); }
+.schnell-knopf.heute { color: var(--planung-text); }
+.schnell-knopf[aria-pressed="true"] {
+  border-color: var(--gruppe);
+  background: var(--gruppe);
+  color: var(--gruppe-text);
+}
+.archiv-zeile { margin-top: 20px; }
+
 /* Eigene Tabelle "Erledigt": graue Kopfzeile */
 .liste-titel { margin: 28px 0 8px; font-size: 18px; color: var(--text-leise); }
 .liste-erledigt .tabelle th { background: var(--tabellenkopf-grau); color: var(--auf-farbe); }
@@ -464,6 +506,8 @@ p.notiz.erledigt {
 
 @media (min-width: 600px) {
   .filterzeile { grid-template-columns: 2fr 1fr 1fr; }
+  .filter-kasten { grid-template-columns: repeat(3, 1fr); }
+  .filter-kasten .knopf { justify-self: start; }
   .filterzeile.filter-todos { grid-template-columns: repeat(2, 1fr); }
   .filterzeile.filter-projekte { grid-template-columns: 2fr 1fr; }
   .filterzeile.filter-material { grid-template-columns: repeat(2, 1fr); }

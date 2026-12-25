@@ -6,7 +6,7 @@ Mit „+ Neu“ im Reiter ToDos legst du ein allgemeines ToDo an, das zu keinem 
 
 ## Die Liste
 
-Oben stehen die offenen ToDos. Was überfällig ist, ist rot, und was heute fällig ist, orange. Darunter siehst du, was in den letzten zwei Wochen erledigt wurde. Älteres steht im Archiv. Zum Abhaken tippst du auf das Kästchen. Mit den Filtern suchst du nach Text, Verantwortlichen, Fälligkeit oder Priorität. „Nur meine“ zeigt dir nur deine eigenen Aufgaben.
+Oben stehen die offenen ToDos. Was überfällig ist, ist rot, und was heute fällig ist, orange. Darunter siehst du, was in den letzten zwei Wochen erledigt wurde. Älteres steht im Archiv, der Knopf dafür ist ganz unten. Zum Abhaken tippst du auf das Kästchen. Oben stehen kleine Knöpfe mit Zahlen: „Überfällig“, „Heute“ und „Für mich“. Tippst du darauf, siehst du nur diese Aufgaben. Noch einmal tippen zeigt wieder alle. Neben der Suche öffnet der Trichter weitere Filter für Verantwortliche, Termine und Priorität. Eine Zahl am Trichter zeigt, wie viele davon gerade gelten.
 
 ## Hüte
 

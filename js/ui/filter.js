@@ -1,0 +1,81 @@
+// js/ui/filter.js
+// Bausteine für wenige, klare Filter (seit 1.5.0, Etappe 18):
+// - baueFilter: Suche mit Trichter-Knopf. Die übrigen Filter stehen in einem Kasten, den der Trichter aufklappt.
+// - baueSchnellfilter: kleine Knöpfe mit Zahl, zum Beispiel „Überfällig 2“. Noch einmal tippen nimmt den Filter weg.
+
+import { el } from './dom.js';
+
+// Trichter-Symbol für den Filter-Knopf
+export function filterIcon() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const sv = document.createElementNS(NS, 'svg');
+  sv.setAttribute('viewBox', '0 0 24 24');
+  sv.setAttribute('width', '22');
+  sv.setAttribute('height', '22');
+  sv.setAttribute('fill', 'none');
+  sv.setAttribute('stroke', 'currentColor');
+  sv.setAttribute('stroke-width', '2');
+  sv.setAttribute('stroke-linecap', 'round');
+  sv.setAttribute('stroke-linejoin', 'round');
+  sv.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', 'M3 4h18l-7 8v7l-4 2v-9z');
+  sv.append(p);
+  return sv;
+}
+
+// suche: Suchfeld. felder: Auswahlfelder (select), leerer Wert = Filter ist aus.
+// beiAenderung: wird nach „Filter zurücksetzen“ aufgerufen.
+// Gibt { zeile, kasten, aktualisieren } zurück. aktualisieren() nach jeder Änderung an den Feldern aufrufen.
+export function baueFilter(suche, felder, beiAenderung) {
+  let auf = false;
+  const zahl = el('span', { class: 'filter-zahl', 'aria-hidden': 'true' });
+  const knopf = el('button', {
+    type: 'button', title: 'Filter',
+    onclick: function () { auf = !auf; aktualisieren(); }
+  }, filterIcon(), zahl);
+  const leeren = el('button', {
+    class: 'knopf knopf-hell', type: 'button', text: 'Filter zurücksetzen',
+    onclick: function () {
+      felder.forEach(function (f) { f.value = ''; });
+      knopf.focus();
+      beiAenderung();
+      aktualisieren();
+    }
+  });
+  const kasten = el('div', { class: 'filter-kasten' }, ...felder, leeren);
+
+  function aktualisieren() {
+    const n = felder.filter(function (f) { return f.value !== ''; }).length;
+    kasten.hidden = !auf;
+    leeren.hidden = !n;
+    zahl.hidden = !n;
+    zahl.textContent = String(n);
+    knopf.className = 'knopf filter-knopf' + (n ? '' : ' knopf-hell') + (auf ? ' auf' : '');
+    knopf.setAttribute('aria-expanded', String(auf));
+    knopf.setAttribute('aria-label', n ? 'Filter, ' + n + ' aktiv' : 'Filter');
+  }
+  aktualisieren();
+  return { zeile: el('div', { class: 'filter-suche' }, suche, knopf), kasten: kasten, aktualisieren: aktualisieren };
+}
+
+// Gibt { el, zeigen } zurück. zeigen([{ id, label, zahl, aktiv, art }]) baut die Knöpfe neu auf,
+// art ist freiwillig und färbt den Knopf ('ueberfaellig' oder 'heute'). beiWahl(id) kommt beim Antippen.
+export function baueSchnellfilter(beiWahl) {
+  const box = el('div', { class: 'schnellfilter', role: 'group', 'aria-label': 'Schnellfilter' });
+  function zeigen(liste) {
+    const fokus = box.contains(document.activeElement) ? document.activeElement.getAttribute('data-id') : '';
+    box.textContent = '';
+    box.hidden = !liste.length;
+    liste.forEach(function (s) {
+      const k = el('button', {
+        class: 'schnell-knopf' + (s.art ? ' ' + s.art : ''), type: 'button', 'data-id': s.id,
+        'aria-pressed': String(!!s.aktiv),
+        onclick: function () { beiWahl(s.id); }
+      }, el('span', { text: s.label }), el('strong', { text: String(s.zahl) }));
+      box.append(k);
+      if (s.id === fokus) k.focus();
+    });
+  }
+  return { el: box, zeigen: zeigen };
+}

@@ -144,6 +144,22 @@ export function istMeins(t, name) {
   return String(t.verantwortlich || '').toLowerCase().indexOf(n) >= 0;
 }
 
+// Zahlen für die Schnellfilter im Reiter ToDos (zählt nur offene, meine auch im Archiv)
+export function schnellZahlen(liste, name) {
+  return {
+    ueberfaellig: liste.filter(function (t) { return faelligStatus(t) === 'ueberfaellig'; }).length,
+    heute: liste.filter(function (t) { return faelligStatus(t) === 'heute'; }).length,
+    meine: liste.filter(function (t) { return istMeins(t, name); }).length
+  };
+}
+
+// Zeitpunkt der Daten, kurz: heute nur die Uhrzeit ("15:20"), sonst mit Datum ("24.12.2026, 15:20")
+export function standText(zeit) {
+  const d = new Date(zeit);
+  const uhr = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  return iso(d) === heuteIso() ? uhr : datumText(iso(d)) + ', ' + uhr;
+}
+
 // "3 offen · 1 überfällig · 1 heute fällig · 3 für dich" (zählt nur offene)
 export function zahlenText(liste, name) {
   const offen = liste.filter(function (t) { return !istWahr(t.erledigt); });
