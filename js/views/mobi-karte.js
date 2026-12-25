@@ -1,11 +1,11 @@
 // js/views/mobi-karte.js
 // Unterreiter „Karte“ im Reiter Mobi (seit 1.3.1, Etappe 16): Orte der Gruppe für Plakate, Flyer und Kreide.
 // Karte (js/ui/karte.js) und darunter (am PC daneben) die Liste der Orte. Jede Gruppe sieht nur ihre eigenen Orte.
-// Ort anlegen: lange auf die Karte drücken (am PC rechte Maustaste) oder „+ Ort“ (Adresse suchen, eigener Standort,
+// Ort anlegen: lange auf die Karte drücken (am PC rechte Maustaste) oder „+ Neu“ (Adresse suchen, eigener Standort,
 // auf der Karte tippen). Antippen eines Punkts zeigt den Ort mit „Bearbeiten“ und „Navigation“.
 // Daten: Tab Karte_Orte (name, ort_art, adresse, lat, lng, material, notiz, aktiv). Material siehe js/karte-arten.js.
 // Adresssuche: Nominatim von OpenStreetMap, nur beim Knopfdruck (in der Content-Security-Policy freigegeben).
-// Seit 1.3.3: Knopf „🧭 Route planen“ zeigt statt der Liste den Teil Route (js/views/karte-runde.js).
+// Umschalter „Orte“ und „Route“ (seit 1.5.6): „Route“ zeigt statt der Liste den Teil Route (js/views/karte-runde.js).
 // Seit 1.3.4: gespeicherte Runden zum gemeinsamen Abhaken (Tab Karte_Runden, js/views/karte-haken.js).
 // Seit 1.3.6: Hat die Gruppe einen Treffpunkt, öffnet die Karte gleich mit der Route durch alle Orte.
 
@@ -17,7 +17,7 @@ import { baueFormular } from '../ui/form.js';
 import { toast } from '../ui/toast.js';
 import { baueKarte } from '../ui/karte.js';
 import { SCHEMA, istFalsch } from '../schema.js';
-import { zeitText } from './material-rechnen.js';
+import { standText } from './todos-rechnen.js';
 import { baueRunde } from './karte-runde.js';
 import {
   MATERIALIEN, MATERIAL_GRUPPEN, LANDAU, ortArtName, leseMaterial, schreibeMaterial, materialText, gruppenVon, lageVon
@@ -87,7 +87,28 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
   let erstesMal = !merk.ansicht;
   let tippWartet = null;      // function(lage): wartet auf ein Tippen auf die Karte (Ort setzen)
 
+  // Kleine Symbole auf der Karte, unter + und −
+  const standortKnopf = el('button', {
+    class: 'karte-zoom', type: 'button', text: '📍', title: 'Mein Standort', 'aria-label': 'Mein Standort',
+    onclick: async function () {
+      standortKnopf.disabled = true;
+      try {
+        standort = await holeStandort();
+        karte.setzeStandort(standort);
+        karte.zeige(standort, Math.max(karte.ansicht().zoom, 16));
+      } catch (e) {
+        toast(e.message);
+      }
+      standortKnopf.disabled = false;
+    }
+  });
+  const alleKnopf = el('button', {
+    class: 'karte-zoom', type: 'button', text: '⤢', title: 'Alle Orte zeigen', 'aria-label': 'Alle Orte zeigen',
+    onclick: function () { karte.passeAn(sichtbare().map(lageVon)); }
+  });
+
   const karte = baueKarte({
+    knoepfe: [standortKnopf, alleKnopf],
     ansicht: merk.ansicht || { lat: LANDAU.lat, lng: LANDAU.lng, zoom: 14 },
     beiAnsicht: function (a) { merk.ansicht = a; },
     beiLangDruck: function (lage) {
@@ -121,39 +142,26 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
   filterWahl.value = merk.filter;
   filterWahl.addEventListener('change', function () { merk.filter = filterWahl.value; zeichne(); });
 
-  const routeKnopf = el('button', {
-    class: 'knopf knopf-hell', type: 'button',
-    onclick: function () {
-      merk.standard = false;
-      merk.modus = merk.modus === 'route' ? 'orte' : 'route';
-      if (merk.modus === 'orte') karte.setzeStandort(standort);
-      zeichne();
-      if (merk.modus === 'route' && merk.ergebnis) runde.zeichne(true);
-    }
-  });
+  // Umschalter „Orte“ und „Route“
+  function modusSetzen(m) {
+    merk.standard = false;
+    if (merk.modus === m) return;
+    merk.modus = m;
+    if (m === 'orte') karte.setzeStandort(standort);
+    zeichne();
+    if (m === 'route' && merk.ergebnis) runde.zeichne(true);
+  }
+  const orteKnopf = el('button', { class: 'knopf', type: 'button', text: 'Orte', onclick: function () { modusSetzen('orte'); } });
+  const routeKnopf = el('button', { class: 'knopf', type: 'button', text: 'Route', onclick: function () { modusSetzen('route'); } });
   const neuKnopf = el('button', {
-    class: 'knopf', type: 'button', text: '+ Ort', onclick: function () { formular(null, {}); }
+    class: 'knopf', type: 'button', text: '+ Neu', title: 'Neuer Ort', onclick: function () { formular(null, {}); }
   });
-  const standortKnopf = el('button', {
-    class: 'knopf knopf-hell', type: 'button', text: '📍 Mein Standort',
-    onclick: async function () {
-      standortKnopf.disabled = true;
-      try {
-        standort = await holeStandort();
-        karte.setzeStandort(standort);
-        karte.zeige(standort, Math.max(karte.ansicht().zoom, 16));
-      } catch (e) {
-        toast(e.message);
-      }
-      standortKnopf.disabled = false;
-    }
-  });
-  const alleKnopf = el('button', {
-    class: 'knopf knopf-hell', type: 'button', text: 'Alle Orte zeigen',
-    onclick: function () { karte.passeAn(sichtbare().map(lageVon)); }
-  });
-
-  const orteBox = el('div', null, listeTitel, status, liste);
+  const orteBox = el('div', null,
+    el('div', { class: 'karte-orte-kopf' }, listeTitel, filterWahl),
+    status,
+    liste,
+    el('p', { class: 'leise karte-klein', text: 'Tipp: Lange auf die Karte drücken (am PC rechte Maustaste) legt dort einen neuen Ort an.' })
+  );
   const runde = baueRunde({
     karte: karte,
     kurzname: s.kurzname,
@@ -177,18 +185,15 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
   });
 
   container.append(el('div', { class: 'seite' },
-    el('div', { class: 'kopfzeile mobi-kopf' },
+    el('div', { class: 'kopfzeile' },
       el('h1', { text: 'Mobi' }),
-      el('div', { class: 'kopf-knoepfe' }, routeKnopf, neuKnopf)
+      el('div', { class: 'kopf-knoepfe' }, neuKnopf)
     ),
     unterreiter,
-    el('div', { class: 'karte-leiste' }, filterWahl, standortKnopf, alleKnopf),
+    el('div', { class: 'mobi-ansicht' }, orteKnopf, routeKnopf),
     banner,
     el('div', { class: 'karte-bereich' },
-      el('div', { class: 'karte-spalte' },
-        karte.element,
-        el('p', { class: 'leise karte-tipp', text: 'Tipp: Lange auf die Karte drücken (am PC rechte Maustaste) legt dort einen neuen Ort an.' })
-      ),
+      el('div', { class: 'karte-spalte' }, karte.element),
       el('div', { class: 'karte-liste-spalte' }, orteBox, runde.element)
     )
   ));
@@ -239,8 +244,8 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
 
   function zeichne() {
     const route = merk.modus === 'route';
-    routeKnopf.textContent = route ? '← Alle Orte' : '🧭 Route planen';
-    filterWahl.hidden = route;
+    orteKnopf.setAttribute('aria-pressed', String(!route));
+    routeKnopf.setAttribute('aria-pressed', String(route));
     orteBox.hidden = route;
     runde.element.hidden = !route;
     if (route) {
@@ -281,14 +286,14 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
     if (!sortiert.length && meta) {
       liste.append(el('li', { class: 'leise', text: orte.length
         ? 'Keine Orte für diese Auswahl.'
-        : 'Noch keine Orte. Lege mit „+ Ort“ den ersten an, zum Beispiel euren Treffpunkt.' }));
+        : 'Noch keine Orte. Lege mit „+ Neu“ den ersten an, zum Beispiel euren Treffpunkt.' }));
     }
     statusZeigen();
   }
 
   function statusZeigen() {
     if (!meta) return;
-    const stand = 'Stand ' + zeitText(meta.stand);
+    const stand = 'Stand ' + standText(meta.stand);
     status.className = offline ? 'karte-warn' : 'leise';
     status.textContent = offline ? 'Offline: ' + stand + '. Ändern geht erst wieder mit Verbindung.' : stand;
   }

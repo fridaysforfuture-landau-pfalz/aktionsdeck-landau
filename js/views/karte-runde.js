@@ -74,12 +74,12 @@ export function baueRunde(opt) {
   }
   teileWahl.value = String(w.teile || 1);
   const fehler = el('p', { class: 'fehler', role: 'alert' });
-  const rechneKnopf = el('button', { class: 'knopf', type: 'button', text: '🧭 Route berechnen', onclick: function () { rechnen(); } });
+  const rechneKnopf = el('button', { class: 'knopf', type: 'button', text: 'Route berechnen', onclick: function () { rechnen(); } });
   const ergebnisBox = el('div', { class: 'karte-runde-ergebnis', 'aria-live': 'polite' });
 
   const schulPlan = el('div');
   const rundenBox = el('div', { class: 'karte-runden' });
-  const planBox = el('div', null,
+  const planBox = el('div', { class: 'karte' },
     el('h2', { class: 'liste-titel', text: 'Route planen' }),
     el('fieldset', { class: 'karte-form-teil' },
       el('legend', { text: 'Was verteilt ihr?' }),
@@ -87,10 +87,12 @@ export function baueRunde(opt) {
       el('p', { class: 'leise karte-klein', text: 'Kreide plant ihr am besten als eigene Runde: nur „Kreide“ anhaken.' })
     ),
     el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Projekt (für die Überschrift)' }), projektWahl),
-    el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Start' }), startWahl),
-    el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Ende' }), endeWahl),
-    el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Unterwegs' }), wegWahl),
-    el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Aufteilen auf' }), teileWahl),
+    el('div', { class: 'karte-plan-felder' },
+      el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Start' }), startWahl),
+      el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Ende' }), endeWahl),
+      el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Unterwegs' }), wegWahl),
+      el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Aufteilen auf' }), teileWahl)
+    ),
     schulPlan,
     fehler,
     el('div', { class: 'form-knoepfe' }, rechneKnopf)
@@ -136,6 +138,7 @@ export function baueRunde(opt) {
     schulPlan.replaceChildren(...[schulHaken(null)].filter(Boolean));
     MATERIALIEN.forEach(function (m) {
       const zahl = orte.filter(function (r) { return leseMaterial(r.material)[m.id] > 0; }).length;
+      if (!zahl && w.material.indexOf(m.id) < 0) return;   // nimmt kein Ort: nicht anbieten
       const cb = el('input', { type: 'checkbox', value: m.id });
       cb.checked = w.material.indexOf(m.id) >= 0;
       cb.addEventListener('change', function () {
@@ -145,7 +148,7 @@ export function baueRunde(opt) {
         });
       });
       matBox.append(el('label', { class: 'formfeld-bool' + (zahl ? '' : ' leise') }, cb,
-        el('span', { text: m.name + ' (' + (zahl === 1 ? '1 Ort' : zahl + ' Orte') + ')' })));
+        el('span', { text: m.name + ' (' + zahl + ')' })));
     });
 
     leeren(projektWahl);
@@ -243,7 +246,7 @@ export function baueRunde(opt) {
         toast('Der Routendienst ist gerade nicht erreichbar. Gerechnet in Luftlinie.');
       }
       rechneKnopf.disabled = false;
-      rechneKnopf.textContent = '🧭 Route berechnen';
+      rechneKnopf.textContent = 'Route berechnen';
     }
     const teile = teileRoute(startLage, lagen, endeLage, w.teile, entf);
     merk.ergebnis = {
@@ -530,7 +533,17 @@ export function baueRunde(opt) {
           el('span', { class: 'leise', text: datumText(e.am) + (txt(r.erstellt_von) ? ' · ' + txt(r.erstellt_von) : '') })
         ))));
     });
-    rundenBox.append(el('h2', { class: 'liste-titel', text: 'Gespeicherte Runden' }), liste);
+    const teil = el('details', { class: 'projekt-teil' });
+    if (merk.rundenAuf) teil.open = true;
+    teil.addEventListener('toggle', function () { merk.rundenAuf = teil.open; });
+    teil.append(
+      el('summary', null,
+        el('span', { class: 'teil-pfeil', 'aria-hidden': 'true', text: '▸' }),
+        el('strong', { text: 'Gespeicherte Runden (' + runden.length + ')' })
+      ),
+      el('div', { class: 'projekt-teil-body' }, liste)
+    );
+    rundenBox.append(teil);
   }
 
   // Haken, Zahlen und Punkte auf der Karte nachziehen, ohne die Liste neu zu bauen
@@ -702,15 +715,9 @@ export function baueRunde(opt) {
       return z;
     };
     const inhalt = [];
-    if (e.rundeId) {
-      inhalt.push(el('button', { class: 'knopf knopf-hell knopf-klein', type: 'button', text: '← Alle Runden', onclick: schliessen }));
-    } else if (e.standard) {
-      inhalt.push(el('button', { class: 'knopf knopf-hell knopf-klein', type: 'button', text: '🧭 Andere Route planen', onclick: schliessen }));
-      const schalter = schulHaken(function () { standard(); });
-      if (schalter) inhalt.push(schalter);
-      if (standardLaeuft) inhalt.push(el('p', { class: 'leise', role: 'status', text: 'Die Route wird neu berechnet …' }));
-    }
-    inhalt.push(
+    // Kasten oben: was, wie viel, wie weit. Darunter eine Reihe Knöpfe
+    const schalter = e.standard ? schulHaken(function () { standard(); }) : null;
+    inhalt.push(el('section', { class: 'karte karte-runde-kasten' },
       el('h3', { class: 'karte-runde-titel', text: titelText(e) }),
       el('p', { class: 'karte-summe' },
         el('strong', { text: (alle.length === 1 ? '1 Ort' : alle.length + ' Orte') + ' · ' + materialKurz(summe(alle, e.material)) }),
@@ -719,36 +726,32 @@ export function baueRunde(opt) {
         e.rundeId ? el('br') : null,
         zahl(alle)
       ),
-      el('div', { class: 'form-knoepfe' },
+      schalter,
+      standardLaeuft ? el('p', { class: 'leise', role: 'status', text: 'Die Route wird neu berechnet …' }) : null,
+      el('div', { class: 'knopf-reihe' },
         el('button', {
-          class: 'knopf', type: 'button', text: '📋 Als Nachricht kopieren',
+          class: 'knopf', type: 'button', text: 'Kopieren', title: 'Als Nachricht kopieren',
           onclick: function () { kopieren(nachrichtText(e, teile), 'Route kopiert. Du kannst sie jetzt in Signal einfügen.'); }
         }),
         !e.rundeId && opt.holeRunden() ? el('button', {
-          class: 'knopf knopf-hell', type: 'button', text: '💾 Runde speichern',
+          class: 'knopf knopf-hell', type: 'button', text: 'Speichern', title: 'Als Runde für die ganze Gruppe speichern',
           onclick: function (ev) { rundeSpeichern(e, ev.currentTarget); }
         }) : null,
-        e.standard ? null : el('button', {
-          class: 'knopf knopf-hell', type: 'button', text: e.rundeId ? 'Runde löschen' : 'Route löschen',
-          onclick: function () { if (e.rundeId) rundeLoeschen(e.rundeId); else schliessen(); }
-        })
+        e.rundeId ? el('button', {
+          class: 'knopf knopf-gefahr', type: 'button', text: 'Löschen', title: 'Runde löschen',
+          onclick: function () { rundeLoeschen(e.rundeId); }
+        }) : null,
+        el('button', { class: 'knopf knopf-hell', type: 'button', text: 'Andere Route', onclick: schliessen })
       )
-    );
-    if (!e.rundeId && opt.holeRunden()) {
-      inhalt.push(el('p', { class: 'leise karte-klein', text: 'Mit „Runde speichern“ sieht die ganze Gruppe die Runde, und ihr könnt unterwegs gemeinsam abhaken.' }));
-    }
-    if (e.weg) {
-      inhalt.push(el('p', { class: 'leise karte-klein' }, 'Reine Wegzeit ohne Halt. Wege: FOSSGIS mit Daten von OpenStreetMap. ',
-        el('a', { href: 'https://www.openstreetmap.org/fixthemap', target: '_blank', rel: 'noopener', text: 'Fehler in der Karte melden' })));
-    }
+    ));
     teile.forEach(function (t, ti) {
       const mit = t.orte.concat(ti === 0 ? extra.map(function (x) { return x.r; }) : []);
       const kopf = el('div', { class: 'karte-teil-kopf' },
-        el('h3', { text: mehrere ? 'Teil ' + BUCHSTABEN[ti] : 'Reihenfolge' }),
-        mehrere ? el('button', {
+        el('h3', { text: 'Teil ' + BUCHSTABEN[ti] }),
+        el('button', {
           class: 'knopf knopf-hell knopf-klein', type: 'button', text: '📋 Teil ' + BUCHSTABEN[ti] + ' kopieren',
           onclick: function () { kopieren(nachrichtText(e, teile, ti), 'Teil ' + BUCHSTABEN[ti] + ' kopiert.'); }
-        }) : null
+        })
       );
       const liste = el('ol', { class: 'karte-liste karte-runde-liste' });
       if (ti === 0) extra.filter(function (x) { return x.rolle === 'Start'; }).forEach(function (x) { liste.append(eintrag(x.r, '★', 'karte-punkt-treffpunkt', e)); });
@@ -757,12 +760,16 @@ export function baueRunde(opt) {
       });
       if (ti === 0) extra.filter(function (x) { return x.rolle === 'Ende'; }).forEach(function (x) { liste.append(eintrag(x.r, '⚑', 'karte-punkt-ende', e)); });
       inhalt.push(el('section', { class: 'karte-teil' },
-        kopf,
-        el('p', { class: 'leise', text: (mit.length === 1 ? '1 Ort' : mit.length + ' Orte') + ' · ' + streckeInfo(e, t.meter) + ' · ' + materialKurz(summe(mit, e.material)) }),
+        mehrere ? kopf : null,
+        !mehrere ? null : el('p', { class: 'leise', text: (mit.length === 1 ? '1 Ort' : mit.length + ' Orte') + ' · ' + streckeInfo(e, t.meter) + ' · ' + materialKurz(summe(mit, e.material)) }),
         mehrere ? zahl(mit) : null,
         liste
       ));
     });
+    if (e.weg) {
+      inhalt.push(el('p', { class: 'leise karte-klein' }, 'Reine Wegzeit ohne Halt. Wege: FOSSGIS mit Daten von OpenStreetMap. ',
+        el('a', { href: 'https://www.openstreetmap.org/fixthemap', target: '_blank', rel: 'noopener', text: 'Fehler in der Karte melden' })));
+    }
     if (e.rundeId) {
       anzeige.leisteText = el('span', { role: 'status' });
       anzeige.leisteKnopf = el('button', { class: 'knopf', type: 'button', onclick: function () { hakenSpeichern(e.rundeId); } });
