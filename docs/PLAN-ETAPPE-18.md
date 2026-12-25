@@ -1,6 +1,6 @@
 # Plan Etappe 18: Optimierung des Layouts
 
-Stand: 25.12.2026, App-Version 1.5.9.
+Stand: 25.12.2026, App-Version 1.5.10.
 
 **Ziel (Wunsch der Person, 25.12.2026):** Alle Funktionen bleiben, aber es sind weniger Knöpfe und Filter auf einmal zu sehen.
 **Ablauf:** Seite für Seite. Je Seite: Vorschlag mit Bildern, besprechen, bestätigen, dann ein Pull Request. Sheet und Skript bleiben unverändert.
@@ -24,7 +24,7 @@ Stand: 25.12.2026, App-Version 1.5.9.
 | 18.6 | Start | sehr lang am Handy, viele kleine Knöpfe, leere Lücken | bestätigt am 25.12.2026, gebaut (1.5.7) |
 | 18.7 | Dokumentation, Team, Wiki | Umschalter sehen verschieden aus, Auswahlfelder | bestätigt am 25.12.2026, gebaut (1.5.8) |
 | 18.8 | Seitenleiste am PC und „Mehr“ | Team, Wiki, Cloud rutschen am PC in „Mehr“ | bestätigt am 25.12.2026, gebaut (1.5.9) |
-| 18.9 | Allgemein, nach allen Reitern | Hinweis „Neue Version“ breiter, möglichst über den ganzen Bildschirm; Wischen nach links und rechts wechselt den Reiter | Wunsch der Person vom 25.12.2026 |
+| 18.9 | Allgemein, nach allen Reitern | Hinweis „Neue Version“ breiter, möglichst über den ganzen Bildschirm; Wischen nach links und rechts wechselt den Reiter | bestätigt am 25.12.2026, gebaut (1.5.10) |
 
 ## 18.1 ToDos (bestätigt)
 
@@ -96,9 +96,9 @@ Stand: 25.12.2026, App-Version 1.5.9.
 - Handy: „Mehr“ öffnet ein kleines Popup direkt darüber mit den übrigen Reitern und „Einstellungen“ (Wunsch der Person, statt Kacheln).
 - Die Seite „Mehr“ bleibt. Dort hat der Name einen Stift, „Abmelden“ ist hell und steht neben „Darstellung“.
 
-## 18.9 Allgemein, nach allen Reitern
+## 18.9 Allgemein, nach allen Reitern (bestätigt mit Änderungen)
 
-- Beim Wischen kommt nach Mobi die Seite „Mehr“, nicht das Popup (Wunsch der Person).
-
-- Der Hinweis „Neue Version“ soll breiter werden, möglichst über den ganzen Bildschirm.
-- Wischen nach links oder rechts wechselt zum nächsten Reiter. Zu klären: Karte, Kanban und andere Flächen, die man selbst seitwärts schiebt, dürfen dabei nicht stören.
+- Hinweis „Neue Version da“: am Handy ein Balken über die ganze Breite, direkt über der unteren Leiste. Am PC bleibt er, wie er ist (Wunsch der Person).
+- Wischen am Handy: Start, Projekte, ToDos, Mobi, Material, Kalender, Dokumentation, Team, Wiki, Cloud, Seite „Mehr“ (Reihenfolge von der Person). An den Enden passiert nichts.
+- Kein Wechsel auf der Karte, im Kanban, im Zeitstrahl, in breiten Tabellen, bei offenen Fenstern und Details, beim Tippen, bei laufender Auswahl und am Bildschirmrand.
+- Unterreiter wechselt man weiter mit den Knöpfen.

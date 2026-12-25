@@ -950,6 +950,19 @@ p.notiz.erledigt {
   z-index: 2900;
 }
 .neue-version .knopf { margin: 0; white-space: nowrap; }
+@media (max-width: 959px) {
+  /* Handy: Balken über die ganze Breite, direkt über der unteren Leiste (öffentliche Seiten: ganz unten) */
+  .neue-version {
+    left: 0;
+    right: 0;
+    bottom: calc(57px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+    justify-content: space-between;
+    border-radius: 0;
+    transform: none;
+  }
+  body:not(:has(.untenleiste)) .neue-version { bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+}
 
 @media (min-width: 960px) {
   /* Öffentliche Links in einer Zeile. Ist der Bildschirm zu niedrig, lässt sich die Leiste scrollen. */

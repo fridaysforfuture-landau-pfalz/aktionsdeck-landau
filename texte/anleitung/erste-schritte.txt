@@ -20,6 +20,7 @@ Danach öffnet sich die App wie eine normale App.
 ## Was ist wo?
 
 - Am Handy unten: Start, Projekte, ToDos, Mobi und „Mehr“. „Mehr“ öffnet ein kleines Menü mit den übrigen Reitern (Material, Kalender, Dokumentation, Team, Wiki und, wenn eure Gruppe eine hat, Cloud).
+- Am Handy kannst du auch wischen: nach links zum nächsten Reiter, nach rechts zurück. Auf der Karte, im Kanban und im Zeitstrahl verschiebst du damit wie gewohnt den Inhalt.
 - Am PC links in der Seitenleiste. Ist das Fenster zu niedrig für alle Reiter, stehen die unteren unter „Mehr ▾“ zum Aufklappen.
 - Namen ändern, abmelden und die Darstellung (hell oder dunkel) wählen: am Handy unter „Mehr“ und „Einstellungen“, am PC unten links mit einem Klick auf deinen Namen. Daneben stehen die Seiten Impressum, Info und Datenschutz.
 
