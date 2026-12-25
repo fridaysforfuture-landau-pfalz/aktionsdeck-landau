@@ -47,7 +47,7 @@ export function baueTeamTeil(opt) {
     })));
   }
   if (frei) {
-    body.append(el('p', { class: 'leise', text: frei + (frei === 1 ? ' offene Aufgabe sucht' : ' offene Aufgaben suchen') + ' noch Verantwortliche (Teil ToDos, „Offene Hüte“).' }));
+    body.append(el('p', { class: 'leise', text: frei + (frei === 1 ? ' offene Aufgabe sucht' : ' offene Aufgaben suchen') + ' noch Verantwortliche (Teil ToDos, „Freie Hüte“).' }));
   }
 
   const teil = el('details', { class: 'projekt-teil' });

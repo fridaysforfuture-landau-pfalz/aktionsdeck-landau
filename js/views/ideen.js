@@ -1,9 +1,9 @@
 // js/views/ideen.js
-// Aktionsideen-Speicher: ruhiger Aufklapper im Reiter Projekte (unter den Learnings).
+// Aktionsideen-Speicher: eigener Unterreiter im Reiter Projekte.
 // "Als Projekt starten" öffnet das Formular "Neues Projekt" (vorausgefüllt, mit Standard-ToDos, Status planung).
 // Ideen mit Projekt-ID werden nicht mehr gezeigt.
 //
-// opt: { ctx, token, holeDaten() -> { ideen, learnings }, offen, beiToggle(offen), neuLaden() -> Promise,
+// opt: { ctx, token, holeDaten() -> { ideen, learnings }, neuLaden() -> Promise,
 //        springe(projektId), projektAnlegen(vorgabe) }
 
 import { el, txt } from '../ui/dom.js';
@@ -57,7 +57,6 @@ async function speichern(opt, r, d, fenster) {
       fenster.schliessen();
       toast(res.geaendert ? 'Änderung gespeichert.' : 'Nichts geändert.');
     }
-    opt.beiToggle(true);
     await opt.neuLaden();
   } catch (e) {
     if (opt.ctx.behandleFehler(e)) return;
@@ -156,39 +155,22 @@ function zeile(opt, r) {
   );
 }
 
-export function baueIdeenTeil(opt) {
+// Knopf „+ Neu“ im Unterreiter Aktionsideen
+export function neueIdee(opt) {
+  formZeigen(opt, null);
+}
+
+export function baueIdeenListe(opt) {
   const zeilen = neuesteZuerst(opt.holeDaten().ideen || []);
-  const body = el('div', { class: 'projekt-teil-body' },
-    el('div', { class: 'teil-aktionen' },
-      el('button', {
-        class: 'knopf', type: 'button', text: '+ Idee',
-        onclick: function () { formZeigen(opt, null); }
-      })
-    )
-  );
+  const body = el('section', { class: 'karte' });
   if (!zeilen.length) {
     body.append(el('p', {
       class: 'leise',
-      text: 'Noch keine Ideen. Hier sammelst du Ideen für spätere Aktionen. ' +
+      text: 'Noch keine Ideen. Mit „+ Neu“ geht es los. Hier sammelst du Ideen für spätere Aktionen. ' +
         'Mit „Als Projekt starten“ wird daraus ein Projekt in Planung.'
     }));
   } else {
     body.append(el('ul', { class: 'dash-todo-liste' }, ...zeilen.map(function (r) { return zeile(opt, r); })));
   }
-
-  const teil = el('details', { class: 'projekt-teil' });
-  if (opt.offen) teil.open = true;
-  teil.addEventListener('toggle', function () { opt.beiToggle(teil.open); });
-  teil.append(
-    el('summary', null,
-      el('span', { class: 'teil-pfeil', 'aria-hidden': 'true', text: '▸' }),
-      el('strong', { text: 'Aktionsideen' }),
-      el('span', {
-        class: 'leise',
-        text: zeilen.length ? zeilen.length + (zeilen.length === 1 ? ' Idee' : ' Ideen') : 'noch keine'
-      })
-    ),
-    body
-  );
-  return teil;
+  return body;
 }

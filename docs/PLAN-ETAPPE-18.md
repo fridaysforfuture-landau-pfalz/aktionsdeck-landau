@@ -1,6 +1,6 @@
 # Plan Etappe 18: Optimierung des Layouts
 
-Stand: 25.12.2026, App-Version 1.5.2.
+Stand: 25.12.2026, App-Version 1.5.3.
 
 **Ziel (Wunsch der Person, 25.12.2026):** Alle Funktionen bleiben, aber es sind weniger Knöpfe und Filter auf einmal zu sehen.
 **Ablauf:** Seite für Seite. Je Seite: Vorschlag mit Bildern, besprechen, bestätigen, dann ein Pull Request. Sheet und Skript bleiben unverändert.
@@ -17,7 +17,7 @@ Stand: 25.12.2026, App-Version 1.5.2.
 |---|---|---|---|
 | 18.1 | ToDos | Archiv, Zahlenzeile, Suche, 3 Auswahlfelder, „Nur meine“ | bestätigt am 25.12.2026, gebaut (1.5.1) |
 | 18.2 | Mobi | 4 Knöpfe oben, 2 Reihen Umschalter, Suche, 4 Auswahlfelder, „Nur meine“ | bestätigt am 25.12.2026, gebaut (1.5.2) |
-| 18.3 | Projekte | laufende Projekte am Handy doppelt, Suche, Auswahlfeld | offen |
+| 18.3 | Projekte | laufende Projekte am Handy doppelt, Suche, Auswahlfeld | bestätigt am 25.12.2026, gebaut (1.5.3) |
 | 18.4 | Material | 4 Knöpfe, Suche, 3 Auswahlfelder | offen |
 | 18.5 | Kalender | bis zu 10 Häkchen am PC, mehrere Knopfreihen | offen |
 | 18.6 | Start | sehr lang am Handy, viele kleine Knöpfe, leere Lücken | offen |
@@ -32,7 +32,7 @@ Stand: 25.12.2026, App-Version 1.5.2.
 - PC: Die Spalte „Status“ fällt weg, weil in jeder Tabelle überall dasselbe steht.
 - „Stand“ zeigt heute nur die Uhrzeit.
 - Der Trichter gilt auch am PC. Der rote Kasten heißt „Freie Hüte (n)“ statt „Noch offen“.
-  Im Projekt heißt derselbe Kasten noch „Offene Hüte“: mit 18.3 besprechen.
+  Im Projekt heißt der Kasten seit 18.3 auch so.
 
 ## 18.2 Mobi, Unterreiter Social Media (bestätigt mit Änderungen)
 
@@ -41,3 +41,11 @@ Stand: 25.12.2026, App-Version 1.5.2.
 - Liste, Kanban, Zeitstrahl: ein Umschalter, am PC so breit wie der Unterreiter „Social Media“ darüber.
 - Keine kleinen Knöpfe mit Zahl. Die Zahlen stehen in der Zeile mit „Stand“.
 - Kalender und Karte in Mobi: mit 18.5 besprechen.
+
+## 18.3 Projekte (bestätigt mit Änderungen)
+
+- Drei Unterreiter wie in Mobi: Projekte, Aktionsideen, Learnings (Wunsch der Person). „+ Neu“ legt an, was gerade offen ist.
+- Der Kasten „Laufende Projekte“ und das Auswahlfeld „Alle Projekte“ fallen weg. Jedes Projekt steht nur einmal da.
+- Im Projekt: „Abschließen“ und ein Stift. „Löschen“ steht im Fenster hinter dem Stift.
+- „Offene Hüte“ heißt auch im Projekt „Freie Hüte“.
+- Die Jahresübersicht bleibt im Archiv.
