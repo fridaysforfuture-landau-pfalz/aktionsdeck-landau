@@ -3,7 +3,7 @@
 // Eine neue Version lädt im Hintergrund und wartet, bis die App „Jetzt neu laden“ schickt (js/app.js).
 // Daten der API liegen nicht hier, sondern in IndexedDB (js/cache.js).
 
-const VERSION = '1.5.2';
+const VERSION = '1.5.3';
 const CACHE = 'aktionsdeck-' + VERSION;
 
 const HUELLE = [
@@ -93,6 +93,7 @@ const HUELLE = [
   'js/views/karte-haken.js',
   'js/views/karte-wege.js',
   'js/ui/karte.js',
+  'js/ui/unterreiter.js',
   'js/karte-arten.js',
   'js/views/protokoll.js',
   'js/views/protokoll-rechnen.js',

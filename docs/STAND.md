@@ -4,10 +4,10 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.5.2** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.5.3** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.1, ToDos) und 18.2 (1.5.2, Mobi) sind gebaut, nächster Schritt: 18.3 Projekte.
+- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.1, ToDos), 18.2 (1.5.2, Mobi) und 18.3 (1.5.3, Projekte) sind gebaut, nächster Schritt: 18.4 Material.
   Jede Seite wird erst mit Bildern besprochen und von der Person bestätigt, dann gebaut (Wunsch der Person, 25.12.2026).
   **Etappe 17 „Sicherheit und Datenschutz“** ist fertig (1.4.0 bis 1.4.4), Etappe 16 (Mobi mit Unterreitern und Karte) auch (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
@@ -266,7 +266,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   17.3 (1.4.2): anonyme Umfragen (`Umfragen.gs`), Regeln für Umfragen und fertige Protokolle auch im Skript.
   17.4 (1.4.3): monatliches Aufräumen, Namen in Ausleihe und an Kommentaren, Fotos ohne Eintrag, „Person entfernen“.
   17.5 (1.4.4): Prüfung der Fotos im Skript, Rechenaufgaben gelten nur einmal.
-- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter. 18.2 (1.5.2): Mobi mit „+ Neu“, Trichter und Stift.
+- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter. 18.2 (1.5.2): Mobi mit „+ Neu“, Trichter und Stift. 18.3 (1.5.3): Projekte mit drei Unterreitern.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -309,18 +309,20 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   „Als Mitteilung anheften“. Kommentare mit Farbe sind angeheftete Veranstaltungen.
 - Kacheln: Projekte (ohne Status Planung), ToDos (nur allgemeine, ohne `projekt_id` und `post_id`), TOPs mit „+ Protokoll“.
 - Kommentare überall über `baueKommentare` (`js/ui/kommentare.js`), Marke „💬 n“.
-- Aktionsideen (`js/views/ideen.js`): Aufklapper im Reiter Projekte, „Als Projekt starten“ öffnet „Neues Projekt“ vorausgefüllt; die Idee bleibt.
+- Aktionsideen (`js/views/ideen.js`): Unterreiter im Reiter Projekte (`#/g/<kurz>/projekte/ideen`), „Als Projekt starten“ öffnet „Neues Projekt“ vorausgefüllt; die Idee bleibt.
 - Vorschlagslisten (datalist in `form.js`): höchstens 30 Einträge, je höchstens 40 Zeichen.
 
 ### 4.2 Projekte (Etappe 4, 11)
 
+- **Unterreiter (seit 1.5.3, `js/ui/unterreiter.js`, auch in Mobi):** Projekte, Aktionsideen (`projekte/ideen`), Learnings (`projekte/learnings`). „+ Neu“ legt je nach Unterreiter an.
+  Archiv und Suche nur bei Projekte. Im Projekt: „Abschließen“ und Stift (Bearbeiten, darin „Löschen“).
 - Status `planung|aktiv|erledigt|archiviert`. Erledigt = Archiv (Filter Archiv). „In Planung“ als Aufklapper unten, nie im Kalender.
 - **Zeitplan** (seit 1.2.0, `js/views/projekt-zeitplan.js`): erster Teil im Block, Gantt-Diagramm nur zur Anzeige. Zeilen Projekt (Start bis Aktion, sonst erstes bis
   letztes Datum), je Meilenstein Balken und Raute, ToDos je Meilenstein zum Aufklappen, „Ohne Meilenstein“, Sammelzeile Mobi (ohne „Idee“).
   Anfang eines Meilensteins berechnet (`zeitplanDaten`): erstes fälliges ToDo, sonst Meilenstein davor, sonst Projektstart (keine Spalte `start_datum`, Entscheidung 07.11.2026).
   Antippen zeigt ein Info-Fenster; seit 1.2.1 mit „Bearbeiten“ und „✓ Erledigt“ (Meilenstein nur ohne ToDos). Formulare und Speichern liefert `projekt-todos.js` über `opt.aktionen`.
   Kein gemeinsamer Zeitplan aller Projekte (Entscheidung 07.11.2026).
-- Teile im Block: Zeitplan, ToDos (mit Meilensteinen und „Offene Hüte“), Material, Finanzen, Learnings, Reden, Team, Mobi. Sprung per `#/g/<kurz>/projekte/<id>`.
+- Teile im Block: Zeitplan, ToDos (mit Meilensteinen und „Freie Hüte“), Material, Finanzen, Learnings, Reden, Team, Mobi. Sprung per `#/g/<kurz>/projekte/<id>`.
 - Abschließen gesperrt, wenn festes Material draußen ist. Warnung bei offenen ToDos und nicht beschafftem Material.
 - `projektLoeschen` (Skript) prüft zuerst Material draußen (Code `draussen`), löscht weich alle abhängigen Tabs; Learnings und Protokolle bleiben.
 - **Standard-ToDos** beim Anlegen (Anhang A, `js/vorlagen.js` `STANDARD_TODOS`), Fälligkeit vom Aktionsdatum.
@@ -610,6 +612,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
 - **Etappe 18** (seit 1.5.0, 25.12.2026): Optimierung des Layouts, weniger Knöpfe und Filter auf einmal, Seite für Seite.
   - 18.1 (1.5.0, 1.5.1): ToDos mit Schnellfiltern, Trichter, „Freie Hüte“.
   - 18.2 (1.5.2): Mobi (Social Media) mit „+ Neu“, Trichter, Stift und Umschalter.
+  - 18.3 (1.5.3): Projekte mit den Unterreitern Projekte, Aktionsideen, Learnings, ohne doppelte Liste, Stift zum Bearbeiten und Löschen.
 
 ---
 

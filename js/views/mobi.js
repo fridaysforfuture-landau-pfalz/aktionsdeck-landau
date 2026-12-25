@@ -15,6 +15,7 @@ import { zeigeListe } from '../ui/table.js';
 import { zeigeFenster } from '../ui/fenster.js';
 import { baueFormular } from '../ui/form.js';
 import { baueFilter, stiftIcon } from '../ui/filter.js';
+import { baueUnterreiter } from '../ui/unterreiter.js';
 import { toast } from '../ui/toast.js';
 import { getName } from '../store.js';
 import { zeitText } from './material-rechnen.js';
@@ -47,20 +48,6 @@ const UNTERREITER = [
   ['karte', 'Karte']
 ];
 
-// Knöpfe der Unterreiter (Links, der aktive mit aria-current)
-function baueUnterreiter(kurzname, aktiv) {
-  const basis = '#/g/' + encodeURIComponent(kurzname) + '/mobi/';
-  return el('nav', { class: 'mobi-bereiche', 'aria-label': 'Bereiche von Mobi' },
-    ...UNTERREITER.map(function (u) {
-      const a = el('a', {
-        class: 'mobi-bereich' + (u[0] === aktiv ? ' aktiv' : ''), href: basis + u[0], text: u[1]
-      });
-      if (u[0] === aktiv) a.setAttribute('aria-current', 'page');
-      return a;
-    })
-  );
-}
-
 export async function render(container, ctx) {
   const s = ctx.session;
   leeren(container);
@@ -71,7 +58,8 @@ export async function render(container, ctx) {
   const gewuenscht = UNTERREITER.some(function (u) { return u[0] === ctx.unter; }) ? ctx.unter : '';
   if (vorgabe) merk.unter = 'social';
   else if (gewuenscht) merk.unter = gewuenscht;
-  const unterreiter = baueUnterreiter(s.kurzname, merk.unter);
+  const unterreiter = baueUnterreiter('#/g/' + encodeURIComponent(s.kurzname) + '/mobi/',
+    UNTERREITER, merk.unter, 'Bereiche von Mobi');
 
   // Unterreiter Kalender: der Mobi-Kalender aus dem Reiter Kalender, hier eingebettet
   if (merk.unter === 'kalender') {

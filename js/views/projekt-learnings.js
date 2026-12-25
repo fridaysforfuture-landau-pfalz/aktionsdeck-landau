@@ -1,10 +1,10 @@
 // js/views/projekt-learnings.js
 // Learnings: Aktionsart (frei, mit Vorschlägen aus bisherigen Einträgen) und Text.
-// baueLearningTeil: Teil "Learnings" im Projekt. baueLearningUebersicht: alle, nach Aktionsart gruppiert.
+// baueLearningTeil: Teil "Learnings" im Projekt. baueLearningListe: alle, nach Aktionsart gruppiert (Unterreiter).
 // Learnings bleiben erhalten, auch wenn das Projekt gelöscht wird.
 //
 // opt: { ctx, token, projekt (nur Teil), holeDaten() -> { learnings, projekte },
-//        offen, beiToggle(offen), neuLaden() -> Promise }
+//        offen, beiToggle(offen) (nur Teil), neuLaden() -> Promise }
 
 import { el, txt } from '../ui/dom.js';
 import { api } from '../api.js';
@@ -57,7 +57,7 @@ async function speichern(opt, r, d, projektId, fenster) {
       fenster.schliessen();
       toast(res.geaendert ? 'Änderung gespeichert.' : 'Nichts geändert.');
     }
-    opt.beiToggle(true);
+    if (opt.beiToggle) opt.beiToggle(true);
     await opt.neuLaden();
   } catch (e) {
     if (opt.ctx.behandleFehler(e)) return;
@@ -174,8 +174,13 @@ export function baueLearningTeil(opt) {
     zeilen.length ? zeilen.length + (zeilen.length === 1 ? ' Eintrag' : ' Einträge') : 'noch keine', body);
 }
 
-// Alle Learnings, nach Aktionsart gruppiert (Reiter Projekte)
-export function baueLearningUebersicht(opt) {
+// Knopf „+ Neu“ im Unterreiter Learnings (ohne Projekt)
+export function neuesLearning(opt) {
+  formZeigen(opt, null, '');
+}
+
+// Alle Learnings, nach Aktionsart gruppiert (Unterreiter Learnings im Reiter Projekte)
+export function baueLearningListe(opt) {
   const d = opt.holeDaten();
   const alle = neuesteZuerst(d.learnings || []);
   const titel = {};
@@ -190,9 +195,9 @@ export function baueLearningUebersicht(opt) {
   });
   gruppen.sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
 
-  const body = el('div', { class: 'projekt-teil-body' }, plusKnopf(function () { formZeigen(opt, null, ''); }));
+  const body = el('section', { class: 'karte' });
   if (!gruppen.length) {
-    body.append(el('p', { class: 'leise', text: 'Noch keine Learnings. Im Projekt gibt es den Teil „Learnings“.' }));
+    body.append(el('p', { class: 'leise', text: 'Noch keine Learnings. Trage sie mit „+ Neu“ ein oder im Projekt im Teil „Learnings“.' }));
   }
   gruppen.forEach(function (g) {
     body.append(
@@ -202,7 +207,5 @@ export function baueLearningUebersicht(opt) {
       }))
     );
   });
-  return aufklapper(opt, 'Learnings nach Aktionsart',
-    alle.length ? alle.length + ' Einträge in ' + gruppen.length + (gruppen.length === 1 ? ' Art' : ' Arten') : 'noch keine',
-    body);
+  return body;
 }

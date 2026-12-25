@@ -1,7 +1,7 @@
 // js/views/projekte.js
-// Reiter Projekte: oben die Übersicht (mit Fortschrittsbalken), darunter ein aufklappbarer Block je Projekt.
+// Reiter Projekte mit drei Unterreitern: Projekte (ein aufklappbarer Block je Projekt), Aktionsideen, Learnings.
 // Laufende Projekte (Aktiv) stehen oben, Projekte in Planung getrennt darunter.
-// Anlegen, Bearbeiten und Löschen laufen in kleinen Fenstern. Löschen nimmt alles Zugehörige mit.
+// Anlegen, Bearbeiten und Löschen laufen in kleinen Fenstern (Löschen hinter dem Stift). Es nimmt alles Zugehörige mit.
 // Im Block: Teil "Team und Hüte" (projekt-team.js) und Teil "ToDos" mit Meilensteinen (projekt-todos.js).
 // Weitere Teile folgen in 4.4 bis 4.6.
 // Die Auswahl (aufgeklappte Projekte und Teile) bleibt beim Reiterwechsel erhalten.
@@ -12,21 +12,23 @@ import { ladeMitCache, cacheSet } from '../cache.js';
 import { zeigeFenster } from '../ui/fenster.js';
 import { fortschrittsBalken } from '../ui/balken.js';
 import { baueFormular } from '../ui/form.js';
+import { stiftIcon } from '../ui/filter.js';
+import { baueUnterreiter } from '../ui/unterreiter.js';
 import { toast } from '../ui/toast.js';
 import { SCHEMA, istWahr } from '../schema.js';
 import { zeitText, ausgeliehenProjekt, istVerbrauch } from './material-rechnen.js';
-import { datumText } from './todos-rechnen.js';
+import { datumText, standText } from './todos-rechnen.js';
 import {
   statusText, istAbgeschlossen, fortschritt, fortschrittText, sortiereProjekte, terminText
 } from './projekt-rechnen.js';
 import { baueTodoTeil } from './projekt-todos.js';
 import { baueMaterialTeil } from './projekt-material.js';
 import { baueFinanzTeil } from './projekt-finanzen.js';
-import { baueLearningTeil, baueLearningUebersicht } from './projekt-learnings.js';
+import { baueLearningTeil, baueLearningListe, neuesLearning } from './projekt-learnings.js';
 import { baueRedenTeil } from './projekt-reden.js';
 import { baueTeamTeil } from './projekt-team.js';
 import { ladeTeamKlein, teamKlein } from './team-namen.js';
-import { baueIdeenTeil } from './ideen.js';
+import { baueIdeenListe, neueIdee } from './ideen.js';
 import { baueMobiTeil } from './mobi-plan.js';
 import { baueZeitplanTeil } from './projekt-zeitplan.js';
 import { STANDARD_TODOS, faelligAus } from '../vorlagen.js';
@@ -35,6 +37,13 @@ import * as jahresUebersicht from './uebersicht.js';
 // Bleibt beim Reiterwechsel erhalten. Neue Anmeldung (anderes Token) = leer.
 // offen: aufgeklappte Projekte. teile: aufgeklappte Teile ("<id>:todos", "<id>:team").
 let merk = { token: '', offen: {}, teile: {} };
+
+// Unterreiter: [Kennung, Text]. Ohne Kennung (oder mit einer Projekt-ID) gilt „Projekte“.
+const UNTERREITER = [
+  ['', 'Projekte'],
+  ['ideen', 'Aktionsideen'],
+  ['learnings', 'Learnings']
+];
 
 // Was beim Löschen eines Projekts mitgelöscht wird (Tab, Anzeigename)
 const TEILE = [
@@ -76,10 +85,12 @@ export async function render(container, ctx) {
 
   if (merk.token !== s.token) merk = { token: s.token, offen: {}, teile: {} };
   const offen = merk.offen;
+  const basis = '#/g/' + encodeURIComponent(s.kurzname) + '/projekte/';
+  const unter = ctx.unter === 'ideen' || ctx.unter === 'learnings' ? ctx.unter : '';
 
   let daten = { projekte: [], todos: [], meilensteine: [], team: [], material: [], ausleihe: [], pm: [], fin: [], learnings: [], ideen: [], kommentare: [], mobi: [] };
   let archivModus = false;
-  let sprungId = ctx.unter || '';   // von der Start-Kachel: dieses Projekt aufklappen
+  let sprungId = unter ? '' : (ctx.unter || '');   // von der Start-Kachel: dieses Projekt aufklappen
   let letzteJson = '';
   let meta = null;
   let offline = false;
@@ -90,11 +101,7 @@ export async function render(container, ctx) {
   const suche = el('input', {
     class: 'feld suche-feld', type: 'search', placeholder: 'Suchen …', 'aria-label': 'Suchen'
   });
-  const wahl = el('select', { class: 'feld', 'aria-label': 'Projekt anzeigen' });
-  const uebersicht = el('section', { class: 'karte projekt-uebersicht' });
   const box = el('div');
-  const learnBox = el('div');
-  const ideenBox = el('div');
 
   const archivKnopf = el('button', {
     class: 'knopf knopf-hell', type: 'button', text: 'Archiv',
@@ -102,21 +109,42 @@ export async function render(container, ctx) {
   });
   const neuKnopf = el('button', {
     class: 'knopf', type: 'button', text: '+ Neu',
-    onclick: function () { formZeigen(null); }
+    onclick: function () {
+      if (unter === 'ideen') neueIdee(listenOpt());
+      else if (unter === 'learnings') neuesLearning(listenOpt());
+      else formZeigen(null);
+    }
   });
+
+  archivKnopf.hidden = !!unter;   // Archiv und Suche gelten nur für Projekte
+  const suchZeile = el('div', { class: 'filterzeile filter-projekte' }, suche);
+  suchZeile.hidden = !!unter;
 
   container.append(el('div', { class: 'seite' },
     el('div', { class: 'kopfzeile' },
       el('h1', { text: 'Projekte' }),
       el('div', { class: 'kopf-knoepfe' }, archivKnopf, neuKnopf)
     ),
-    el('div', { class: 'projekt-zwei' }, uebersicht, el('div', null, learnBox, ideenBox)),
-    el('div', { class: 'filterzeile filter-projekte' }, suche, wahl),
+    baueUnterreiter(basis, UNTERREITER, unter, 'Bereiche von Projekte'),
+    suchZeile,
     status,
     box
   ));
 
   // ---- Hilfen ----
+
+  // Für die Unterreiter Aktionsideen und Learnings
+  function listenOpt() {
+    return {
+      ctx: ctx,
+      token: s.token,
+      holeDaten: function () { return daten; },
+      neuLaden: function () { return laden(false); },
+      springe: springe,
+      // „Als Projekt starten“ öffnet das Formular „Neues Projekt“ (mit Standard-ToDos), vorausgefüllt
+      projektAnlegen: function (vorgabe) { formZeigen(null, vorgabe); }
+    };
+  }
 
   // Alle bisherigen Aktionsarten (Projekte, Learnings, Ideen), ohne doppelte
   function aktionsarten() {
@@ -194,19 +222,6 @@ export async function render(container, ctx) {
     ].filter(function (g) { return g.liste.length; });
   }
 
-  function wahlAufbauen(liste) {
-    const alt = wahl.value;
-    leeren(wahl);
-    wahl.append(el('option', {
-      value: '',
-      text: archivModus ? 'Alle abgeschlossenen Projekte' : 'Alle Projekte'
-    }));
-    liste.forEach(function (p) {
-      wahl.append(el('option', { value: String(p.id), text: String(p.titel) }));
-    });
-    wahl.value = liste.some(function (p) { return String(p.id) === alt; }) ? alt : '';
-  }
-
   function statusZeigen() {
     if (!meta) return;
     if (offline) {
@@ -216,11 +231,14 @@ export async function render(container, ctx) {
     }
     const archiv = daten.projekte.filter(istAbgeschlossen).length;
     const laufend = daten.projekte.length - archiv;
-    const zahlen = laufend + (laufend === 1 ? ' laufendes Projekt' : ' laufende Projekte') +
-      ' · ' + archiv + ' im Archiv';
+    let zahlen = laufend + (laufend === 1 ? ' laufendes Projekt' : ' laufende Projekte');
+    if (unter === 'ideen') zahlen = daten.ideen.length + (daten.ideen.length === 1 ? ' Idee' : ' Ideen');
+    else if (unter === 'learnings') {
+      zahlen = daten.learnings.length + (daten.learnings.length === 1 ? ' Eintrag' : ' Einträge');
+    } else if (archivModus) zahlen = archiv + ' im Archiv';
     status.className = 'leise';
     status.textContent = meta.aktuell
-      ? zahlen + ' · Stand ' + zeitText(meta.stand)
+      ? zahlen + ' · Stand ' + standText(meta.stand)
       : 'Zwischengespeichert von ' + zeitText(meta.stand) + '. Aktualisiere …';
   }
 
@@ -231,13 +249,17 @@ export async function render(container, ctx) {
     cacheSet(s.gruppe_id + ':todos', { daten: { todos: daten.todos }, stand: stand });
   }
 
-  // Aus der Übersicht zum Projekt springen und es aufklappen
+  // Zum Projekt springen und es aufklappen (nach dem Anlegen)
   function springe(id) {
     const k = String(id);
     const p = daten.projekte.find(function (x) { return String(x.id) === k; });
     if (!p) return;
+    if (unter) {
+      // Aus „Aktionsideen“ gestartet: in den Unterreiter Projekte wechseln (wenn die Seite noch offen ist)
+      if (box.isConnected) location.hash = basis + encodeURIComponent(k);
+      return;
+    }
     archivModus = istAbgeschlossen(p);
-    if (wahl.value && wahl.value !== k) wahl.value = '';
     suche.value = '';
     offen[k] = true;
     if (istPlanung(p)) merk.planungAuf = true;
@@ -248,39 +270,17 @@ export async function render(container, ctx) {
 
   // ---- Zeichnen ----
 
-  function uebersichtZeile(p) {
-    const f = fortschritt(p.id, daten.todos);
-    return el('button', {
-      class: 'uebersicht-zeile', type: 'button',
-      onclick: function () { springe(p.id); }
-    },
-      el('span', { class: 'uebersicht-kopf' },
-        el('strong', { text: String(p.titel) }),
-        el('span', { class: 'leise', text: terminText(p) })
-      ),
-      fortschrittsBalken(f.prozent, fortschrittText(f))
-    );
-  }
-
-  function uebersichtZeichnen(alle) {
-    // Planung steht nicht in der Übersicht, nur unten im Aufklapper
-    const liste = archivModus ? alle : alle.filter(function (p) { return !istPlanung(p); });
-    leeren(uebersicht);
-    uebersicht.append(el('h2', { text: archivModus ? 'Archiv' : 'Laufende Projekte' }));
-    // Im Archiv: Knopf zur Jahresübersicht (11.5)
+  // Oben im Archiv: Knopf zur Jahresübersicht (11.5). Ohne Projekte ein Hinweis
+  function hinweise(liste) {
     if (archivModus) {
-      uebersicht.append(el('a', {
-        class: 'knopf knopf-hell jahr-knopf', href: '#/g/' + encodeURIComponent(s.kurzname) + '/projekte/uebersicht',
-        text: '📊 Jahresübersicht →'
+      box.append(el('a', {
+        class: 'knopf knopf-hell jahr-knopf', href: basis + 'uebersicht', text: '📊 Jahresübersicht →'
       }));
     }
-    if (!liste.length) {
-      let t = 'Noch kein Projekt angelegt. Mit „+ Neu“ geht es los.';
-      if (daten.projekte.length) t = archivModus ? 'Das Archiv ist leer.' : 'Keine laufenden Projekte.';
-      uebersicht.append(el('p', { class: 'leise', text: t }));
-      return;
-    }
-    liste.forEach(function (p) { uebersicht.append(uebersichtZeile(p)); });
+    if (liste.length) return;
+    let t = 'Noch kein Projekt angelegt. Mit „+ Neu“ geht es los.';
+    if (daten.projekte.length) t = archivModus ? 'Das Archiv ist leer.' : 'Keine laufenden Projekte.';
+    box.append(el('p', { class: 'leise', text: t }));
   }
 
   function block(p) {
@@ -435,13 +435,10 @@ export async function render(container, ctx) {
             }
           }),
           el('button', {
-            class: 'knopf knopf-hell knopf-klein', type: 'button', text: 'Bearbeiten',
+            class: 'knopf knopf-hell knopf-klein projekt-stift', type: 'button',
+            title: 'Projekt bearbeiten', 'aria-label': 'Projekt bearbeiten',
             onclick: function () { formZeigen(p); }
-          }),
-          el('button', {
-            class: 'knopf knopf-gefahr knopf-klein', type: 'button', text: 'Löschen',
-            onclick: function () { loeschen(p); }
-          })
+          }, stiftIcon())
         ),
         p.beschreibung ? el('p', { class: 'notiz', text: String(p.beschreibung) }) : null,
         el('div', { class: 'projekt-info-zwei' },
@@ -471,51 +468,31 @@ export async function render(container, ctx) {
   }
 
   function zeichne() {
+    if (unter) {
+      leeren(box);
+      box.append(unter === 'ideen' ? baueIdeenListe(listenOpt()) : baueLearningListe(listenOpt()));
+      statusZeigen();
+      return;
+    }
     const liste = imModus();
-    wahlAufbauen(liste);
     const q = suche.value.trim().toLowerCase();
-    const nurId = wahl.value;
     const angezeigt = liste.filter(function (p) {
-      if (nurId && String(p.id) !== nurId) return false;
       if (!q) return true;
       return [p.titel, p.ort, p.beschreibung].join(' ').toLowerCase().indexOf(q) >= 0;
     });
 
     const abgeschlossen = daten.projekte.filter(istAbgeschlossen).length;
     archivKnopf.textContent = archivModus
-      ? '← Zurück zu den Projekten'
+      ? '← Zurück'
       : 'Archiv' + (abgeschlossen ? ' (' + abgeschlossen + ')' : '');
-
-    uebersichtZeichnen(liste);
-    leeren(learnBox);
-    learnBox.append(baueLearningUebersicht({
-      ctx: ctx,
-      token: s.token,
-      holeDaten: function () { return daten; },
-      offen: !!merk.learnAuf,
-      beiToggle: function (o) { merk.learnAuf = o; },
-      neuLaden: function () { return laden(false); }
-    }));
-
-    leeren(ideenBox);
-    ideenBox.append(baueIdeenTeil({
-      ctx: ctx,
-      token: s.token,
-      holeDaten: function () { return daten; },
-      offen: !!merk.ideenAuf,
-      beiToggle: function (o) { merk.ideenAuf = o; },
-      neuLaden: function () { return laden(false); },
-      springe: springe,
-      // „Als Projekt starten“ öffnet das Formular „Neues Projekt“ (mit Standard-ToDos), vorausgefüllt
-      projektAnlegen: function (vorgabe) { formZeigen(null, vorgabe); }
-    }));
 
     leeren(box);
     Object.keys(bloecke).forEach(function (k) { delete bloecke[k]; });
+    hinweise(liste);
     if (liste.length && !angezeigt.length) {
       box.append(el('p', { class: 'leise', text: 'Nichts gefunden.' }));
     }
-        gruppenVon(angezeigt).forEach(function (g) {
+    gruppenVon(angezeigt).forEach(function (g) {
       if (g.titel === 'In Planung') {
         // In Planung: Aufklapper ganz unten, Zustand bleibt beim Reiterwechsel
         const hd = el('details', { class: 'projekt-teil projekt-gruppe-planung' });
@@ -564,9 +541,18 @@ export async function render(container, ctx) {
       onAbbrechen: function () { fenster.schliessen(); }
     });
     if (neuAnlegen) zeilen = standardTodosEinbauen(form);
+    const inhalt = el('div', null, form);
+    if (!neuAnlegen) {
+      inhalt.append(el('div', { class: 'fenster-loeschen' },
+        el('button', {
+          class: 'knopf knopf-gefahr', type: 'button', text: 'Löschen',
+          onclick: function () { loeschen(p, fenster); }
+        })
+      ));
+    }
     fenster = zeigeFenster(
       neuAnlegen ? 'Neues Projekt' : 'Projekt bearbeiten: ' + String(p.titel),
-      form
+      inhalt
     );
   }
 
@@ -719,7 +705,8 @@ export async function render(container, ctx) {
   
   // ---- Löschen (mit allem Zugehörigen) ----
 
-  async function loeschen(p) {
+  // fenster: das offene Fenster „Projekt bearbeiten“. Es schließt, wenn gelöscht ist oder der Stand veraltet war.
+  async function loeschen(p, fenster) {
     let r;
     try {
       r = await api('listMehrere', {
@@ -750,6 +737,7 @@ export async function render(container, ctx) {
     try {
       await api('projektLoeschen', { id: p.id, bekannt: p.geaendert_am }, s.token);
       delete offen[String(p.id)];
+      fenster.schliessen();
       toast('Projekt gelöscht.');
       await laden(false);
     } catch (e) {
@@ -757,9 +745,11 @@ export async function render(container, ctx) {
       if (e.code === 'draussen') {
         window.alert(e.message);
       } else if (e.code === 'konflikt') {
+        fenster.schliessen();
         toast('Jemand anderes hat dies gerade geändert. Bitte neu öffnen.');
         laden(false);
       } else if (e.code === 'nicht_gefunden') {
+        fenster.schliessen();
         toast('Dieses Projekt gibt es nicht mehr.');
         laden(false);
       } else {
@@ -852,10 +842,6 @@ export async function render(container, ctx) {
   }
 
   suche.addEventListener('input', zeichne);
-  wahl.addEventListener('change', function () {
-    if (wahl.value) offen[wahl.value] = true;
-    zeichne();
-  });
   // Während ein Häkchen noch gespeichert wird, wird nicht aktualisiert
   ctx.setzeRefresh(function () {
     if (Object.keys(arbeitet).length) return Promise.resolve();

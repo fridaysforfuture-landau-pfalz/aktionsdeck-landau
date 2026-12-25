@@ -1,5 +1,7 @@
 > Ein Projekt ist eine Aktion oder Kampagne mit allem, was dazugehört.
 
+Oben im Reiter wechselst du zwischen „Projekte“, „Aktionsideen“ und „Learnings“. „+ Neu“ legt immer das an, was du gerade siehst.
+
 ## Ein Projekt anlegen
 
 Mit „+ Neu“ legst du ein Projekt an. Du gibst einen Titel, eine Beschreibung, den Ort, die Aktionsart und die wichtigen Daten an: Start, Aktionsdatum und Deadline. Ein Budget kannst du auch eintragen. Beim Anlegen schlägt die App Standard-ToDos vor, zum Beispiel die Anmeldung bei der Stadt oder die Pressearbeit. Die Daten rechnet sie vom Aktionsdatum aus. Du setzt einen Haken bei allem, was ihr braucht.
@@ -8,7 +10,7 @@ Ein Projekt hat einen Status. In Planung steht es unten im Aufklapper „In Plan
 
 ## Die Teile eines Projekts
 
-Klappst du ein Projekt auf, siehst du seine Teile. Ganz oben steht der Zeitplan (mehr dazu unten). Bei den ToDos und Meilensteinen planst du die Aufgaben. Unter „Offene Hüte“ stehen Aufgaben, für die noch jemand gesucht wird. Für Meilensteine gibt es Vorlagen mit passenden Schritten.
+Klappst du ein Projekt auf, siehst du seine Teile. Ganz oben steht der Zeitplan (mehr dazu unten). Bei den ToDos und Meilensteinen planst du die Aufgaben. Unter „Freie Hüte“ stehen Aufgaben, für die noch jemand gesucht wird. Für Meilensteine gibt es Vorlagen mit passenden Schritten.
 
 Beim Material merkst du Dinge aus dem Bestand für das Projekt vor, leihst sie aus oder trägst eigene Positionen ein, die noch besorgt werden müssen. Bei den Finanzen stehen die Posten mit geplanten und echten Beträgen und einem Haken für „bezahlt“. Hat eure Gruppe ein Konto bei OpenCollective, steht oben bei den Finanzen auch der Kontostand mit Datum. Er wird jeden Montag von selbst abgerufen. Mit „Jetzt abrufen“ holst du ihn sofort, höchstens einmal pro Stunde. Das ist nur zum Anschauen: Das Geld selbst läuft weiter über OpenCollective. Im Teil Mobi plant ihr die Beiträge für Social Media und Presse. Bei den Learnings haltet ihr fest, was ihr beim nächsten Mal anders machen wollt. Dazu kommen die Reden zum Projekt und ein Überblick, wer im Team welche Hüte hat.
 
@@ -36,7 +38,7 @@ In den Teilen „Zeitplan“, „ToDos“ und „Material“ eines Projekts gibt
 
 ## Ein Projekt abschließen
 
-Ist die Aktion vorbei, setzt du den Status auf „erledigt“. Ist noch festes Material für das Projekt draußen, geht das nicht. Das Material muss zuerst zurückgegeben werden. Offene ToDos und noch nicht beschafftes Material zeigt dir die App vorher als Warnung.
+Ist die Aktion vorbei, klappst du das Projekt auf und tippst auf „Abschließen“. Mit dem Stift daneben änderst oder löschst du das Projekt. Ist noch festes Material für das Projekt draußen, geht das nicht. Das Material muss zuerst zurückgegeben werden. Offene ToDos und noch nicht beschafftes Material zeigt dir die App vorher als Warnung.
 
 ## Jahresübersicht
 
@@ -54,6 +56,8 @@ Je Jahr stehen dort:
 
 Ein Projekt zählt zum Jahr seines Aktionsdatums (sonst Deadline, Start oder Anlegedatum). Alles andere zählt nach seinem eigenen Datum, zum Beispiel ein ToDo nach dem Tag, an dem es erledigt wurde. Termine, die nur aus Vorlagen berechnet werden (zum Beispiel jedes Plenum), zählen nicht. Mit „Als Text kopieren“ nimmst du ein Jahr als Text mit, zum Beispiel in eine E-Mail oder ein Dokument.
 
-## Aktionsideen
+## Aktionsideen und Learnings
 
-Ideen für spätere Aktionen sammelt ihr im Aufklapper „Aktionsideen“. Mit „Als Projekt starten“ wird aus einer Idee ein neues Projekt in Planung. Die Idee bleibt trotzdem in der Liste stehen.
+Ideen für spätere Aktionen sammelt ihr oben unter „Aktionsideen“. Mit „Als Projekt starten“ wird aus einer Idee ein neues Projekt in Planung. Die Idee bleibt trotzdem in der Liste stehen.
+
+Unter „Learnings“ stehen die Learnings aus allen Projekten, geordnet nach Aktionsart. So seht ihr vor der nächsten Demo, was ihr euch bei der letzten vorgenommen habt.
