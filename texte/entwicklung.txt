@@ -27,6 +27,7 @@ Jede Etappe beginnt mit einem Plan und Rückfragen. Nach jedem Schritt prüft ei
 
 Ab Version 1.0 steht hier jede neue Version mit einer kurzen Zeile, die neueste oben.
 
+- **1.5.11** (25.12.2026): Der Umbau des Layouts ist abgeschlossen. In der App ändert sich nichts.
 - **1.5.10** (25.12.2026): Am Handy wechselst du mit Wischen nach links oder rechts den Reiter. Der Hinweis „Neue Version da“ geht am Handy über die ganze Breite.
 - **1.5.9** (25.12.2026): „Mehr“ öffnet am Handy ein kleines Menü direkt über dem Knopf. Am PC stehen alle Reiter in der Seitenleiste, Name, Abmelden und Darstellung stehen hinter deinem Namen.
 - **1.5.8** (25.12.2026): Dokumentation, Team und Wiki sind aufgebaut wie die anderen Reiter: „+ Neu“ oben, gleich breite Knöpfe für die Bereiche und Filter hinter dem Trichter.
