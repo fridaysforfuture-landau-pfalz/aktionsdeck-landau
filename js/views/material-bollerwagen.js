@@ -41,7 +41,7 @@ export function hauptteilLesen(text) {
   return m ? m[1].trim() : '';
 }
 
-// Text der Datei -> [{ kennung, titel, wagen, teile: [{ name, min, max }] }]
+// Text der Datei -> [{ kennung, titel, wagen, wagenHinweis, teile: [{ name, min, max }] }]
 export function inhaltLesen(text) {
   const aufbauten = [];
   let akt = null;
@@ -51,13 +51,18 @@ export function inhaltLesen(text) {
     const kopf = z.match(/^\[(.+)\]$/);
     if (kopf) {
       const titel = kopf[1].trim();
-      akt = { kennung: kennungVon(titel), titel: titel, wagen: '', teile: [] };
+      akt = { kennung: kennungVon(titel), titel: titel, wagen: '', wagenHinweis: '', teile: [] };
       aufbauten.push(akt);
       return;
     }
     if (!akt) return;
     const w = z.match(/^Wagen:\s*(.*)$/i);
-    if (w) { akt.wagen = w[1].trim(); return; }
+    if (w) {
+      const t = w[1].split('|');
+      akt.wagen = t[0].trim();
+      akt.wagenHinweis = (t[1] || '').trim();
+      return;
+    }
     const teile = z.split('|').map(function (x) { return x.trim(); });
     const n = anzahlLesen(teile[1] === undefined ? '1' : teile[1]);
     if (!teile[0] || !n) return;
@@ -200,14 +205,14 @@ export function baueBollerwagen(opt) {
 
   // Was in der Spalte „Verfügbar“ steht
   function freiText(r) {
-    if (r.wagen) return '';
+    if (r.wagen) return r.hinweis;   // „Extra anfragen und ausleihen“
     if (!r.z) return 'Nicht im Material gefunden';
     return r.frei === null ? '' : r.frei + ' von ' + r.z.anzahl;
   }
   // Grün: Im Lager ist genug für den Aufbau (bei freiwilligen Teilen mindestens eins). Sonst rot.
   function freiKlasse(r) {
-    if (r.wagen || (r.z && r.frei === null)) return '';
-    const genug = r.z && r.frei >= Math.max(1, r.teil.min);
+    if (r.z && r.frei === null) return '';
+    const genug = !r.wagen && r.z && r.frei >= Math.max(1, r.teil.min);
     return genug ? 'boller-da' : 'boller-weg';
   }
 
@@ -243,16 +248,17 @@ export function baueBollerwagen(opt) {
     aktionen.append(el('a', { class: 'knopf knopf-hell', href: '#/bollerwagen/' + a.kennung, text: 'Anleitung' }));
     if (!d.material.length) return;
 
-    // Oben der Wagen, darunter eingerückt die Teile. Der Wagen von Foodsharing steht nicht im Material.
+    // Oben der Wagen, darunter eingerückt die Teile. Der Wagen aus dem Material steht schon da,
+    // den von Foodsharing (nicht im Material) müssen alle extra anfragen.
     const istHaupt = function (r) { return schluessel(r.teil.name) === schluessel(hauptteil); };
     const liste = zeilen.filter(istHaupt).concat(zeilen.filter(function (r) { return !istHaupt(r); }));
-    if (!liste.some(istHaupt)) liste.unshift({ wagen: true, teil: { name: a.wagen || 'Bollerwagen', min: 1, max: 1 }, z: null, bei: [] });
+    if (!liste.some(istHaupt)) liste.unshift({ wagen: true, hinweis: a.wagenHinweis, teil: { name: a.wagen || 'Bollerwagen', min: 1, max: 1 }, z: null, bei: [] });
     liste.forEach(function (r, i) {
       r.id = r.z ? r.z.id : 'zeile' + i;
       r.name = r.teil.name;
       r._unter = i > 0;
     });
-    const braucht = function (r) { return anzahlText(r.teil) + (r.teil.min === 0 ? ' (freiwillig)' : ''); };
+    const braucht = function (r) { return istHaupt(r) ? '' : anzahlText(r.teil) + (r.teil.min === 0 ? ' (freiwillig)' : ''); };
     zeigeListe(box, liste, [
       { name: 'name', label: 'Name' },
       { name: 'braucht', label: 'Ihr braucht', wert: braucht },
@@ -262,7 +268,7 @@ export function baueBollerwagen(opt) {
       return {
         titel: r.teil.name,
         zeilen: [
-          r.wagen ? '' : 'Ihr braucht: ' + braucht(r),
+          braucht(r) ? 'Ihr braucht: ' + braucht(r) : '',
           freiText(r) ? { text: (r.z ? 'Verfügbar: ' : '') + freiText(r), klasse: freiKlasse(r) } : '',
           r.bei.length ? 'Gerade bei ' + beiText(r) : ''
         ]

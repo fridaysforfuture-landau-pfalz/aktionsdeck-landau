@@ -24,7 +24,7 @@
 [Groß]
 ## Leerer Bollerwagen
 Bild: wagen leer
-Mit allen 4 Wänden, von Foodsharing.
+Mit allen 4 Wänden, von Foodsharing. Extra anfragen und ausleihen.
 
 ## Box, Akku, Box reinstellen
 Bild: wagen
@@ -152,7 +152,7 @@ Im Material zurückgeben.
 [Klein]
 ## Leerer Bollerwagen
 Bild: wagen leer
-Mit allen 4 Wänden, von Foodsharing.
+Mit allen 4 Wänden, von Foodsharing. Extra anfragen und ausleihen.
 
 ## Box, Akku, Box reinstellen
 Bild: wagen

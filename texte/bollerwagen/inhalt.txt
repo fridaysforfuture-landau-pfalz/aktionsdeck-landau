@@ -5,6 +5,7 @@
 # - "Hauptteil: …" ist der Name des Bollerwagens im Material. Es zählen nur Teile der Gruppe, der er gehört.
 # - [Name] beginnt einen Aufbau. Die Reihenfolge hier ist die Reihenfolge der Knöpfe in der App.
 # - "Wagen: …" steht oben in der Liste, wenn der Aufbau einen anderen Wagen braucht als den aus dem Material.
+#   Der Text nach dem | steht in Rot daneben.
 # - Jede andere Zeile ist ein Teil: Name | Anzahl. Was dahinter nach einem weiteren | steht, ist nur für euch.
 #   Der Name muss genau so heißen wie das Material im Reiter Material (Groß- und Kleinschreibung egal).
 #   Anzahl: eine Zahl (2) oder von–bis (1-2). Beginnt sie mit 0 (0-2), ist das Teil freiwillig.
@@ -12,7 +13,7 @@
 Hauptteil: Bollerwagen FFF
 
 [Groß]
-Wagen: Bollerwagen von Foodsharing
+Wagen: Bollerwagen von Foodsharing | Extra anfragen und ausleihen
 PA-Box | 2
 LKW-Akku | 1
 Klemmanschluss (Akku) | 2 | Rot und blau, beide an den Konverter.
@@ -26,7 +27,7 @@ Kabelmikro | 0-2
 Klinkenkabel 6,3 mm | 0-2 | Für Musik vom Handy oder Laptop.
 
 [Klein]
-Wagen: Bollerwagen von Foodsharing
+Wagen: Bollerwagen von Foodsharing | Extra anfragen und ausleihen
 PA-Box | 2
 LKW-Akku | 1
 Klemmanschluss (Akku) | 2 | Rot und blau, beide an den Konverter.
