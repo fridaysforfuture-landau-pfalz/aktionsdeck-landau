@@ -173,7 +173,7 @@ async function route() {
   };
 
   // 12.13: Unbekannte Adressen zeigen „Seite nicht gefunden“ (früher still zum Start).
-  const bekannt = ['', 'info', 'wiki', 'termine', 'neue-gruppe', 'g'].indexOf(teile[0]) >= 0 &&
+  const bekannt = ['', 'info', 'wiki', 'termine', 'neue-gruppe', 'bollerwagen', 'g'].indexOf(teile[0]) >= 0 &&
     !(teile[0] === 'info' && teile[1] && !OEFFENTLICH.some(function (x) { return x.id === teile[1]; }));
   if (!bekannt) {
     setzeFarbe('');
@@ -218,6 +218,21 @@ async function route() {
       container.textContent = 'Die Termine konnten nicht geladen werden.';
     }
     seiteFertig(nummer, 'termine', 'Termine', container);
+    return;
+  }
+
+  // Aufbau-Anleitung für den Bollerwagen: ohne Login (seit 1.6.2, wird erst bei Bedarf geladen)
+  if (teile[0] === 'bollerwagen') {
+    setzeFarbe('');
+    ctx.aufbauTeile = teile.slice(1);
+    try {
+      const ba = await import('./views/bollerwagen-aufbau.js');
+      if (nummer !== laufNummer) return;
+      await ba.render(container, ctx);
+    } catch (e) {
+      container.textContent = 'Die Anleitung konnte nicht geladen werden.';
+    }
+    seiteFertig(nummer, 'bollerwagen', 'Bollerwagen aufbauen', container);
     return;
   }
 

@@ -38,7 +38,7 @@ XLR-Kabel | 2-3 | Eins je Kabelmikro und eins zur zweiten Box.
 Klinkenkabel 6,3 mm | 0-2 | Für Musik vom Handy oder Laptop.
 
 [Ganz klein]
-Hinweis: Eine Box im Bollerwagen von FFF. Die Box hat zwei Eingänge.
+Hinweis: Eine Box im Bollerwagen von FFF. Die Box hat zwei Kombi-Buchsen, in jede passt ein XLR-Kabel oder ein Klinkenkabel. Mit Funkmikro ist noch eine frei.
 Bollerwagen FFF | 1
 PA-Box | 1
 LKW-Akku | 1
