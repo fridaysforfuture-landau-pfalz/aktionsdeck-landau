@@ -4,14 +4,14 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.4.4** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.5.0** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: **Etappe 17 „Sicherheit und Datenschutz“**. Der Plan liegt nur in den Projektdateien im Chat
-  (`plaene/sicherheit-plan-etappe-17.md`), nicht im Repo (Regel 1.9). 17.1 (1.4.0) bis 17.5 (1.4.4) sind gebaut.
-  **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“** ist fertig (1.3.0 bis 1.3.7).
+- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.0, ToDos) ist gebaut, nächster Schritt: 18.2 Mobi.
+  Jede Seite wird erst mit Bildern besprochen und von der Person bestätigt, dann gebaut (Wunsch der Person, 25.12.2026).
+  **Etappe 17 „Sicherheit und Datenschutz“** ist fertig (1.4.0 bis 1.4.4), Etappe 16 (Mobi mit Unterreitern und Karte) auch (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
-- 17.6 wird vorerst nicht gebaut (Entscheidung der Person, 24.12.2026). Nach Etappe 17 folgt **Optimierung des Layouts** (Reihenfolge der Person, 24.12.2026), wieder mit einem Plan.
+- 17.6 wird vorerst nicht gebaut (Entscheidung der Person, 24.12.2026).
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte · Anhang A Standard-ToDos · Anhang B Mobi-Standard-Beiträge
@@ -260,12 +260,13 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   Berichte zu Sicherheit, Geschwindigkeit, Ungenutztem, Barrierefreiheit und CSS liegen nur in den Projektdateien im Chat (`pruefung/`), nicht im Repo.
 - Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“ ist fertig (1.3.0 bis 1.3.7, 20. bis 24.12.2026). `Schema.gs` und `Werkzeuge.gs` mit
   `Karte_Orte` und `Karte_Runden` hat die Person eingespielt. Für FFF stehen 42 Orte im Sheet (2 davon pausiert). Auf einem echten Handy prüft die Person.
-- Etappe 17 „Sicherheit und Datenschutz“ läuft. 17.1 (1.4.0): genauere Texte zu Umfragen und Datenschutz, Speichern nach dem Abmelden verhindert,
+- Etappe 17 „Sicherheit und Datenschutz“ ist fertig (1.4.0 bis 1.4.4, 24.12.2026). Alle Handgriffe an Skript und Sheet hat die Person erledigt (gemeldet 25.12.2026). 17.1 (1.4.0): genauere Texte zu Umfragen und Datenschutz, Speichern nach dem Abmelden verhindert,
   Anzeigename nur noch bei Aufrufen mit Anmeldung. Sheet und Skript unverändert.
   17.2 (1.4.1): Anmeldung und Speichern im Skript. Die Person spielt das Skript ein und setzt danach neue PINs für alle Gruppen.
   17.3 (1.4.2): anonyme Umfragen (`Umfragen.gs`), Regeln für Umfragen und fertige Protokolle auch im Skript.
   17.4 (1.4.3): monatliches Aufräumen, Namen in Ausleihe und an Kommentaren, Fotos ohne Eintrag, „Person entfernen“.
   17.5 (1.4.4): Prüfung der Fotos im Skript, Rechenaufgaben gelten nur einmal.
+- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.0): ToDos mit Schnellfiltern, Trichter und Archiv unter der Liste.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -334,7 +335,10 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 ### 4.3 ToDos (Etappe 3)
 
 - `text` = Titel, `details` = weitere Informationen. Offene oben, „Erledigt, letzte 2 Wochen“, Archiv (erledigt_am, sonst geaendert_am, 14 Tage).
-- Überfällig rot, heute orange. Filter: Suche, Verantwortlich, Fälligkeit, Priorität, Nur meine. Abhaken ohne Konfliktprüfung, Bearbeiten mit.
+- **Filter (seit 1.5.0):** Schnellfilter mit Zahl „Überfällig“, „Heute“ (höchstens einer davon) und „Für mich“; Knöpfe ohne Treffer fallen weg, „Für mich“ bleibt.
+  Suche mit Trichter für Verantwortlich, Termine (diese Woche, ohne Datum) und Priorität, am Handy und am PC. „Archiv“ steht unter der Liste. Keine Spalte „Status“.
+  Der rote Kasten „Freie Hüte (n)“ zeigt ToDos ohne Verantwortliche, Filter gelten dort nicht.
+- Überfällig rot, heute orange. Abhaken ohne Konfliktprüfung, Bearbeiten mit.
 - Sammel-ToDos „📣 Kanalgruppe“ aus Mobi-Beiträgen (berechnet, nicht gespeichert, `js/views/mobi-todo.js`).
 
 ### 4.4 Material und Ausleihe (Etappe 2)
@@ -457,7 +461,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 ## 5. Technik-Merkzettel
 
-- **Hilfsmodule, die du vor dem Neubauen suchst und wiederverwendest:** `js/ui/dom.js` (`el`, `leeren`, `txt`; seit 0.34.6 `txt` nur noch dort), `js/ui/fenster.js` (`zeigeFenster`),
+- **Hilfsmodule, die du vor dem Neubauen suchst und wiederverwendest:** `js/ui/filter.js` (`baueFilter`: Suche mit Trichter, `baueSchnellfilter`: Knöpfe mit Zahl, `filterIcon`; seit 1.5.0), `standText` in `js/views/todos-rechnen.js` („Stand 15:20“), `js/ui/dom.js` (`el`, `leeren`, `txt`; seit 0.34.6 `txt` nur noch dort), `js/ui/fenster.js` (`zeigeFenster`),
   `js/ui/form.js` (`baueFormular`; Feldtypen text, zahl, datum, zeit, farbe, langtext, auswahl, bool, foto; Vorschlag darf `{ wert, label }` sein),
   `js/ui/table.js` (`zeigeListe`), `js/ui/toast.js`, `js/ui/kommentare.js` (`baueKommentare`), `js/views/todos-rechnen.js`,
   `js/views/kalender-rechnen.js`, `js/views/mobi-rechnen.js`, `js/views/mobi-zeitstrahl.js` (`beschriftungen`, `kurzDatum`: Zeitachse, auch im Zeitplan), `js/ui/karte.js` (`baueKarte`: Karte mit Punkten), `js/wiki-format.js` (`zeichneText`), `js/views/wiki-rechnen.js`,
@@ -526,7 +530,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 - `apps-script/`: Code.gs, Auth.gs, Daten.gs, Schema.gs, Util.gs, Ausleihe.gs, Upload.gs, Aufraeumen.gs, Termine.gs, Mobi.gs, Protokoll.gs,
   Team.gs, Wiki.gs, Konto.gs, Signal.gs, Antrag.gs (Anträge neuer Gruppen, seit 1.1.0), Umfragen.gs (Abstimmen, seit 1.4.2), Personen.gs (Person entfernen, seit 1.4.3), Setup.gs, Werkzeuge.gs (nur Editor-Werkzeuge, keine Bereitstellung nötig).
 - `js/`: app, config, api, store, cache, schema, vorlagen, kanaele, karte-arten, wiki-format, gruppeninfo, darstellung-start (normales Skript).
-- `js/ui/`: dom, toast, modal, nav, table, detail, form, logo, kopf, bild, lightbox, fenster, balken, kommentare, neu-seit, druck, darstellung, signal, karte.
+- `js/ui/`: dom, toast, modal, nav, table, detail, form, logo, kopf, bild, lightbox, fenster, filter, balken, kommentare, neu-seit, druck, darstellung, signal, karte.
 - `js/views/`: gruppen, neue-gruppe, login, nicht-gefunden, start, start-umfragen, start-brett, mehr, info, platzhalter, ideen,
   material, material-detail, material-rechnen, material-buchen, material-vormerken,
   todos, todos-rechnen, todos-abhaken, todos-hut,
@@ -544,7 +548,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 ## 7. Pläne
 
-- **Jetzt:** Etappe 17 Sicherheit und Datenschutz (aus zwei Prüfberichten der Person, Plan nur in den Projektdateien), dann Optimierung des Layouts, je mit eigenem Plan.
+- **Jetzt:** Etappe 18 Optimierung des Layouts (`docs/PLAN-ETAPPE-18.md`), Seite für Seite.
   Offen bleibt Etappe 15 Bollerwagen (#99).
   Ideen sammelt die Person. Jede neue Etappe beginnt mit einem Plan mit Rückfragen
   (`docs/PLAN-ETAPPE-<n>.md`), dann Schritt für Schritt je ein Pull Request; nach jedem Schritt prüft die Person am Handy und am PC.
@@ -595,12 +599,14 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 16.5 (1.3.5): Echte Wege zu Fuß oder mit dem Rad, Linie entlang der Straßen, geschätzte Zeit.
   - Zwischendurch (1.3.6): Route durch alle Orte beim Öffnen der Karte. 42 Orte für FFF direkt im Sheet eingetragen.
   - 16.6 (1.3.7): Abschluss, Plan eingearbeitet und gelöscht, Anleitung ergänzt.
-- **Etappe 17** (seit 1.4.0, 24.12.2026): Sicherheit und Datenschutz, Plan nur in den Projektdateien.
+- **Etappe 17** (1.4.0 bis 1.4.4, 24.12.2026, Pull Requests #108 bis #112): Sicherheit und Datenschutz, Plan nur in den Projektdateien.
   - 17.1 (1.4.0): Texte zu Umfragen und Datenschutz, Gerätespeicher nach dem Abmelden, Name nur bei Aufrufen mit Anmeldung, kaputte Links.
   - 17.2 (1.4.1): Anmeldung (bekannte Geräte, längere PINs, E-Mail bei Sperre, Ablaufdatum) und sicheres Speichern im Skript.
   - 17.3 (1.4.2): Anonyme Umfragen, Regeln für Umfragen und fertige Protokolle im Skript.
   - 17.4 (1.4.3): Monatliches Aufräumen (Ausleihe, Reste, Fotos), Kommentare gehen mit, „Person entfernen“ im Sheet.
   - 17.5 (1.4.4): Fotos im Skript geprüft und begrenzt, Rechenaufgaben nur einmal gültig.
+- **Etappe 18** (seit 1.5.0, 25.12.2026): Optimierung des Layouts, weniger Knöpfe und Filter auf einmal, Seite für Seite.
+  - 18.1 (1.5.0): ToDos mit Schnellfiltern, Trichter, Archiv unter der Liste, „Freie Hüte“.
 
 ---
 

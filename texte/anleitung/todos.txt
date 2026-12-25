@@ -10,7 +10,7 @@ Oben stehen die offenen ToDos. Was überfällig ist, ist rot, und was heute fäl
 
 ## Hüte
 
-Unter „Noch offen“ stehen die Aufgaben ohne Verantwortliche. Mit „Hut übernehmen“ trägst du dich ein. Mit „Weitergeben“ gibst du einen Hut an eine andere Person ab. Im Reiter Team siehst du, wer wie viele Hüte hat. Mehr dazu steht unter [[Team]].
+Unter „Freie Hüte“ stehen die Aufgaben ohne Verantwortliche. Mit „Hut übernehmen“ trägst du dich ein. Mit „Weitergeben“ gibst du einen Hut an eine andere Person ab. Im Reiter Team siehst du, wer wie viele Hüte hat. Mehr dazu steht unter [[Team]].
 
 ## Kommentare
 

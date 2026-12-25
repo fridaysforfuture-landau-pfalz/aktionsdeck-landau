@@ -33,7 +33,7 @@ let projektTitel = {};
 // Anzahl Kommentare je ToDo (wird beim Laden gefüllt)
 let kommZahl = {};
 
-// Ist die Liste "Noch offen" aufgeklappt? (bleibt beim Reiterwechsel erhalten)
+// Ist die Liste "Freie Hüte" aufgeklappt? (bleibt beim Reiterwechsel erhalten)
 let hutAuf = false;
 
 function projektName(t) {
@@ -475,7 +475,7 @@ export async function render(container, ctx) {
     markieren(box, zeilen);
   }
 
-    // ---- Noch offen: ToDos ohne Verantwortliche (Filter gelten hier nicht) ----
+  // ---- Freie Hüte: ToDos ohne Verantwortliche (Filter gelten hier nicht) ----
 
   function hutOpt(t) {
     return {
@@ -514,8 +514,8 @@ export async function render(container, ctx) {
     hutBox.append(
       el('summary', null,
         el('span', { class: 'teil-pfeil', 'aria-hidden': 'true', text: '▸' }),
-        el('strong', { text: 'Noch offen' }),
-        el('span', { class: 'leise', text: freie.length + ' ToDos ohne Verantwortliche' })
+        el('strong', { text: 'Freie Hüte (' + freie.length + ')' }),
+        el('span', { class: 'leise', text: 'ToDos ohne Verantwortliche' })
       ),
       el('div', { class: 'projekt-teil-body' },
         el('p', {
