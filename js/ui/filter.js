@@ -33,6 +33,20 @@ export function stiftIcon() {
   return symbol('M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5zM14.5 6l3 3');
 }
 
+// Symbole auf dem Start (seit 1.5.7): Pfeil zum Reiter, alles auf- und zuklappen, Pinnnadel, Papierkorb
+export function pfeilIcon() {
+  return symbol('M5 12h14M13 6l6 6-6 6');
+}
+export function aufklappIcon(zu) {
+  return symbol(zu ? 'M6 11l6-6 6 6M6 19l6-6 6 6' : 'M6 5l6 6 6-6M6 13l6 6 6-6');
+}
+export function nadelIcon() {
+  return symbol('M9 3h6l-1 6 4 4H6l4-4zM12 13v8');
+}
+export function korbIcon() {
+  return symbol('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5');
+}
+
 // suche: Suchfeld. felder: Auswahlfelder (select), leerer Wert = Filter ist aus.
 // Ein Feld mit hidden zählt nicht mit (es gilt in dieser Ansicht nicht).
 // beiAenderung: wird nach „Filter zurücksetzen“ aufgerufen.

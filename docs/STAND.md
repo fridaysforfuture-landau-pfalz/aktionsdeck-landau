@@ -4,10 +4,10 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.5.6** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.5.7** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.1, ToDos), 18.2 (1.5.2, Mobi), 18.3 (1.5.3, Projekte), 18.4 (1.5.4, Material), 18.5 (1.5.5, Kalender) und 18.5b (1.5.6, Karte in Mobi) sind gebaut, nächster Schritt: 18.6 Start.
+- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.1, ToDos), 18.2 (1.5.2, Mobi), 18.3 (1.5.3, Projekte), 18.4 (1.5.4, Material), 18.5 (1.5.5, Kalender), 18.5b (1.5.6, Karte in Mobi) und 18.6 (1.5.7, Start) sind gebaut, nächster Schritt: 18.7 Dokumentation, Team, Wiki.
   Jede Seite wird erst mit Bildern besprochen und von der Person bestätigt, dann gebaut (Wunsch der Person, 25.12.2026).
   **Etappe 17 „Sicherheit und Datenschutz“** ist fertig (1.4.0 bis 1.4.4), Etappe 16 (Mobi mit Unterreitern und Karte) auch (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
@@ -266,7 +266,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   17.3 (1.4.2): anonyme Umfragen (`Umfragen.gs`), Regeln für Umfragen und fertige Protokolle auch im Skript.
   17.4 (1.4.3): monatliches Aufräumen, Namen in Ausleihe und an Kommentaren, Fotos ohne Eintrag, „Person entfernen“.
   17.5 (1.4.4): Prüfung der Fotos im Skript, Rechenaufgaben gelten nur einmal.
-- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter. 18.2 (1.5.2): Mobi mit „+ Neu“, Trichter und Stift. 18.3 (1.5.3): Projekte mit drei Unterreitern. 18.4 (1.5.4): Material mit Trichter. 18.5 (1.5.5): Kalender mit zwei Unterreitern und Trichter. 18.5b (1.5.6): Karte in Mobi mit Umschalter „Orte | Route“.
+- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter. 18.2 (1.5.2): Mobi mit „+ Neu“, Trichter und Stift. 18.3 (1.5.3): Projekte mit drei Unterreitern. 18.4 (1.5.4): Material mit Trichter. 18.5 (1.5.5): Kalender mit zwei Unterreitern und Trichter. 18.5b (1.5.6): Karte in Mobi mit Umschalter „Orte | Route“. 18.6 (1.5.7): Start mit Symbolen statt Knöpfen.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -295,7 +295,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 ### 4.1 Start (Etappe 5, 11)
 
-- Kopf: „Hallo Name“ mit „+ Umfrage“, „+ Mitteilung“, „Archiv (n)“ und Glocke „Was ist neu?“ (`js/ui/neu-seit.js`, letzter Besuch je Gerät und Gruppe).
+- Kopf: „Hallo Name“ mit „Archiv“, „+ Neu“ (Umfrage oder Mitteilung, seit 1.5.7) und Glocke „Was ist neu?“ (`js/ui/neu-seit.js`, letzter Besuch je Gerät und Gruppe).
   Quellen: Umfragen, Mitteilungen, Veranstaltungen, Kommentare (auch zu Mobi, Reden, Wiki), Projekte mit Meilensteinen und ToDos, ToDos ohne Projekt,
   Mobi-Beiträge, Protokolle und Reden, neue Team-Mitglieder. Eigene Änderungen stehen nicht drin.
 - **„Für dich (n)“** ganz oben (`js/views/erinnerungen-rechnen.js`), gelb mit orangem Rand, nur wenn es etwas gibt: laufende Umfrage ohne eigene Stimme,
@@ -304,9 +304,11 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 - Umfragen (`js/views/start-umfragen.js`): Kachel zeigt nur laufende. Beendet wird **nur von Hand** (Spalte `beendet`). Frist sperrt nur in der App.
   Standard ist anonym (seit 1.4.2, `Umfragen.gs`): je Person eine Zeile ohne Auswahl, je Umfrage eine Zeile `summe:3|0|5` (person leer). Eine anonyme Stimme lässt sich nicht ändern.
   Die App sagt nur „Anonym“, wenn das Skript die Zeile mit `summe` schickt (sonst ist es noch das alte Skript). Nach der ersten Stimme sind Antworten und „namentlich“ fest. Eine Stimme je Anzeigename.
-- Schwarzes Brett (`js/views/start-brett.js`): Kachel zeigt nur angeheftete Mitteilungen, neue sind angeheftet, übrige im Archiv.
+- Schwarzes Brett (`js/views/start-brett.js`): Kachel zeigt nur angeheftete Mitteilungen, neue sind angeheftet, übrige im Archiv. Stift öffnet das Fenster, dort auch lösen („Angeheftet“).
+- „Archiv“: beendete Umfragen und gelöste Mitteilungen. Am Handy stehen die Knöpfe des Kopfs in einer Zeile unter dem Namen.
+- Symbole in Kacheln (`.symbol-knopf`, Bilder in `js/ui/filter.js`): Pfeil = zum Reiter, Doppelwinkel = alle Projekte auf- oder zuklappen.
 - Pinnwand (Kommentare mit `bezug_art pinnwand`), unter den Kacheln Projekte und ToDos (rechte Spalte ToDos und TOPs).
-  „Als Mitteilung anheften“. Kommentare mit Farbe sind angeheftete Veranstaltungen.
+  „Als Mitteilung anheften“ (Nadel). Aussehen über `kompakt` in `baueKommentare`. Kommentare mit Farbe sind angeheftete Veranstaltungen.
 - Kacheln: Projekte (ohne Status Planung), ToDos (nur allgemeine, ohne `projekt_id` und `post_id`), TOPs mit „+ Protokoll“.
 - Kommentare überall über `baueKommentare` (`js/ui/kommentare.js`), Marke „💬 n“.
 - Aktionsideen (`js/views/ideen.js`): Unterreiter im Reiter Projekte (`#/g/<kurz>/projekte/ideen`), „Als Projekt starten“ öffnet „Neues Projekt“ vorausgefüllt; die Idee bleibt.
@@ -620,6 +622,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 18.4 (1.5.4): Material mit Trichter und einer Reihe für Ausleihen, Zurückgeben, Vormerken.
   - 18.5 (1.5.5): Kalender mit den Unterreitern „Unser Kalender“ und „Aktionskalender“, „+ Neu“ (auch aus Vorlage), Umschalter, Trichter auch am PC.
   - 18.5b (1.5.6): Karte in Mobi mit „+ Neu“, Umschalter „Orte | Route“, Symbolen auf der Karte und einem Kasten für die Route.
+  - 18.6 (1.5.7): Start mit Pfeilen und Symbolen in den Kacheln, „+ Neu“, Pinnwand kürzer.
 
 ---
 
