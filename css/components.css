@@ -881,7 +881,9 @@ p.notiz.erledigt {
 
 /* ==== 4. Gerüst-Zusätze: Seitenleiste, „Mehr“, Hell/Dunkel, Konto und Cloud, Signal, Hinweis „Neue Version“ ==== */
 
-.mehr-knoepfe { display: grid; gap: 12px; margin-top: 16px; }
+.mehr-name { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.mehr-reihe { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 12px; margin-bottom: 16px; }
+.mehr-reihe .darstellung { margin: 0; }
 .seiten-kopf {
   display: flex;
   flex-direction: row;
@@ -950,11 +952,7 @@ p.notiz.erledigt {
 .neue-version .knopf { margin: 0; white-space: nowrap; }
 
 @media (min-width: 960px) {
-  /* Name ändern und Abmelden nebeneinander, öffentliche Links in einer Zeile.
-   Ist der Bildschirm trotzdem zu niedrig, lässt sich die Leiste scrollen. */
-  /* Knöpfe so breit wie ihr Text, bei großer Schrift untereinander statt abgeschnitten */
-  .seiten-fuss-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
-  .seiten-fuss-knoepfe .knopf { flex: 1 1 auto; padding: 0 6px; font-size: 14px; white-space: nowrap; }
+  /* Öffentliche Links in einer Zeile. Ist der Bildschirm zu niedrig, lässt sich die Leiste scrollen. */
   .seitenleiste .oeff-links { gap: 0 8px; margin-top: 0; font-size: 12px; }
   .seitenleiste .oeff-links a { min-height: 32px; }
   .neue-version { bottom: 16px; }
