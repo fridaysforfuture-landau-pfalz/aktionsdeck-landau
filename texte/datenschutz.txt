@@ -68,13 +68,17 @@ Bei Umfragen speichert die App, wer abgestimmt hat, damit jede Person nur einmal
 ## Protokoll der Änderungen (Log)
 
 Bei jeder Änderung schreibt das Skript eine Zeile ins Log: Zeit, Gruppe, Art der Änderung, Tabelle, Nummer des Eintrags und Anzeigename. Auch jede Anmeldung und jeder falsche PIN-Versuch stehen dort, mit Zeit, Gruppe und Anzeigename.
-Einträge im Log, die älter als 180 Tage sind, werden beim Aufräumen gelöscht. Das Aufräumen starten die Admins von Hand.
+Einträge im Log, die älter als 180 Tage sind, werden beim Aufräumen gelöscht. Das Aufräumen läuft einmal im Monat.
 
 ## Löschen
 
 Löschen in der App blendet einen Eintrag zuerst nur aus. Beim nächsten Aufräumen werden Einträge entfernt, die seit mehr als 90 Tagen ausgeblendet sind.
 Protokolle und Reden werden nur einzeln von Hand gelöscht. Steht ein Protokoll auch im Google-Dokument, bleibt es dort, bis es jemand dort löscht.
-Keine feste Frist gibt es bisher für die Ausleihe von Material, für Antworten in Umfragen, für Kommentare und für Fotos. Ein Foto bleibt in Google Drive, auch wenn der Eintrag dazu gelöscht ist.
+Mit einem Eintrag gehen auch seine Kommentare und mit einer Umfrage ihre Stimmen.
+Bei der Ausleihe entfernt das Aufräumen den Namen, wenn das Material seit 90 Tagen ganz zurück ist. Bei Verbrauchsmaterial zählen die 90 Tage ab dem Mitnehmen. Die Buchung selbst bleibt ohne Namen.
+Fotos, die in keinem Eintrag mehr vorkommen und älter als 90 Tage sind, kommen beim Aufräumen in den Papierkorb von Google Drive. Dort löscht Google sie nach 30 Tagen.
+Hast du dich aus dem Team ausgetragen, steht an deinen früheren Kommentaren nach 90 Tagen „Inaktive Person“ statt deines Namens. Der Kommentar bleibt.
+Alles andere bleibt, bis es jemand löscht, zum Beispiel ToDos, Projekte und Protokolle.
 Ältere Stände der Tabelle bleiben eine Zeit lang im Versionsverlauf von Google.
 Willst du, dass deine Angaben gelöscht werden, schreib an die E-Mail-Adresse oben.
 
@@ -88,7 +92,7 @@ Im Reiter Team trägt sich jede Person freiwillig ein. Gespeichert werden:
 - eine kurze Notiz, wenn du willst
 
 Diese Angaben sieht nur die eigene Gruppe. Sie sind nie öffentlich.
-„Mich austragen“ löscht die Karte und alle Angaben zur Kapazität (zuerst ausgeblendet, endgültig beim nächsten Aufräumen nach 90 Tagen). Namen in ToDos und Protokollen bleiben.
+„Mich austragen“ löscht die Karte und alle Angaben zur Kapazität (zuerst ausgeblendet, endgültig beim nächsten Aufräumen nach 90 Tagen). Namen in ToDos und Protokollen bleiben. Auf Wunsch entfernen die Admins den Namen auch dort, wo er sonst noch steht.
 Abgelaufene Angaben zur Kapazität werden beim nächsten Aufräumen gelöscht, wenn sie seit 6 Monaten vorbei sind.
 Schreib in die Notiz keine Gründe, die deine Gesundheit oder Familie betreffen.
 

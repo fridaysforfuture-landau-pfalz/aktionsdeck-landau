@@ -228,7 +228,7 @@ export async function baueReden(container, ctx) {
   // Löschen nur von Hand (8.8): weich, das Skript prüft vonHand
   async function loeschen(r) {
     if (!window.confirm('Die Rede „' + (txt(r.titel) || 'Rede') + '“ wirklich löschen? Sie verschwindet für die ganze Gruppe ' +
-      'aus der App, auch mit ihren Kommentaren. Im Sheet bleibt sie als gelöscht markiert stehen.')) return;
+      'aus der App, auch mit ihren Kommentaren. Im Sheet bleibt sie noch mindestens 90 Tage als gelöscht markiert stehen.')) return;
     try {
       await api('delete', { tabelle: 'Reden', id: r.id, bekannt: r.geaendert_am, vonHand: true }, s.token);
     } catch (e) {

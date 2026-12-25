@@ -4,14 +4,14 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.4.2** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.4.3** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
 - Laufende Etappe: **Etappe 17 „Sicherheit und Datenschutz“**. Der Plan liegt nur in den Projektdateien im Chat
-  (`plaene/sicherheit-plan-etappe-17.md`), nicht im Repo (Regel 1.9). 17.1 (1.4.0) bis 17.3 (1.4.2) sind gebaut.
+  (`plaene/sicherheit-plan-etappe-17.md`), nicht im Repo (Regel 1.9). 17.1 (1.4.0) bis 17.4 (1.4.3) sind gebaut.
   **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“** ist fertig (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
-- Nächster Schritt: 17.4 (Löschen und Aufräumen), von der Person freigegeben am 24.12.2026. Nach Etappe 17 folgt **Optimierung des Layouts** (Reihenfolge der Person, 24.12.2026), wieder mit einem Plan.
+- Nächster Schritt: 17.5 (Uploads und Rechenaufgaben), von der Person freigegeben am 24.12.2026. Nach Etappe 17 folgt **Optimierung des Layouts** (Reihenfolge der Person, 24.12.2026), wieder mit einem Plan.
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte · Anhang A Standard-ToDos · Anhang B Mobi-Standard-Beiträge
@@ -264,6 +264,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   Anzeigename nur noch bei Aufrufen mit Anmeldung. Sheet und Skript unverändert.
   17.2 (1.4.1): Anmeldung und Speichern im Skript. Die Person spielt das Skript ein und setzt danach neue PINs für alle Gruppen.
   17.3 (1.4.2): anonyme Umfragen (`Umfragen.gs`), Regeln für Umfragen und fertige Protokolle auch im Skript.
+  17.4 (1.4.3): monatliches Aufräumen, Namen in Ausleihe und an Kommentaren, Fotos ohne Eintrag, „Person entfernen“.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -406,7 +407,10 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 - Hüte = Aufgaben mit Verantwortlichen oder offen („Hut frei“). Dauerhafte Zuständigkeiten = „Gruppen-Rollen“.
 - Personen (`rollen`, `notiz`, `aktiv` = dabei/Pause), Gruppen_Rollen (`gewaehlt` = höchstens eine Person), Kapazitaet 1 bis 10, höchstens 183 Tage gültig.
-- `Team.gs`: `teamPruefen`, `teamKaskade`, `teamUmbenennen` (neuer Name auch in ToDos, Meilensteinen, Mobi_Plan, Umfrage_Antworten).
+- `Team.gs`: `teamPruefen`, `teamKaskade`, `teamUmbenennen` (neuer Name auch in ToDos, Meilensteinen, Mobi_Plan, Umfrage_Antworten, seit 1.4.3 auch Ausleihe).
+- **Löschen und Namen (seit 1.4.3):** Kommentare und Stimmen gehen mit ihrem Eintrag (`kommentareLoeschen`, `mitloeschen` in `Daten.gs`). Name in der Ausleihe wird 90 Tage nach der vollständigen Rückgabe zu „Name entfernt“,
+  an Kommentaren von Ausgetragenen nach 90 Tagen zu „Inaktive Person“ (`Aufraeumen.gs`). Kommentare selbst bleiben, Protokolle werden nie geändert (Entscheidung der Person, 24.12.2026).
+  „Person entfernen“ im Sheet-Menü (`Personen.gs`) ersetzt einen Namen überall außer in Protokollen und freien Texten.
 - Diagramm „Berg“ (Kraft der Gruppe) mit „Fällige Hüte je Woche“. Angaben sind für die ganze Gruppe sichtbar, Zuordnung über den Anzeigenamen.
 - Team ist freiwillig. Jede Person pflegt Kapazität, Name und Notiz ihrer eigenen Karte; Rollen dürfen alle zuweisen.
 
@@ -476,7 +480,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   seit Etappe 13 `GRUPPEN_ORDNER`, `ADMIN_GRUPPE`, `ADMIN_NAME` und `antraege_tag` (nur vom Skript: Zähler der Anträge heute);
   seit 1.4.1 `PIN_GEHEIMNIS` (legt das Skript an, nie löschen), `ADMIN_EMAIL` (Adresse nie ins Repo) und `meldung_<gruppe_id>` (nur vom Skript).
 - **Editor-Funktionen:** `formatieren` (Schema.gs); `aufraeumenTesten`, `aufraeumen` (löscht `geloescht=TRUE` älter als 90 Tage,
-  Log älter als 180 Tage, alte Kapazitäten), `testdatenListe` (Aufraeumen.gs); `setupGeheimnis`, `setupPins` (Setup.gs);
+  Log älter als 180 Tage, alte Kapazitäten, seit 1.4.3 auch Namen, Reste und Fotos), `aufraeumenAusloeserEinrichten` (monatlich, am 1.), `personEntfernen` (Personen.gs, im Sheet-Menü), `testdatenListe` (Aufraeumen.gs); `setupGeheimnis`, `setupPins` (Setup.gs);
   Tests `testenTermine`, `testenTermineSicher`, `testenProtokollDok`, `testenProtokollAnhaengen`, `testenTeam`, `testenWiki`, `testenWikiSicher`,
   `testenFotoOrdner`, `testenFotoSchreiben`, `testenRechte` (Auth.gs, Rechte je Gruppe und Token), `umfragenAnonymisieren` (Umfragen.gs, einmal nach 1.4.2), `testenZugang` (Auth.gs, Ablaufdatum und Form der PINs), `testenMeldung` (Auth.gs, Test-E-Mail, holt die Erlaubnis zum Senden), `testenAntrag` (Antrag.gs, Regeln für Anträge, schreibt nichts), `gruppeFreischalten` (Antrag.gs, auch im Sheet-Menü „AktionsDeck“), `messenSkript` (Werkzeuge.gs, misst Laufzeiten, schreibt nichts),
   `fehlendeTabsAnlegen` (Werkzeuge.gs, seit 1.3.2: legt fehlende Tabs mit Spaltenköpfen an, meldet fehlende Spalten in vorhandenen Tabs), `tabsSortieren` und `tabsSortierenAZ` (Werkzeuge.gs, ordnen die Tabs nach Wichtigkeit oder Alphabet und färben sie je Bereich; ein neuer Tab gehört in `TAB_BEREICHE`), `kontoTesten`, `kontoAbrufen`, `kontoAusloeserEinrichten`.
@@ -519,7 +523,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 - `icons/`: `icon.svg` (Favicon, Ladebildschirm), `icon-192.png`, `icon-512.png`, `icon-maskable.svg`, `icon-maskable-192.png`, `icon-maskable-512.png` (vollflächig für Android, seit 0.34.9), `apple-touch-icon.png` (iPhone, vollflächig), `logo.svg`, `vorschau.png` (Bild der Link-Vorschau, 1200 x 630, seit 1.1.4), `gruppen/`.
 - `css/`: `base.css` (alle Farb-Variablen, hell und dunkel), `layout.css` (Gerüst), `components.css` (alle übrigen Regeln, nach Themen).
 - `apps-script/`: Code.gs, Auth.gs, Daten.gs, Schema.gs, Util.gs, Ausleihe.gs, Upload.gs, Aufraeumen.gs, Termine.gs, Mobi.gs, Protokoll.gs,
-  Team.gs, Wiki.gs, Konto.gs, Signal.gs, Antrag.gs (Anträge neuer Gruppen, seit 1.1.0), Umfragen.gs (Abstimmen, seit 1.4.2), Setup.gs, Werkzeuge.gs (nur Editor-Werkzeuge, keine Bereitstellung nötig).
+  Team.gs, Wiki.gs, Konto.gs, Signal.gs, Antrag.gs (Anträge neuer Gruppen, seit 1.1.0), Umfragen.gs (Abstimmen, seit 1.4.2), Personen.gs (Person entfernen, seit 1.4.3), Setup.gs, Werkzeuge.gs (nur Editor-Werkzeuge, keine Bereitstellung nötig).
 - `js/`: app, config, api, store, cache, schema, vorlagen, kanaele, karte-arten, wiki-format, gruppeninfo, darstellung-start (normales Skript).
 - `js/ui/`: dom, toast, modal, nav, table, detail, form, logo, kopf, bild, lightbox, fenster, balken, kommentare, neu-seit, druck, darstellung, signal, karte.
 - `js/views/`: gruppen, neue-gruppe, login, nicht-gefunden, start, start-umfragen, start-brett, mehr, info, platzhalter, ideen,
@@ -594,6 +598,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 17.1 (1.4.0): Texte zu Umfragen und Datenschutz, Gerätespeicher nach dem Abmelden, Name nur bei Aufrufen mit Anmeldung, kaputte Links.
   - 17.2 (1.4.1): Anmeldung (bekannte Geräte, längere PINs, E-Mail bei Sperre, Ablaufdatum) und sicheres Speichern im Skript.
   - 17.3 (1.4.2): Anonyme Umfragen, Regeln für Umfragen und fertige Protokolle im Skript.
+  - 17.4 (1.4.3): Monatliches Aufräumen (Ausleihe, Reste, Fotos), Kommentare gehen mit, „Person entfernen“ im Sheet.
 
 ---
 

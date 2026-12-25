@@ -89,5 +89,7 @@ function mobiKaskade(ctx, tab, z, zeit, anzeige) {
     schreibeSpalten(td, todos, felder);
     protokoll(ctx, 'delete', 'ToDos', todos.map(function (r) { return r.id; }), anzeige);
   }
+  // Seit 1.4.3: auch die Kommentare dazu
+  kommentareLoeschen(ctx, { mobi: beitraege, todo: todos }, zeit, anzeige);   // Daten.gs
   return { beitraege: tab === 'Veranstaltungen' ? beitraege.length : 0, todos: todos.length };
 }

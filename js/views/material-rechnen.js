@@ -53,12 +53,15 @@ export function auswaehlbar(z, art) {
   return z._verbrauch ? true : z._draussen > 0;
 }
 
+// Platzhalter vom Skript für entfernte Namen (apps-script/Aufraeumen.gs, seit 1.4.3)
+const OHNE_NAMEN = ['Name entfernt', 'Inaktive Person'];
+
 // Namen für die Vorschläge: dein Name plus alle aus früheren Buchungen
 export function personenAus(ausleihen) {
   const liste = [];
   const merke = function (p) {
     const t = String(p || '').trim();
-    if (t && liste.indexOf(t) < 0) liste.push(t);
+    if (t && OHNE_NAMEN.indexOf(t) < 0 && liste.indexOf(t) < 0) liste.push(t);
   };
   merke(getName());
   ausleihen.forEach(function (a) { merke(a.person); });
