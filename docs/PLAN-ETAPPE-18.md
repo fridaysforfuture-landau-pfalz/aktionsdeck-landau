@@ -1,0 +1,35 @@
+# Plan Etappe 18: Optimierung des Layouts
+
+Stand: 25.12.2026, App-Version 1.5.1.
+
+**Ziel (Wunsch der Person, 25.12.2026):** Alle Funktionen bleiben, aber es sind weniger Knöpfe und Filter auf einmal zu sehen.
+**Ablauf:** Seite für Seite. Je Seite: Vorschlag mit Bildern, besprechen, bestätigen, dann ein Pull Request. Sheet und Skript bleiben unverändert.
+
+## Grundsätze für alle Seiten (Vorschlag)
+
+- Oben steht nur der wichtigste Knopf der Seite.
+- Was man oft braucht, ist mit einem Tipp da. Der Rest liegt hinter einem Trichter oder einem Menü.
+- Gleiche Dinge sehen auf jeder Seite gleich aus.
+
+## Seiten
+
+| Schritt | Seite | Was auffällt | Stand |
+|---|---|---|---|
+| 18.1 | ToDos | Archiv, Zahlenzeile, Suche, 3 Auswahlfelder, „Nur meine“ | bestätigt am 25.12.2026, gebaut (1.5.1) |
+| 18.2 | Mobi | 4 Knöpfe oben, 2 Reihen Umschalter, Suche, 4 Auswahlfelder, „Nur meine“ | offen |
+| 18.3 | Projekte | laufende Projekte am Handy doppelt, Suche, Auswahlfeld | offen |
+| 18.4 | Material | 4 Knöpfe, Suche, 3 Auswahlfelder | offen |
+| 18.5 | Kalender | bis zu 10 Häkchen am PC, mehrere Knopfreihen | offen |
+| 18.6 | Start | sehr lang am Handy, viele kleine Knöpfe, leere Lücken | offen |
+| 18.7 | Dokumentation, Team, Wiki | Umschalter sehen verschieden aus, Auswahlfelder | offen |
+| 18.8 | Seitenleiste am PC und „Mehr“ | Team, Wiki, Cloud rutschen am PC in „Mehr“ | offen |
+
+## 18.1 ToDos (bestätigt)
+
+- Die Zeile „13 offen · 2 überfällig …“ und das Häkchen „Nur meine“ werden zu kleinen Knöpfen mit Zahl: „Überfällig 2“, „Heute 2“, „Für mich 4“. Knöpfe mit 0 fallen weg.
+- Verantwortliche, Termine und Priorität liegen hinter dem Trichter. Eine Zahl zeigt, wie viele Filter gelten. „Filter zurücksetzen“ steht im Kasten.
+- „Archiv“ steht wie bisher neben „+ Neu“ (Wunsch der Person).
+- PC: Die Spalte „Status“ fällt weg, weil in jeder Tabelle überall dasselbe steht.
+- „Stand“ zeigt heute nur die Uhrzeit.
+- Der Trichter gilt auch am PC. Der rote Kasten heißt „Freie Hüte (n)“ statt „Noch offen“.
+  Im Projekt heißt derselbe Kasten noch „Offene Hüte“: mit 18.3 besprechen.

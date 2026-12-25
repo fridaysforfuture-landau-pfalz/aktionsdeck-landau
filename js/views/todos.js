@@ -12,6 +12,7 @@ import { ladeMitCache, cacheSet } from '../cache.js';
 import { zeigeListe } from '../ui/table.js';
 import { zeigeDetail, schliesseDetail } from '../ui/detail.js';
 import { baueFormular } from '../ui/form.js';
+import { baueFilter, baueSchnellfilter } from '../ui/filter.js';
 import { toast } from '../ui/toast.js';
 import { baueKommentare } from '../ui/kommentare.js';
 import { getName } from '../store.js';
@@ -21,7 +22,7 @@ import { abhakWerte, abhakenSpeichern } from './todos-abhaken.js';
 import { huetKnoepfe, istOffenerHut } from './todos-hut.js';
 import {
   datumText, prioText, kurz, faelligStatus, faelligText, sortieren, treffer,
-  zahlenText, istArchiv, sortiereErledigte, kommentarZahlen, kommentarMarke
+  schnellZahlen, standText, istArchiv, sortiereErledigte, kommentarZahlen, kommentarMarke
 } from './todos-rechnen.js';
 import { sammelTodos, istSammel, sammelInfo, sammelPasstWer, oeffneSammel } from './mobi-todo.js';
 import { namenMitRollen, ladeTeamKlein } from './team-namen.js';
@@ -32,7 +33,7 @@ let projektTitel = {};
 // Anzahl Kommentare je ToDo (wird beim Laden gefüllt)
 let kommZahl = {};
 
-// Ist die Liste "Noch offen" aufgeklappt? (bleibt beim Reiterwechsel erhalten)
+// Ist die Liste "Freie Hüte" aufgeklappt? (bleibt beim Reiterwechsel erhalten)
 let hutAuf = false;
 
 function projektName(t) {
@@ -45,8 +46,7 @@ const SPALTEN = [
   { name: '_projekt', label: 'Projekt', wert: function (z) { return projektName(z); } },
   { name: 'verantwortlich', label: 'Verantwortlich' },
   { name: 'faellig_am', label: 'Fällig', wert: function (z) { return faelligText(z); } },
-  { name: 'prioritaet', label: 'Priorität', wert: function (z) { return prioText(z.prioritaet); } },
-  { name: '_status', label: 'Status', wert: function (z) { return istWahr(z.erledigt) ? 'Erledigt' : 'Offen'; } }
+  { name: 'prioritaet', label: 'Priorität', wert: function (z) { return prioText(z.prioritaet); } }
 ];
 
 function karteVon(z) {
@@ -100,7 +100,18 @@ export async function render(container, ctx) {
   let kw = null;            // Kommentar-Fenster des offenen ToDos (bleibt beim Aktualisieren erhalten)
   const arbeitet = {};
 
-  const zahlen = el('p', { class: 'dash-zahlen' });
+  // Schnellfilter mit Zahl: „Überfällig“ und „Heute“ (höchstens einer davon) und „Für mich“
+  let schnell = '';         // '' | 'ueberfaellig' | 'heute'
+  let nurMeine = false;
+  const schnellFilter = baueSchnellfilter(function (id) {
+    if (id === 'meine') {
+      nurMeine = !nurMeine;
+    } else {
+      schnell = schnell === id ? '' : id;
+      if (schnell) faellig.value = '';
+    }
+    zeichne();
+  });
   const status = el('p', { class: 'leise', text: 'Lade Daten …' });
   const suche = el('input', {
     class: 'feld suche-feld', type: 'search', placeholder: 'Suchen …', 'aria-label': 'Suchen'
@@ -108,8 +119,6 @@ export async function render(container, ctx) {
   const wer = el('select', { class: 'feld', 'aria-label': 'Verantwortlich' });
   const faellig = el('select', { class: 'feld', 'aria-label': 'Fälligkeit' },
     el('option', { value: '', text: 'Alle Termine' }),
-    el('option', { value: 'ueberfaellig', text: 'Überfällig' }),
-    el('option', { value: 'heute', text: 'Heute fällig' }),
     el('option', { value: 'woche', text: 'Diese Woche' }),
     el('option', { value: 'ohne', text: 'Ohne Datum' })
   );
@@ -119,8 +128,7 @@ export async function render(container, ctx) {
     el('option', { value: 'normal', text: 'Normal' }),
     el('option', { value: 'niedrig', text: 'Niedrig' })
   );
-  const meine = el('input', { type: 'checkbox' });
-  const meineFeld = el('label', { class: 'formfeld-bool' }, meine, el('span', { text: 'Nur meine' }));
+  const filter = baueFilter(suche, [wer, faellig, prio], function () { zeichne(); });
 
   const boxOffen = el('div');
   const hutBox = el('details', { class: 'projekt-teil hut-toggler' });
@@ -135,16 +143,28 @@ export async function render(container, ctx) {
   });
   const archivKnopf = el('button', {
     class: 'knopf knopf-hell', type: 'button', text: 'Archiv',
-    onclick: function () { archivModus = !archivModus; zeichne(); }
+    onclick: function () { archivSetzen(true); }
   });
+  const zurueckKnopf = el('button', {
+    class: 'knopf knopf-hell', type: 'button', text: '← Zurück',
+    onclick: function () { archivSetzen(false); }
+  });
+  function archivSetzen(an) {
+    archivModus = an;
+    schnell = '';           // „Überfällig“ und „Heute“ gibt es nur bei offenen ToDos
+    zeichne();
+    window.scrollTo(0, 0);
+    (an ? zurueckKnopf : archivKnopf).focus({ preventScroll: true });
+  }
 
   container.append(el('div', { class: 'seite' },
     el('div', { class: 'kopfzeile' },
       el('h1', { text: 'ToDos' }),
-      el('div', { class: 'kopf-knoepfe' }, archivKnopf, neuKnopf)
+      el('div', { class: 'kopf-knoepfe' }, zurueckKnopf, archivKnopf, neuKnopf)
     ),
-    zahlen,
-    el('div', { class: 'filterzeile filter-todos' }, suche, wer, faellig, prio, meineFeld),
+    schnellFilter.el,
+    filter.zeile,
+    filter.kasten,
     status,
     hutBox,
     boxOffen,
@@ -199,7 +219,7 @@ export async function render(container, ctx) {
     }
     status.className = 'leise';
     status.textContent = meta.aktuell
-      ? zaehlText + ' · Stand ' + zeitText(meta.stand)
+      ? zaehlText + ' · Stand ' + standText(meta.stand)
       : 'Zwischengespeichert von ' + zeitText(meta.stand) + '. Aktualisiere …';
   }
 
@@ -454,7 +474,7 @@ export async function render(container, ctx) {
     markieren(box, zeilen);
   }
 
-    // ---- Noch offen: ToDos ohne Verantwortliche (Filter gelten hier nicht) ----
+  // ---- Freie Hüte: ToDos ohne Verantwortliche (Filter gelten hier nicht) ----
 
   function hutOpt(t) {
     return {
@@ -493,8 +513,8 @@ export async function render(container, ctx) {
     hutBox.append(
       el('summary', null,
         el('span', { class: 'teil-pfeil', 'aria-hidden': 'true', text: '▸' }),
-        el('strong', { text: 'Noch offen' }),
-        el('span', { class: 'leise', text: freie.length + ' ToDos ohne Verantwortliche' })
+        el('strong', { text: 'Freie Hüte (' + freie.length + ')' }),
+        el('span', { class: 'leise', text: 'ToDos ohne Verantwortliche' })
       ),
       el('div', { class: 'projekt-teil-body' },
         el('p', {
@@ -505,13 +525,24 @@ export async function render(container, ctx) {
       )
     );
   }
+
+  // Knöpfe ohne Treffer fallen weg, damit die Zeile kurz bleibt. „Für mich“ und gewählte Knöpfe bleiben immer.
+  function schnellZeigen(liste) {
+    const z = schnellZahlen(liste, getName());
+    schnellFilter.zeigen([
+      { id: 'ueberfaellig', art: 'ueberfaellig', label: 'Überfällig', zahl: z.ueberfaellig, aktiv: schnell === 'ueberfaellig' },
+      { id: 'heute', art: 'heute', label: 'Heute', zahl: z.heute, aktiv: schnell === 'heute' },
+      { id: 'meine', label: 'Für mich', zahl: z.meine, aktiv: nurMeine }
+    ].filter(function (k) { return k.zahl || k.aktiv || k.id === 'meine'; }));
+  }
+
   function zeichne() {
     const f = {
       q: suche.value.trim().toLowerCase(),
       wer: wer.value,
-      faellig: faellig.value,
+      faellig: schnell || faellig.value,
       prio: prio.value,
-      meine: meine.checked,
+      meine: nurMeine,
       name: getName()
     };
     // Sammel-ToDos: Filter "Verantwortlich" prüft jede Person einzeln
@@ -525,15 +556,15 @@ export async function render(container, ctx) {
     const aeltere = erledigt.filter(istArchiv);
     hutZeichnen();
 
-    // Im Archiv gibt es keine Zählzeile
     const alleMitSammel = daten.todos.concat(sammel);
-    zahlen.hidden = archivModus || !alleMitSammel.length;
-    zahlen.textContent = alleMitSammel.length ? zahlenText(alleMitSammel, getName()) : '';
+    const alleOffenen = alleMitSammel.filter(function (t) { return !istWahr(t.erledigt); });
+    schnellZeigen(archivModus ? alleMitSammel.filter(istArchiv) : alleOffenen);
+    filter.aktualisieren();
 
     const archivAnzahl = alleMitSammel.filter(istArchiv).length;
-    archivKnopf.textContent = archivModus
-      ? '← Zurück zu den ToDos'
-      : 'Archiv' + (archivAnzahl ? ' (' + archivAnzahl + ')' : '');
+    archivKnopf.textContent = 'Archiv' + (archivAnzahl ? ' (' + archivAnzahl + ')' : '');
+    archivKnopf.hidden = archivModus;
+    zurueckKnopf.hidden = !archivModus;
 
     if (archivModus) {
       boxOffen.hidden = true;
@@ -553,7 +584,7 @@ export async function render(container, ctx) {
       boxErledigt.hidden = !neuere.length;
       kopfErledigt.textContent = 'Erledigt, letzte 2 Wochen (' + neuere.length + ')';
       liste(boxErledigt, neuere, '');
-      zaehlText = offen.length + ' offen · ' + neuere.length + ' erledigt';
+      zaehlText = (offen.length < alleOffenen.length ? offen.length + ' von ' : '') + alleOffenen.length + ' offen';
     }
     statusZeigen();
   }
@@ -617,9 +648,8 @@ export async function render(container, ctx) {
 
   suche.addEventListener('input', zeichne);
   wer.addEventListener('change', zeichne);
-  faellig.addEventListener('change', zeichne);
+  faellig.addEventListener('change', function () { if (faellig.value) schnell = ''; zeichne(); });
   prio.addEventListener('change', zeichne);
-  meine.addEventListener('change', zeichne);
   // Während ein Häkchen noch gespeichert wird, wird nicht aktualisiert
   ctx.setzeRefresh(function () {
     if (Object.keys(arbeitet).length) return Promise.resolve();

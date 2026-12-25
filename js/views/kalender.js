@@ -13,6 +13,7 @@ import { ladeMitCache } from '../cache.js';
 import { zeigeFenster } from '../ui/fenster.js';
 import { baueFormular } from '../ui/form.js';
 import { toast } from '../ui/toast.js';
+import { filterIcon } from '../ui/filter.js';
 import { getName } from '../store.js';
 import { SCHEMA, istWahr } from '../schema.js';
 import { zeitText as stempelText } from './material-rechnen.js';
@@ -60,25 +61,6 @@ function eventFarbe(v, gruppe) {
   const ok = function (f) { return /^#[0-9a-fA-F]{6}$/.test(txt(f)); };
   if (ok(v.farbe)) return txt(v.farbe);
   return ok(gruppe) ? txt(gruppe) : '#368469';
-}
-
-// Trichter-Symbol für den Filter-Knopf
-function filterIcon() {
-  const NS = 'http://www.w3.org/2000/svg';
-  const sv = document.createElementNS(NS, 'svg');
-  sv.setAttribute('viewBox', '0 0 24 24');
-  sv.setAttribute('width', '22');
-  sv.setAttribute('height', '22');
-  sv.setAttribute('fill', 'none');
-  sv.setAttribute('stroke', 'currentColor');
-  sv.setAttribute('stroke-width', '2');
-  sv.setAttribute('stroke-linecap', 'round');
-  sv.setAttribute('stroke-linejoin', 'round');
-  sv.setAttribute('aria-hidden', 'true');
-  const p = document.createElementNS(NS, 'path');
-  p.setAttribute('d', 'M3 4h18l-7 8v7l-4 2v-9z');
-  sv.append(p);
-  return sv;
 }
 
 function markeText(t) {
