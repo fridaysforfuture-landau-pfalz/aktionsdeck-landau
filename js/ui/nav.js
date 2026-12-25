@@ -9,6 +9,7 @@ import { getName, getSession } from '../store.js';
 import { cloudLinkSofort } from '../gruppeninfo.js';
 import { gruppenLogo } from './logo.js';
 import { darstellungSchalter } from './darstellung.js';
+import { setzeWischen } from './wischen.js';
 
 export const TABS = [
   { id: 'start', label: 'Start', icon: '🏠' },
@@ -173,6 +174,9 @@ export function baueGeruest(container, ctx) {
     eintrag('nav-popup-link', basis, { id: 'mehr', label: 'Einstellungen', icon: '⚙️' }, aktiv, ctx.neuLaden)
   );
   popupAn(mehrKnopf, mehrPopup);
+  // Wischen am Handy: erst die untere Leiste, dann die übrigen Reiter, zuletzt die Seite „Mehr“
+  const rest = tabs.map(function (t) { return t.id; }).filter(function (id) { return UNTEN.indexOf(id) < 0; });
+  setzeWischen(basis, UNTEN.filter(function (id) { return tabs.some(function (t) { return t.id === id; }); }).concat(rest, 'mehr'), aktiv);
   const untenleiste = el('nav', { class: 'untenleiste', 'aria-label': 'Hauptmenü' },
     ...tabs.filter(function (t) { return UNTEN.indexOf(t.id) >= 0; })
       .map(function (t) { return eintrag('nav-unten', basis, t, aktiv, ctx.neuLaden); }),
