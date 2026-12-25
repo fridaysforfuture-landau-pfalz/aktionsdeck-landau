@@ -1,6 +1,6 @@
 # Plan Etappe 18: Optimierung des Layouts
 
-Stand: 25.12.2026, App-Version 1.5.8.
+Stand: 25.12.2026, App-Version 1.5.9.
 
 **Ziel (Wunsch der Person, 25.12.2026):** Alle Funktionen bleiben, aber es sind weniger Knöpfe und Filter auf einmal zu sehen.
 **Ablauf:** Seite für Seite. Je Seite: Vorschlag mit Bildern, besprechen, bestätigen, dann ein Pull Request. Sheet und Skript bleiben unverändert.
@@ -23,7 +23,7 @@ Stand: 25.12.2026, App-Version 1.5.8.
 | 18.5b | Karte in Mobi | „+ Ort“ in die Zeile der Überschrift, alles unter der Karte neu ordnen | bestätigt am 25.12.2026, gebaut (1.5.6) |
 | 18.6 | Start | sehr lang am Handy, viele kleine Knöpfe, leere Lücken | bestätigt am 25.12.2026, gebaut (1.5.7) |
 | 18.7 | Dokumentation, Team, Wiki | Umschalter sehen verschieden aus, Auswahlfelder | bestätigt am 25.12.2026, gebaut (1.5.8) |
-| 18.8 | Seitenleiste am PC und „Mehr“ | Team, Wiki, Cloud rutschen am PC in „Mehr“ | offen |
+| 18.8 | Seitenleiste am PC und „Mehr“ | Team, Wiki, Cloud rutschen am PC in „Mehr“ | bestätigt am 25.12.2026, gebaut (1.5.9) |
 | 18.9 | Allgemein, nach allen Reitern | Hinweis „Neue Version“ breiter, möglichst über den ganzen Bildschirm; Wischen nach links und rechts wechselt den Reiter | Wunsch der Person vom 25.12.2026 |
 
 ## 18.1 ToDos (bestätigt)
@@ -90,7 +90,15 @@ Stand: 25.12.2026, App-Version 1.5.8.
 - Team: „Alle Rollen“ liegt hinter dem Trichter. „+ Neu“ oben trägt jemanden ein, der Erklärtext steht im Fenster. Berg, Freie Hüte und Karten bleiben gleich.
 - Wiki: Die drei Knöpfe sehen aus wie bei Mobi, ohne eigene Farben. „+ Neu“ steht oben neben der Überschrift.
 
+## 18.8 Seitenleiste am PC und „Mehr“ (bestätigt mit Änderungen)
+
+- PC: unten eine Zeile mit dem Namen. Ein kleines Popup zeigt „Name ändern“, „Abmelden“ und „Darstellung“. Alle Reiter stehen direkt in der Leiste, „Mehr ▾“ kommt nur bei sehr niedrigem Fenster.
+- Handy: „Mehr“ öffnet ein kleines Popup direkt darüber mit den übrigen Reitern und „Einstellungen“ (Wunsch der Person, statt Kacheln).
+- Die Seite „Mehr“ bleibt. Dort hat der Name einen Stift, „Abmelden“ ist hell und steht neben „Darstellung“.
+
 ## 18.9 Allgemein, nach allen Reitern
+
+- Beim Wischen kommt nach Mobi die Seite „Mehr“, nicht das Popup (Wunsch der Person).
 
 - Der Hinweis „Neue Version“ soll breiter werden, möglichst über den ganzen Bildschirm.
 - Wischen nach links oder rechts wechselt zum nächsten Reiter. Zu klären: Karte, Kanban und andere Flächen, die man selbst seitwärts schiebt, dürfen dabei nicht stören.
