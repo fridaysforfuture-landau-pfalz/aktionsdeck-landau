@@ -1570,17 +1570,18 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 
 /* ==== 8. Material: Sammel-Ausleihe, Buchen ==== */
 
-/* Ausleihen, Zurückgeben, Vormerken: eine Reihe, gleich breit */
-.material-aktionen {
+/* Eine Reihe gleich breiter Knöpfe (Material: Ausleihen, Zurückgeben, Vormerken; Karte: Route) */
+.knopf-reihe {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
   margin-bottom: 12px;
 }
-.material-aktionen[hidden] { display: none; }
-.material-aktionen .knopf { min-width: 0; padding: 0 6px; }
+.knopf-reihe[hidden] { display: none; }
+.knopf-reihe .knopf { min-width: 0; padding: 0 6px; }
 @media (max-width: 599px) {
-  .material-aktionen .knopf { padding: 0 2px; font-size: 14px; }
+  .knopf-reihe .knopf { padding: 0 2px; font-size: 14px; }
 }
 .buch-kopf {
   display: grid;
@@ -1668,9 +1669,6 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 .mobi-bereich:focus-visible { outline: 2px solid var(--gruppe); outline-offset: 2px; }
 
 /* Karte in Mobi: Kartenbaustein (js/ui/karte.js) und Unterreiter Karte (js/views/mobi-karte.js) */
-.karte-leiste { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
-.karte-leiste .feld { flex: 1 1 160px; width: auto; }
-.karte-leiste .feld[hidden] { display: none; }
 .karte-banner[hidden] { display: none; }
 .karte-banner {
   display: flex;
@@ -1773,7 +1771,6 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
   background: var(--flaeche);
   font-size: 12px;
 }
-.karte-tipp { margin: 6px 0 0; font-size: 14px; }
 .karte-liste-spalte .liste-titel { margin-top: 0; }
 .karte-liste { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .karte-eintrag {
@@ -1837,10 +1834,15 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 .karte-punkt-route.karte-teil-2 { background: var(--karte-teil-2); }
 .karte-punkt-route.karte-teil-3 { background: var(--karte-teil-3); }
 .karte-punkt-ende { background: var(--karte-ende); color: var(--flaeche); }
-.karte-runde-material { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.karte-runde-material { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
 /* Gespeicherte Runde: abhaken */
-.karte-runden { margin-bottom: 20px; }
-.karte-runde-ergebnis > .knopf-klein { margin-bottom: 10px; }
+.karte-runden { margin-bottom: 12px; }
+.karte-runde-kasten .knopf-reihe { grid-auto-columns: auto; margin: 12px 0 0; }
+.karte-runde-kasten .knopf { padding: 0 2px; font-size: 14px; white-space: nowrap; }
+.karte-plan-felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.karte-orte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.karte-orte-kopf .liste-titel { margin: 0; white-space: nowrap; }
+.karte-orte-kopf .feld { width: auto; flex: 0 1 190px; min-width: 0; }
 .karte-runde-ort { display: flex; align-items: stretch; gap: 4px; }
 .karte-runde-ort .karte-eintrag { flex: 1; min-width: 0; }
 .karte-haken { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; min-height: 48px; cursor: pointer; }
@@ -1849,7 +1851,7 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 .karte-punkt.karte-punkt-erledigt { background: var(--grau-marke); }
 .karte-stand { font-weight: 600; }
 .karte-klein { margin: 4px 0 0; font-size: 14px; }
-.karte-runde-ergebnis { margin-top: 16px; }
+.karte-runde-ergebnis { margin-top: 0; }
 .karte-runde-titel { margin: 0 0 4px; font-size: 18px; }
 .karte-summe { margin: 0 0 8px; }
 .karte-teil { margin-top: 16px; }
@@ -2085,9 +2087,6 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 }
 
 @media (max-width: 959px) {
-  .mobi-kopf { flex-wrap: wrap; }
-  .mobi-kopf .kopf-knoepfe { width: 100%; justify-content: flex-end; gap: 6px; }
-  .mobi-kopf .kopf-knoepfe .knopf { padding: 0 10px; font-size: 14px; white-space: nowrap; }
   .mobi-bereich { font-size: 14px; padding: 6px 4px; }
 }
 

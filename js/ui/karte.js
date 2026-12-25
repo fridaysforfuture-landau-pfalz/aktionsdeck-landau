@@ -6,7 +6,8 @@
 //
 // baueKarte(opt) -> { element, setzePunkte(liste), setzeLinien(liste), setzeStandort(lage|null), zeige(lage, zoom),
 //                     passeAn(lagen), ansicht(), neuZeichnen() }
-// opt: { ansicht: { lat, lng, zoom }, beiAnsicht(ansicht), beiLangDruck(lage), beiTipp(lage), beiPunkt(id) }
+// opt: { ansicht: { lat, lng, zoom }, beiAnsicht(ansicht), beiLangDruck(lage), beiTipp(lage), beiPunkt(id), knoepfe: [Element] }
+//      knoepfe (seit 1.5.6): weitere kleine Knöpfe unter + und −
 // Punkt: { id, lat, lng, zeichen, klasse, titel }
 // Linie (seit 1.3.2, Route): { lagen: [Lage], klasse } – gerade Striche von Lage zu Lage
 // Lage: { lat, lng }
@@ -68,7 +69,7 @@ export function baueKarte(opt) {
   }, kachelEbene, linienEbene, punktEbene);
   const element = el('div', { class: 'stadtkarte' },
     flaeche,
-    el('div', { class: 'karte-zoomknoepfe' }, zoomRein, zoomRaus),
+    el('div', { class: 'karte-zoomknoepfe' }, zoomRein, zoomRaus, ...(o.knoepfe || [])),
     hinweis
   );
 

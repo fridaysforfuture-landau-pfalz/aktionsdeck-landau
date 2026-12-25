@@ -27,6 +27,7 @@ Jede Etappe beginnt mit einem Plan und Rückfragen. Nach jedem Schritt prüft ei
 
 Ab Version 1.0 steht hier jede neue Version mit einer kurzen Zeile, die neueste oben.
 
+- **1.5.6** (25.12.2026): Die Karte in Mobi ist aufgeräumt: „+ Neu“ steht oben, ein Umschalter wechselt zwischen Orten und Route, und die Route hat einen Kasten mit allen Knöpfen in einer Reihe.
 - **1.5.5** (25.12.2026): Der Kalender hat oben zwei Bereiche (Unser Kalender und Aktionskalender), einen Knopf „+ Neu“ und auch am PC einen Trichter statt zehn Häkchen.
 - **1.5.4** (25.12.2026): Im Reiter Material stehen die Filter hinter einem Trichter, und die drei Knöpfe zum Ausleihen, Zurückgeben und Vormerken stehen in einer Reihe.
 - **1.5.3** (25.12.2026): Der Reiter Projekte hat jetzt drei Bereiche: Projekte, Aktionsideen und Learnings. Jedes Projekt steht nur noch einmal da, ein Stift öffnet das Bearbeiten.

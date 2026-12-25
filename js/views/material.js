@@ -63,7 +63,7 @@ export async function render(container, ctx) {
     class: 'knopf', type: 'button', text: '+ Neu',
     onclick: function () { offenId = null; formZeigen(null); }
   });
-  const normal = el('div', { class: 'material-aktionen' },
+  const normal = el('div', { class: 'knopf-reihe' },
     el('button', {
       class: 'knopf knopf-hell', type: 'button', text: 'Ausleihen',
       onclick: function () { modusSetzen('mitgenommen'); }
