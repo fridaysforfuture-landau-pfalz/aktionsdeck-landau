@@ -1,0 +1,7 @@
+Hier liegen die echten Fotos für die Aufbau-Anleitung des Bollerwagens.
+
+So kommt ein Foto in die App:
+1. Foto in diesen Ordner hochladen (jpg, png oder webp, Name ohne Leerzeichen, am besten unter 500 KB, ohne Personen).
+2. In texte/bollerwagen/aufbau.txt beim passenden Schritt eine Zeile ergänzen: Foto: akku-konverter.jpg | Akku am Konverter
+
+Die Fotos sind öffentlich. Vorher Standort und andere Angaben aus dem Foto entfernen.

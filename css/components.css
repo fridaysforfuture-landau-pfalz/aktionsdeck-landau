@@ -1644,6 +1644,48 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 .boller-zeile[hidden], .boller-zeile.versteckt { display: none; }
 .boller-symbol { font-size: 20px; }
 .boller-text { flex: 1 1 12em; font-weight: 600; }
+/* Aufbau-Anleitung (js/views/bollerwagen-aufbau.js, bollerwagen-zeichnung.js, seit 1.6.2) */
+.boller-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 599px) {
+  .boller-knoepfe { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .boller-knoepfe .knopf { min-width: 0; padding: 0 4px; font-size: 14px; }
+}
+.aufbau-seite { max-width: 960px; }
+.aufbau-kachel { padding: 16px; }
+.aufbau-kachel h2 { margin: 10px 0 12px; }
+.aufbau-zahl { margin: 0 0 8px; }
+.aufbau-punkte { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.aufbau-punkte span { height: 6px; border-radius: 3px; background: var(--spur); }
+.aufbau-punkte .voll { background: var(--gruppe); }
+.aufbau-inhalt { display: grid; gap: 16px; }
+.aufbau-legende { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 6px 0 0; }
+.aufbau-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.aufbau-foto { display: block; width: 100%; margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.aufbau-foto img { display: block; width: 100%; max-height: 360px; object-fit: cover; border-radius: var(--radius); }
+@media (min-width: 800px) { .aufbau-inhalt { grid-template-columns: 1.2fr 1fr; } }
+.bz { display: block; width: 100%; height: auto; border-radius: var(--radius); background: var(--flaeche-leise); }
+.bz text { fill: var(--text); font-size: 12px; font-weight: 600; text-anchor: middle; }
+.bz-teil rect, .bz-teil circle { fill: var(--flaeche); stroke: var(--grau-marke); stroke-width: 1.5; }
+.bz-teil.neu rect { fill: var(--gruen-hell); stroke: var(--gruen); stroke-width: 3; }
+.bz-teil .bz-wanne { fill: var(--gruen-hell); stroke: var(--gruen); stroke-width: 2.5; }
+.bz-griff { fill: none; stroke: var(--grau-marke); stroke-width: 5; stroke-linecap: round; }
+.bz text.bz-plus { fill: var(--fehler); font-size: 16px; }
+.bz text.bz-minus { font-size: 16px; }
+.bz-kabel path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.bz-kabel.neu path { stroke-width: 5; }
+.bz-strom { stroke: var(--warnung); }
+.bz-ton { stroke: var(--blau-text); }
+.bz-plus { stroke: var(--fehler); }
+.bz text.bz-plus { stroke: none; }
+.bz-minus { stroke: var(--text); }
+.bz text.bz-minus { stroke: none; }
+.bz-wellen path { fill: none; stroke: var(--gruen); stroke-width: 3; stroke-linecap: round; }
+.bz-punkt { width: 14px; height: 6px; margin-left: 6px; border-radius: 3px; }
+.bz-punkt:first-child { margin-left: 0; }
+.bz-punkt.strom { background: var(--warnung); }
+.bz-punkt.ton { background: var(--blau-text); }
+.bz-punkt.neu { height: 14px; border: 3px solid var(--gruen); background: var(--gruen-hell); }
+
 .boller-liste { list-style: none; margin: 12px 0 0; padding: 0; }
 .boller-teil { padding: 10px 0; border-bottom: 1px solid var(--rand); }
 .boller-teil p { margin: 4px 0 0; }
