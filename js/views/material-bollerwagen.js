@@ -152,7 +152,7 @@ export function mitZubehoer(zeilen, aufbauten, hauptteil) {
 
 let inhaltSpeicher = null;
 
-async function ladeInhalt() {
+export async function ladeInhalt() {
   if (inhaltSpeicher) return inhaltSpeicher;
   const antwort = await fetch(INHALT_PFAD, { cache: 'no-cache' });
   if (!antwort.ok) throw new Error('fehlt');

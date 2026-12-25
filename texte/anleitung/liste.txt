@@ -5,6 +5,7 @@ start | Start
 projekte | Projekte
 todos | ToDos und Hüte
 material | Material
+bollerwagen | Bollerwagen ausleihen und aufbauen | oeffentlich
 mobi | Mobi
 kalender | Kalender
 dokumentation | Dokumentation

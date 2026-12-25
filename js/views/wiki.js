@@ -21,6 +21,7 @@ import { schliesseDetail } from '../ui/detail.js';
 import { istWahr } from '../schema.js';
 import { zeichneText } from '../wiki-format.js';
 import { signalKnoepfe } from '../ui/signal.js';
+import { bollerwagenMarken } from './bollerwagen-wiki.js';
 import { zeigeEintrag } from './wiki-eintrag.js';
 import { baueKommentare } from '../ui/kommentare.js';
 import { kommentarZahlen, kommentarMarke } from './todos-rechnen.js';
@@ -322,7 +323,7 @@ export async function render(container, ctx) {
       el('article', { class: 'karte wiki-artikel' },
         el('h2', { class: 'wiki-titel', text: a.titel }),
         el('p', { class: 'leise wiki-stand', text: 'Anleitung der App' + (a.oeffentlich ? ' · 🌐 öffentlich' : '') }),
-        signalKnoepfe(zeichneText(text, { seiteFinden: seiteFinden, inhaltsverzeichnis: true }))
+        bollerwagenMarken(signalKnoepfe(zeichneText(text, { seiteFinden: seiteFinden, inhaltsverzeichnis: true })))
       )
     );
   }
