@@ -42,7 +42,10 @@ function aktionUploadImage(ctx, p) {
   try { datei.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
   catch (e3) { /* Der Ordner gibt die Freigabe meist schon weiter */ }
 
-  protokoll(ctx, 'upload', zweck === 'wiki' ? 'Wiki' : 'Material', [datei.getId()], anzeige);
+  // Seit 1.4.1 mit Sperre, wie jeder Schreibzugriff
+  mitSperre(function () {
+    protokoll(ctx, 'upload', zweck === 'wiki' ? 'Wiki' : 'Material', [datei.getId()], anzeige);
+  }, true);
   return { foto_id: datei.getId() };
 }
 

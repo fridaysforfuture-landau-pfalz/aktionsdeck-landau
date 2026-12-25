@@ -11,7 +11,7 @@ Neue Gruppen beantragen ihren Bereich selbst auf der Startseite mit „+ Eigene 
 1. Das Google Sheet öffnen. Oben in der Menüleiste steht **„AktionsDeck“** (erscheint ein paar Sekunden nach dem Öffnen).
 2. „AktionsDeck“ → **„Gruppe freischalten“** klicken. Beim allerersten Mal fragt Google nach einer Erlaubnis: zustimmen.
 3. Ein Fenster zeigt den ältesten offenen Antrag mit dem Text „Wer seid ihr?“. **Ja** = freischalten, **Nein** = ablehnen (der Antrag wird gelöscht), **Abbrechen** = später entscheiden.
-4. Bei „Ja“: den PIN zweimal eintippen (mindestens 6 Zeichen, besser 8 oder mehr aus Buchstaben und Ziffern).
+4. Bei „Ja“: `neu` eintippen, dann denkt sich das Skript einen sicheren PIN aus und zeigt ihn am Ende. Oder einen eigenen PIN zweimal eintippen (mindestens 12 Zeichen).
 5. Das Skript legt die Gruppe im Tab `Gruppen` an (nächste freie `gruppe_id`), setzt den Zugang im Tab `Zugang` und legt den Foto-Ordner in Google Drive an. Am Ende steht, was geklappt hat.
 6. Den PIN gibst du persönlich oder auf einem sicheren Weg an die Gruppe weiter. Nach höchstens 2 Minuten steht die Gruppe auf der Startseite.
 7. **Logo:** Schickt die Gruppe eins, lädst du es auf GitHub im Ordner `icons/gruppen/` → „Add file“ → „Upload files“ als `<kurzname>.png` oder `<kurzname>.svg` hoch (zum Beispiel `fff.png`). Ohne Logo zeigt die App das AktionsDeck-Logo.
@@ -30,9 +30,9 @@ Für eine neue Gruppe muss das Skript nicht neu bereitgestellt werden.
 
 Die PINs stehen nirgends im Klartext. Im Tab `Zugang` steht je Gruppe eine Zeile mit `zugang_id`, `gruppe_id`, `pin_salt`, `pin_hash`, `aktiv` und `gueltig_bis`. Die App vergleicht den eingegebenen PIN mit `pin_salt` und `pin_hash`.
 
-- **Zugang sperren:** In der Zeile `aktiv` auf `FALSE` setzen. Alle, die mit diesem Zugang angemeldet sind, fliegen beim nächsten Aufruf raus. Mit `TRUE` geht der Zugang wieder.
-- **Zugang nur bis zu einem Datum:** In `gueltig_bis` ein Datum eintragen, immer genau in der Form Jahr-Monat-Tag (zum Beispiel `2026-12-31`). Danach gilt der Zugang nicht mehr. Leer heißt: ohne Ende.
-- Der PIN hat mindestens 6 Zeichen. Besser sind 8 oder mehr Zeichen aus Buchstaben und Ziffern, zum Beispiel `wiese7linde3`. Gib ihn nur persönlich oder auf einem sicheren Weg weiter, nie in einer öffentlichen Gruppe.
+- **Zugang sperren:** In der Zeile `aktiv` auf `FALSE` setzen. Alle, die mit diesem Zugang angemeldet sind, fliegen nach höchstens 2 Minuten raus. Mit `TRUE` geht der Zugang wieder.
+- **Zugang nur bis zu einem Datum:** In `gueltig_bis` ein Datum eintragen (`2026-12-31` oder `31.12.2026`). Danach gilt der Zugang nicht mehr. Leer heißt: ohne Ende. Steht dort etwas, das kein Datum ist, gilt der Zugang nicht. Ob alles lesbar ist, zeigt `testenZugang` im Editor.
+- Ein neuer PIN hat mindestens 12 Zeichen. Am sichersten ist einer, den sich das Skript ausdenkt. Gib ihn nur persönlich oder auf einem sicheren Weg weiter, nie in einer öffentlichen Gruppe.
 
 ## Einen neuen PIN setzen
 
@@ -41,14 +41,16 @@ Dafür gibt es im Apps-Script-Editor die Datei `Setup.gs` mit der Funktion `setu
 1. Öffne das Google Sheet in einem Tab und den Apps-Script-Editor (Erweiterungen → Apps Script) in einem zweiten Tab.
 2. Wähle im Editor oben die Funktion `setupPins` und klicke auf „Ausführen“.
 3. Wechsle zum Tab mit dem Sheet. Dort erscheinen die Fenster: zuerst die Liste der Gruppen, dann für jede aktive Gruppe die Frage nach dem PIN.
-4. Für die Gruppe, die einen neuen PIN bekommt, den PIN eintippen und „OK“ klicken. Bei allen anderen Gruppen auf „Abbrechen“ klicken. Dann bleibt ihr PIN, wie er ist.
+4. Für die Gruppe, die einen neuen PIN bekommt, `neu` eintippen und „OK“ klicken. Das Skript denkt sich einen PIN aus und zeigt ihn einmal: gleich notieren. Oder einen eigenen PIN mit mindestens 12 Zeichen eintippen. Bei allen anderen Gruppen auf „Abbrechen“ klicken. Dann bleibt ihr PIN, wie er ist.
 5. Am Ende steht, für welche Gruppen der PIN gesetzt wurde.
 
-Der alte PIN gilt danach nicht mehr. Alle Geräte dieser Gruppe sind sofort abgemeldet und müssen sich mit dem neuen PIN anmelden. Die anderen Gruppen merken davon nichts. Sollen alle Gruppen sofort raus, zum Beispiel weil der PIN an die falschen Leute gegangen ist: In den Projekteinstellungen (Zahnrad links im Editor) unter „Skripteigenschaften“ die Eigenschaft `TOKEN_GEHEIMNIS` löschen und danach `setupGeheimnis` einmal ausführen. Dann müssen sich alle Gruppen neu anmelden.
+Der alte PIN gilt danach nicht mehr. Alle Geräte dieser Gruppe sind sofort abgemeldet und müssen sich mit dem neuen PIN anmelden. Die anderen Gruppen merken davon nichts. Sollen alle Gruppen sofort raus, zum Beispiel weil der PIN an die falschen Leute gegangen ist: In den Projekteinstellungen (Zahnrad links im Editor) unter „Skripteigenschaften“ die Eigenschaft `TOKEN_GEHEIMNIS` löschen und danach `setupGeheimnis` einmal ausführen. Dann müssen sich alle Gruppen neu anmelden. Die Eigenschaft `PIN_GEHEIMNIS` dagegen nie löschen: Ohne sie braucht jede Gruppe einen neuen PIN.
 
 ## Zu viele Fehlversuche
 
-Nach 8 falschen PINs in 15 Minuten ist die Anmeldung für die ganze Gruppe 15 Minuten gesperrt. Das geht von selbst vorbei. Warte einfach 15 Minuten.
+Nach 8 falschen PINs in 15 Minuten ist die Anmeldung der Gruppe für neue Geräte 15 Minuten gesperrt. Das geht von selbst vorbei. Geräte, die mit dem aktuellen PIN schon einmal angemeldet waren, können sich weiter anmelden. Sie zählen ihre Fehlversuche für sich.
+
+Steht in den Skripteigenschaften `ADMIN_EMAIL` eine Adresse, schickt das Skript bei einer Sperre eine E-Mail (höchstens eine am Tag je Gruppe). Ob das klappt, zeigt `testenMeldung` im Editor.
 
 **Notfall: Die Anmeldung ist immer wieder gesperrt.** Zum Beispiel, weil jemand absichtlich falsche PINs eingibt. Wer schon angemeldet ist, kann weiterarbeiten. So hebst du die Sperre sofort auf:
 

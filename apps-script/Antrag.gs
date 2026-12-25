@@ -212,18 +212,21 @@ function antragText(a) {
 }
 
 function antragFreischaltenFragen(ui, a) {
-  var r1 = ui.prompt('PIN für ' + textVon(a.name), 'Mindestens ' + SETUP_MIN_PIN + ' Zeichen. Abbrechen = nichts tun.', ui.ButtonSet.OK_CANCEL);
+  var r1 = ui.prompt('PIN für ' + textVon(a.name), 'Tippe neu, dann denkt sich das Skript einen sicheren PIN aus.\nOder einen eigenen PIN mit mindestens ' + SETUP_MIN_PIN + ' Zeichen. Abbrechen = nichts tun.', ui.ButtonSet.OK_CANCEL);
   if (r1.getSelectedButton() !== ui.Button.OK) return;
-  var pin = r1.getResponseText().trim();
+  var erzeugt = textKlein(r1.getResponseText()) === 'neu';
+  var pin = pinAusEingabe_(r1.getResponseText());   // Setup.gs
   if (pin.length < SETUP_MIN_PIN) { ui.alert('Der PIN ist zu kurz (mindestens ' + SETUP_MIN_PIN + ' Zeichen). Es wurde nichts geändert.'); return; }
-  var r2 = ui.prompt('PIN wiederholen', 'Bitte den PIN noch einmal eintippen.', ui.ButtonSet.OK_CANCEL);
-  if (r2.getSelectedButton() !== ui.Button.OK) return;
-  if (r2.getResponseText().trim() !== pin) { ui.alert('Die beiden PINs sind nicht gleich. Es wurde nichts geändert.'); return; }
+  if (!erzeugt) {
+    var r2 = ui.prompt('PIN wiederholen', 'Bitte den PIN noch einmal eintippen.', ui.ButtonSet.OK_CANCEL);
+    if (r2.getSelectedButton() !== ui.Button.OK) return;
+    if (r2.getResponseText().trim() !== pin) { ui.alert('Die beiden PINs sind nicht gleich. Es wurde nichts geändert.'); return; }
+  }
 
   var e = antragFreischalten(textVon(a.antrag_id), pin);
   ui.alert(textVon(a.name) + ' (' + e.gruppe_id + ') ist freigeschaltet.',
     'Die Gruppe steht jetzt auf der Startseite (Abkürzung „' + textVon(a.kurzname) + '“).\n\n' +
-    e.ordner + '\n\nGib den PIN jetzt auf einem sicheren Weg an die Gruppe weiter.' +
+    e.ordner + '\n\nPIN: ' + pin + '\nEr wird nirgends im Klartext gespeichert. Gib den PIN jetzt auf einem sicheren Weg an die Gruppe weiter.' +
     (e.nochOffen ? '\n\nEs gibt noch ' + e.nochOffen + ' offene(n) Antrag/Anträge. Klicke dafür noch einmal auf „Gruppe freischalten“.' : ''),
     ui.ButtonSet.OK);
 }

@@ -47,6 +47,7 @@ Die App speichert einige Dinge nur in deinem Browser (lokaler Speicher und Index
 - deinen Anzeigenamen („Wer bist du?“)
 - die Liste der Gruppen und eine Kopie der Daten, damit die App schnell lädt und ohne Netz lesbar ist
 - Entwürfe (zum Beispiel ein Protokoll), bis du speicherst oder dich abmeldest
+- ein Merkzeichen je Gruppe, dass dieses Gerät schon einmal angemeldet war (eine zufällige Nummer, gilt 180 Tage)
 - wann du zuletzt da warst („Was ist neu?“) und welche Hinweise du ausgeblendet hast
 - ob die App hell, dunkel oder wie das Gerät aussehen soll
 
@@ -55,7 +56,7 @@ Die App speichert einige Dinge nur in deinem Browser (lokaler Speicher und Index
 ## Anmeldung mit PIN
 
 Jede Gruppe hat einen PIN. Es gibt keine E-Mail-Adressen und keine Passwörter von einzelnen Personen.
-Der PIN wird nicht im Klartext gespeichert, nur als Prüfwert. Nach vielen falschen Versuchen ist die Anmeldung kurz gesperrt.
+Der PIN wird nicht im Klartext gespeichert, nur als Prüfwert. Nach vielen falschen Versuchen ist die Anmeldung kurz gesperrt. Die Admins bekommen dann eine E-Mail mit dem Namen der Gruppe, ohne Namen von Personen.
 Den Anzeigenamen wählt jede Person selbst. Die App prüft ihn nicht.
 
 ## Was die Gruppen eintragen

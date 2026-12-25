@@ -3,7 +3,35 @@
 // Hier stehen KEINE PINs und KEINE Geheimnisse.
 // Der Hash wird mit pinHash() aus Util.gs berechnet (gleiche Regel wie beim Login).
 
-var SETUP_MIN_PIN = 6;
+var SETUP_MIN_PIN = 12;   // seit 1.4.1 (vorher 6), gilt nur für neue PINs
+
+// Eigenes Geheimnis für die Prüfwerte der PINs (seit 1.4.1). Wird nur angelegt, wenn es fehlt.
+// Geht es verloren, braucht jede Gruppe einen neuen PIN. Darum getrennt von TOKEN_GEHEIMNIS.
+function pinGeheimnisSichern_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('PIN_GEHEIMNIS')) return;
+  props.setProperty('PIN_GEHEIMNIS', (Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
+}
+
+// Zufälliger PIN: 12 Zeichen in drei Blöcken, zum Beispiel "k7mp-x2ra-9thw" (ohne leicht verwechselbare wie l, 1, o, 0)
+function pinErzeugen_() {
+  var zeichen = 'abcdefghjkmnpqrstuvwxyz23456789';
+  var s = '';
+  while (s.length < 12) {
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid(), Utilities.Charset.UTF_8)
+      .forEach(function (b) {
+        var i = b & 31;
+        if (s.length < 12 && i < zeichen.length) s += zeichen.charAt(i);
+      });
+  }
+  return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8);
+}
+
+// Eingabe im Fenster: "neu" = das Skript denkt sich einen PIN aus
+function pinAusEingabe_(text) {
+  var t = String(text).trim();
+  return t.toLowerCase() === 'neu' ? pinErzeugen_() : t;
+}
 
 // Legt das Token-Geheimnis in den Skripteigenschaften an (nur wenn es fehlt).
 function setupGeheimnis() {
@@ -89,14 +117,15 @@ function setupPinsLauf_(ui) {
     var g = gruppen[n];
     var antwort = ui.prompt(
       'PIN für ' + g.name,
-      'Mindestens ' + SETUP_MIN_PIN + ' Zeichen. Abbrechen = überspringen.',
+      'Tippe neu, dann denkt sich das Skript einen sicheren PIN aus.\n' +
+        'Oder einen eigenen PIN mit mindestens ' + SETUP_MIN_PIN + ' Zeichen. Abbrechen = überspringen.',
       ui.ButtonSet.OK_CANCEL
     );
     if (antwort.getSelectedButton() !== ui.Button.OK) {
       uebersprungen.push(g.name + ' (abgebrochen)');
       continue;
     }
-    var pin = antwort.getResponseText().trim();
+    var pin = pinAusEingabe_(antwort.getResponseText());
     if (pin.length < SETUP_MIN_PIN) {
       uebersprungen.push(g.name + ' (PIN zu kurz)');
       continue;
@@ -105,6 +134,7 @@ function setupPinsLauf_(ui) {
     zugangSchreiben_(zSheet, zi, g.id, pin);
 
     erledigt.push(g.name);
+    ui.alert('PIN für ' + g.name, pin + '\n\nBitte jetzt notieren. Er wird nirgends im Klartext gespeichert.', ui.ButtonSet.OK);
   }
 
   ui.alert(
@@ -136,6 +166,7 @@ function zugangSpalten_(zSheet) {
 // Schreibt Salt und Hash des PINs für eine Gruppe in "Zugang" (vorhandene Zeile der Gruppe oder neue Zeile).
 // Der PIN selbst wird nirgends gespeichert.
 function zugangSchreiben_(zSheet, zi, gid, pin) {
+  pinGeheimnisSichern_();
   var salt = Utilities.getUuid().replace(/-/g, '');
   var hash = pinHash(salt, pin);   // aus Util.gs
 
