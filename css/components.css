@@ -362,7 +362,6 @@ p.notiz.erledigt {
   background: var(--gruppe);
   color: var(--gruppe-text);
 }
-.archiv-zeile { margin-top: 20px; }
 
 /* Eigene Tabelle "Erledigt": graue Kopfzeile */
 .liste-titel { margin: 28px 0 8px; font-size: 18px; color: var(--text-leise); }

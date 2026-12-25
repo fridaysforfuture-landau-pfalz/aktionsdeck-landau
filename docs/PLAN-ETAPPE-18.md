@@ -1,6 +1,6 @@
 # Plan Etappe 18: Optimierung des Layouts
 
-Stand: 25.12.2026, App-Version 1.5.0.
+Stand: 25.12.2026, App-Version 1.5.1.
 
 **Ziel (Wunsch der Person, 25.12.2026):** Alle Funktionen bleiben, aber es sind weniger Knöpfe und Filter auf einmal zu sehen.
 **Ablauf:** Seite für Seite. Je Seite: Vorschlag mit Bildern, besprechen, bestätigen, dann ein Pull Request. Sheet und Skript bleiben unverändert.
@@ -15,7 +15,7 @@ Stand: 25.12.2026, App-Version 1.5.0.
 
 | Schritt | Seite | Was auffällt | Stand |
 |---|---|---|---|
-| 18.1 | ToDos | Archiv, Zahlenzeile, Suche, 3 Auswahlfelder, „Nur meine“ | bestätigt am 25.12.2026, gebaut (1.5.0) |
+| 18.1 | ToDos | Archiv, Zahlenzeile, Suche, 3 Auswahlfelder, „Nur meine“ | bestätigt am 25.12.2026, gebaut (1.5.1) |
 | 18.2 | Mobi | 4 Knöpfe oben, 2 Reihen Umschalter, Suche, 4 Auswahlfelder, „Nur meine“ | offen |
 | 18.3 | Projekte | laufende Projekte am Handy doppelt, Suche, Auswahlfeld | offen |
 | 18.4 | Material | 4 Knöpfe, Suche, 3 Auswahlfelder | offen |
@@ -28,7 +28,7 @@ Stand: 25.12.2026, App-Version 1.5.0.
 
 - Die Zeile „13 offen · 2 überfällig …“ und das Häkchen „Nur meine“ werden zu kleinen Knöpfen mit Zahl: „Überfällig 2“, „Heute 2“, „Für mich 4“. Knöpfe mit 0 fallen weg.
 - Verantwortliche, Termine und Priorität liegen hinter dem Trichter. Eine Zahl zeigt, wie viele Filter gelten. „Filter zurücksetzen“ steht im Kasten.
-- „Archiv“ steht unter der Liste, bei den erledigten ToDos.
+- „Archiv“ steht wie bisher neben „+ Neu“ (Wunsch der Person).
 - PC: Die Spalte „Status“ fällt weg, weil in jeder Tabelle überall dasselbe steht.
 - „Stand“ zeigt heute nur die Uhrzeit.
 - Der Trichter gilt auch am PC. Der rote Kasten heißt „Freie Hüte (n)“ statt „Noch offen“.

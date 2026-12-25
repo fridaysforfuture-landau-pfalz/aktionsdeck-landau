@@ -4,10 +4,10 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.5.0** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.5.1** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.0, ToDos) ist gebaut, nächster Schritt: 18.2 Mobi.
+- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.1, ToDos) ist gebaut, nächster Schritt: 18.2 Mobi.
   Jede Seite wird erst mit Bildern besprochen und von der Person bestätigt, dann gebaut (Wunsch der Person, 25.12.2026).
   **Etappe 17 „Sicherheit und Datenschutz“** ist fertig (1.4.0 bis 1.4.4), Etappe 16 (Mobi mit Unterreitern und Karte) auch (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
@@ -266,7 +266,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   17.3 (1.4.2): anonyme Umfragen (`Umfragen.gs`), Regeln für Umfragen und fertige Protokolle auch im Skript.
   17.4 (1.4.3): monatliches Aufräumen, Namen in Ausleihe und an Kommentaren, Fotos ohne Eintrag, „Person entfernen“.
   17.5 (1.4.4): Prüfung der Fotos im Skript, Rechenaufgaben gelten nur einmal.
-- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.0): ToDos mit Schnellfiltern, Trichter und Archiv unter der Liste.
+- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -336,7 +336,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 - `text` = Titel, `details` = weitere Informationen. Offene oben, „Erledigt, letzte 2 Wochen“, Archiv (erledigt_am, sonst geaendert_am, 14 Tage).
 - **Filter (seit 1.5.0):** Schnellfilter mit Zahl „Überfällig“, „Heute“ (höchstens einer davon) und „Für mich“; Knöpfe ohne Treffer fallen weg, „Für mich“ bleibt.
-  Suche mit Trichter für Verantwortlich, Termine (diese Woche, ohne Datum) und Priorität, am Handy und am PC. „Archiv“ steht unter der Liste. Keine Spalte „Status“.
+  Suche mit Trichter für Verantwortlich, Termine (diese Woche, ohne Datum) und Priorität, am Handy und am PC. „Archiv“ steht neben „+ Neu“ (Wunsch der Person). Keine Spalte „Status“.
   Der rote Kasten „Freie Hüte (n)“ zeigt ToDos ohne Verantwortliche, Filter gelten dort nicht.
 - Überfällig rot, heute orange. Abhaken ohne Konfliktprüfung, Bearbeiten mit.
 - Sammel-ToDos „📣 Kanalgruppe“ aus Mobi-Beiträgen (berechnet, nicht gespeichert, `js/views/mobi-todo.js`).
@@ -606,7 +606,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 17.4 (1.4.3): Monatliches Aufräumen (Ausleihe, Reste, Fotos), Kommentare gehen mit, „Person entfernen“ im Sheet.
   - 17.5 (1.4.4): Fotos im Skript geprüft und begrenzt, Rechenaufgaben nur einmal gültig.
 - **Etappe 18** (seit 1.5.0, 25.12.2026): Optimierung des Layouts, weniger Knöpfe und Filter auf einmal, Seite für Seite.
-  - 18.1 (1.5.0): ToDos mit Schnellfiltern, Trichter, Archiv unter der Liste, „Freie Hüte“.
+  - 18.1 (1.5.0, 1.5.1): ToDos mit Schnellfiltern, Trichter, „Freie Hüte“.
 
 ---
 

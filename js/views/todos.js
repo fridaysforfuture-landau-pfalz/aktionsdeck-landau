@@ -1,6 +1,6 @@
 // js/views/todos.js
 // Reiter ToDos: oben die offenen ToDos, darunter eine eigene Tabelle "Erledigt" (letzte 2 Wochen).
-// Der Knopf "Archiv" unter der Liste zeigt die ToDos, die vor mehr als 2 Wochen erledigt wurden.
+// Der Knopf "Archiv" zeigt die ToDos, die vor mehr als 2 Wochen erledigt wurden.
 // Abhaken wird ohne Konfliktprüfung gespeichert. Bearbeiten im Formular prüft auf Konflikte.
 // Eine Spalte "Projekt" zeigt, zu welchem Projekt ein ToDo gehört.
 // Dazu kommen die berechneten Sammel-ToDos aus Mobi (js/views/mobi-todo.js): ohne Kästchen,
@@ -160,7 +160,7 @@ export async function render(container, ctx) {
   container.append(el('div', { class: 'seite' },
     el('div', { class: 'kopfzeile' },
       el('h1', { text: 'ToDos' }),
-      el('div', { class: 'kopf-knoepfe' }, zurueckKnopf, neuKnopf)
+      el('div', { class: 'kopf-knoepfe' }, zurueckKnopf, archivKnopf, neuKnopf)
     ),
     schnellFilter.el,
     filter.zeile,
@@ -169,8 +169,7 @@ export async function render(container, ctx) {
     hutBox,
     boxOffen,
     kopfErledigt,
-    boxErledigt,
-    el('div', { class: 'archiv-zeile' }, archivKnopf)
+    boxErledigt
   ));
 
   // ---- Hilfen ----
