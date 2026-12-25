@@ -6,7 +6,7 @@ Festes Material, zum Beispiel ein Pavillon oder ein Megafon, kommt nach der Akti
 
 ## Suchen und filtern
 
-Oben im Reiter suchst du nach einem Namen oder Wort. Daneben filterst du nach Kategorie, nach Ort (zum Beispiel nur das Material im Keller) und danach, ob das Material aktiv ist. Die Listen für Kategorie und Ort zeigen alles, was im Material eurer Gruppe eingetragen ist.
+Oben im Reiter suchst du nach einem Namen oder Wort. Der Trichter daneben öffnet die Filter: Kategorie, Ort (zum Beispiel nur das Material im Keller) und ob das Material aktiv ist. Eine Zahl am Trichter zeigt, wie viele Filter gerade gelten. Die Listen für Kategorie und Ort zeigen alles, was im Material eurer Gruppe eingetragen ist.
 
 ## Ausleihen und zurückgeben
 
