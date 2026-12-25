@@ -67,6 +67,7 @@ Neu: box1, box2
 
 ## Mischpult in den Bollerwagen
 Bild: wagen mischpult
+Wo gerade Platz ist.
 
 ## Mischpult aus?
 Bild: aus Mischpult

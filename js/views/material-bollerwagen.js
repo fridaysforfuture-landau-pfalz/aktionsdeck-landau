@@ -41,7 +41,7 @@ export function hauptteilLesen(text) {
   return m ? m[1].trim() : '';
 }
 
-// Text der Datei -> [{ kennung, titel, wagen, teile: [{ name, min, max, hinweis }] }]
+// Text der Datei -> [{ kennung, titel, wagen, teile: [{ name, min, max }] }]
 export function inhaltLesen(text) {
   const aufbauten = [];
   let akt = null;
@@ -61,7 +61,7 @@ export function inhaltLesen(text) {
     const teile = z.split('|').map(function (x) { return x.trim(); });
     const n = anzahlLesen(teile[1] === undefined ? '1' : teile[1]);
     if (!teile[0] || !n) return;
-    akt.teile.push({ name: teile[0], min: n.min, max: n.max, hinweis: teile.slice(2).join(' | ') });
+    akt.teile.push({ name: teile[0], min: n.min, max: n.max });
   });
   return aufbauten.filter(function (a) { return a.teile.length; });
 }
@@ -246,7 +246,7 @@ export function baueBollerwagen(opt) {
     // Oben der Wagen, darunter eingerückt die Teile. Der Wagen von Foodsharing steht nicht im Material.
     const istHaupt = function (r) { return schluessel(r.teil.name) === schluessel(hauptteil); };
     const liste = zeilen.filter(istHaupt).concat(zeilen.filter(function (r) { return !istHaupt(r); }));
-    if (!liste.some(istHaupt)) liste.unshift({ wagen: true, teil: { name: a.wagen || 'Bollerwagen', min: 1, max: 1, hinweis: '' }, z: null, bei: [] });
+    if (!liste.some(istHaupt)) liste.unshift({ wagen: true, teil: { name: a.wagen || 'Bollerwagen', min: 1, max: 1 }, z: null, bei: [] });
     liste.forEach(function (r, i) {
       r.id = r.z ? r.z.id : 'zeile' + i;
       r.name = r.teil.name;
@@ -257,16 +257,14 @@ export function baueBollerwagen(opt) {
       { name: 'name', label: 'Name' },
       { name: 'braucht', label: 'Ihr braucht', wert: braucht },
       { name: 'frei', label: 'Verfügbar', wert: freiText, klasse: freiKlasse },
-      { name: 'bei', label: 'Gerade bei', wert: beiText },
-      { name: 'hinweis', label: 'Hinweis', wert: function (r) { return r.teil.hinweis; } }
+      { name: 'bei', label: 'Gerade bei', wert: beiText }
     ], function (r) {
       return {
         titel: r.teil.name,
         zeilen: [
           r.wagen ? '' : 'Ihr braucht: ' + braucht(r),
           freiText(r) ? { text: (r.z ? 'Verfügbar: ' : '') + freiText(r), klasse: freiKlasse(r) } : '',
-          r.bei.length ? 'Gerade bei ' + beiText(r) : '',
-          r.teil.hinweis
+          r.bei.length ? 'Gerade bei ' + beiText(r) : ''
         ]
       };
     }, function (r) { if (r.z) opt.oeffnen(r.z.id); });
