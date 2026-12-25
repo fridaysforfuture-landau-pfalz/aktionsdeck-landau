@@ -27,6 +27,7 @@ Jede Etappe beginnt mit einem Plan und Rückfragen. Nach jedem Schritt prüft ei
 
 Ab Version 1.0 steht hier jede neue Version mit einer kurzen Zeile, die neueste oben.
 
+- **1.5.5** (25.12.2026): Der Kalender hat oben zwei Bereiche (Unser Kalender und Aktionskalender), einen Knopf „+ Neu“ und auch am PC einen Trichter statt zehn Häkchen.
 - **1.5.4** (25.12.2026): Im Reiter Material stehen die Filter hinter einem Trichter, und die drei Knöpfe zum Ausleihen, Zurückgeben und Vormerken stehen in einer Reihe.
 - **1.5.3** (25.12.2026): Der Reiter Projekte hat jetzt drei Bereiche: Projekte, Aktionsideen und Learnings. Jedes Projekt steht nur noch einmal da, ein Stift öffnet das Bearbeiten.
 - **1.5.2** (25.12.2026): Auch in Mobi ist oben weniger los: „+ Neu“ für alle neuen Beiträge, ein Trichter für die Filter und ein Stift, um mehrere Beiträge zu bearbeiten.

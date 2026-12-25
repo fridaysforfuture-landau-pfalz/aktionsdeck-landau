@@ -4,10 +4,10 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.5.4** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.5.5** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.1, ToDos), 18.2 (1.5.2, Mobi), 18.3 (1.5.3, Projekte) und 18.4 (1.5.4, Material) sind gebaut, nächster Schritt: 18.5 Kalender.
+- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.1, ToDos), 18.2 (1.5.2, Mobi), 18.3 (1.5.3, Projekte), 18.4 (1.5.4, Material) und 18.5 (1.5.5, Kalender) sind gebaut, nächster Schritt: 18.5b Karte in Mobi.
   Jede Seite wird erst mit Bildern besprochen und von der Person bestätigt, dann gebaut (Wunsch der Person, 25.12.2026).
   **Etappe 17 „Sicherheit und Datenschutz“** ist fertig (1.4.0 bis 1.4.4), Etappe 16 (Mobi mit Unterreitern und Karte) auch (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
@@ -266,7 +266,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   17.3 (1.4.2): anonyme Umfragen (`Umfragen.gs`), Regeln für Umfragen und fertige Protokolle auch im Skript.
   17.4 (1.4.3): monatliches Aufräumen, Namen in Ausleihe und an Kommentaren, Fotos ohne Eintrag, „Person entfernen“.
   17.5 (1.4.4): Prüfung der Fotos im Skript, Rechenaufgaben gelten nur einmal.
-- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter. 18.2 (1.5.2): Mobi mit „+ Neu“, Trichter und Stift. 18.3 (1.5.3): Projekte mit drei Unterreitern. 18.4 (1.5.4): Material mit Trichter.
+- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter. 18.2 (1.5.2): Mobi mit „+ Neu“, Trichter und Stift. 18.3 (1.5.3): Projekte mit drei Unterreitern. 18.4 (1.5.4): Material mit Trichter. 18.5 (1.5.5): Kalender mit zwei Unterreitern und Trichter.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -358,7 +358,8 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 - Termine werden berechnet (`js/views/kalender-rechnen.js`): Veranstaltungen, öffentliche Termine anderer Gruppen, Projekt-Aktion, Deadline,
   Projektbalken, Meilensteine, ToDo-Fristen, Mobi-Beiträge. Nichts davon wird gespeichert.
-- Ansichten Liste, Monat (Start), Woche, Aktionskalender. Ansicht, Monat, Filter bleiben beim Reiterwechsel.
+- Unterreiter (seit 1.5.5): „Unser Kalender“ mit Umschalter Liste, Monat (Start), Woche, und „Aktionskalender“ (`…/kalender/aktionen`). Oben „Archiv“ und „+ Neu“
+  (neue Veranstaltung oder aus Vorlage). Häkchen hinter dem Trichter, die Zahl zählt Abweichungen von der Vorgabe. Ansicht, Monat, Filter bleiben beim Reiterwechsel.
 - Veranstaltung: intern/extern, mehrere Tage, freie Farbe. „Veröffentlichen“ nur bei extern.
 - Anheften: eigene externe Veranstaltung = Mitteilung; interne oder fremde = Pinnwand-Kasten in Farbe.
 - Termin-Vorlagen: Plenum FFF (Donnerstag 18:30), Plenum GP (Dienstag 19:00), beide KHG, Moltkestraße 9, Landau.
@@ -615,6 +616,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 18.2 (1.5.2): Mobi (Social Media) mit „+ Neu“, Trichter, Stift und Umschalter.
   - 18.3 (1.5.3): Projekte mit den Unterreitern Projekte, Aktionsideen, Learnings, ohne doppelte Liste, Stift zum Bearbeiten und Löschen.
   - 18.4 (1.5.4): Material mit Trichter und einer Reihe für Ausleihen, Zurückgeben, Vormerken.
+  - 18.5 (1.5.5): Kalender mit den Unterreitern „Unser Kalender“ und „Aktionskalender“, „+ Neu“ (auch aus Vorlage), Umschalter, Trichter auch am PC.
 
 ---
 

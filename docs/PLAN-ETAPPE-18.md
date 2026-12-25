@@ -1,6 +1,6 @@
 # Plan Etappe 18: Optimierung des Layouts
 
-Stand: 25.12.2026, App-Version 1.5.4.
+Stand: 25.12.2026, App-Version 1.5.5.
 
 **Ziel (Wunsch der Person, 25.12.2026):** Alle Funktionen bleiben, aber es sind weniger Knöpfe und Filter auf einmal zu sehen.
 **Ablauf:** Seite für Seite. Je Seite: Vorschlag mit Bildern, besprechen, bestätigen, dann ein Pull Request. Sheet und Skript bleiben unverändert.
@@ -19,10 +19,12 @@ Stand: 25.12.2026, App-Version 1.5.4.
 | 18.2 | Mobi | 4 Knöpfe oben, 2 Reihen Umschalter, Suche, 4 Auswahlfelder, „Nur meine“ | bestätigt am 25.12.2026, gebaut (1.5.2) |
 | 18.3 | Projekte | laufende Projekte am Handy doppelt, Suche, Auswahlfeld | bestätigt am 25.12.2026, gebaut (1.5.3) |
 | 18.4 | Material | 4 Knöpfe, Suche, 3 Auswahlfelder | bestätigt am 25.12.2026, gebaut (1.5.4) |
-| 18.5 | Kalender | bis zu 10 Häkchen am PC, mehrere Knopfreihen | offen |
+| 18.5 | Kalender | bis zu 10 Häkchen am PC, mehrere Knopfreihen | bestätigt am 25.12.2026, gebaut (1.5.5) |
+| 18.5b | Karte in Mobi | „+ Ort“ in die Zeile der Überschrift, alles unter der Karte neu ordnen | wird mit Bild besprochen |
 | 18.6 | Start | sehr lang am Handy, viele kleine Knöpfe, leere Lücken | offen |
 | 18.7 | Dokumentation, Team, Wiki | Umschalter sehen verschieden aus, Auswahlfelder | offen |
 | 18.8 | Seitenleiste am PC und „Mehr“ | Team, Wiki, Cloud rutschen am PC in „Mehr“ | offen |
+| 18.9 | Allgemein, nach allen Reitern | Hinweis „Neue Version“ breiter, möglichst über den ganzen Bildschirm; Wischen nach links und rechts wechselt den Reiter | Wunsch der Person vom 25.12.2026 |
 
 ## 18.1 ToDos (bestätigt)
 
@@ -56,3 +58,16 @@ Stand: 25.12.2026, App-Version 1.5.4.
 - Ausleihen, Zurückgeben, Vormerken: eine Reihe mit drei gleich breiten Knöpfen.
 - „Stand“ zeigt heute nur die Uhrzeit.
 - Der Bereich „Bollerwagen“ (Etappe 15) kommt später als eigene Zeile unter die drei Knöpfe und über die Suche.
+
+## 18.5 Kalender (bestätigt)
+
+- Oben „Archiv“ und „+ Neu“ (neue Veranstaltung oder aus Vorlage).
+- Zwei Unterreiter: „Unser Kalender“ und „Aktionskalender“.
+- Liste, Monat, Woche als ein Umschalter, so breit wie der Unterreiter darüber.
+- Die Häkchen stehen auch am PC hinter dem Trichter.
+- Kalender in Mobi: gleicher Aufbau, ohne die rosa Hinweiszeile.
+
+## 18.9 Allgemein, nach allen Reitern
+
+- Der Hinweis „Neue Version“ soll breiter werden, möglichst über den ganzen Bildschirm.
+- Wischen nach links oder rechts wechselt zum nächsten Reiter. Zu klären: Karte, Kanban und andere Flächen, die man selbst seitwärts schiebt, dürfen dabei nicht stören.

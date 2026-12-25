@@ -36,7 +36,8 @@ export function stiftIcon() {
 // suche: Suchfeld. felder: Auswahlfelder (select), leerer Wert = Filter ist aus.
 // Ein Feld mit hidden zählt nicht mit (es gilt in dieser Ansicht nicht).
 // beiAenderung: wird nach „Filter zurücksetzen“ aufgerufen.
-// haken (freiwillig): Kästchen im Kasten, [{ box: input, label: Text }]. Angehakt = Filter gilt.
+// haken (freiwillig): Kästchen im Kasten, [{ box: input, label: Text, vorgabe }]. Filter gilt, wenn der Haken
+// von der Vorgabe abweicht (ohne Angabe: Vorgabe ist aus).
 // Gibt { zeile, kasten, aktualisieren } zurück. aktualisieren() nach jeder Änderung an den Feldern aufrufen.
 export function baueFilter(suche, felder, beiAenderung, haken) {
   const kaestchen = haken || [];
@@ -50,7 +51,7 @@ export function baueFilter(suche, felder, beiAenderung, haken) {
     class: 'knopf knopf-hell', type: 'button', text: 'Filter zurücksetzen',
     onclick: function () {
       felder.forEach(function (f) { f.value = ''; });
-      kaestchen.forEach(function (h) { h.box.checked = false; });
+      kaestchen.forEach(function (h) { h.box.checked = !!h.vorgabe; });
       knopf.focus();
       beiAenderung();
       aktualisieren();
@@ -62,7 +63,7 @@ export function baueFilter(suche, felder, beiAenderung, haken) {
 
   function aktualisieren() {
     const n = felder.filter(function (f) { return f.value !== '' && !f.hidden; }).length +
-      kaestchen.filter(function (h) { return h.box.checked; }).length;
+      kaestchen.filter(function (h) { return h.box.checked !== !!h.vorgabe; }).length;
     kasten.hidden = !auf;
     leeren.hidden = !n;
     zahl.hidden = !n;
