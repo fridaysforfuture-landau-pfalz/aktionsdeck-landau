@@ -27,6 +27,7 @@ Jede Etappe beginnt mit einem Plan und Rückfragen. Nach jedem Schritt prüft ei
 
 Ab Version 1.0 steht hier jede neue Version mit einer kurzen Zeile, die neueste oben.
 
+- **1.6.7** (25.12.2026): Der Abbau vom Bollerwagen zeigt jetzt auch, wie ihr die Kabel zusammenrollt und alles in den Keller räumt.
 - **1.6.6** (25.12.2026): Beim Demo-Bollerwagen steht jetzt dabei, dass der Bollerwagen von Foodsharing extra angefragt und ausgeliehen werden muss.
 - **1.6.5** (25.12.2026): Eigene Seite „Demo-Bollerwagen“ im Material. In Grün oder Rot steht dort, wie viele Teile verfügbar sind. Die Aufbau-Anleitung hat eine neue Reihenfolge und neue Bilder.
 - **1.6.4** (25.12.2026): Aufbau-Anleitung für den Bollerwagen mit mehr Bildern und weniger Text, mit eigenem Abbau. Im Material gibt es dafür nur noch einen Knopf „Bollerwagen“.

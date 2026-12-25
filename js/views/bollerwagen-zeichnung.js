@@ -278,6 +278,29 @@ function test() {
     s('g', { class: 'bz-wellen' }, s('path', { d: 'M370 120 q10 18 0 36' }), s('path', { d: 'M380 110 q16 28 0 56' })));
 }
 
+// Zusammengerolltes Kabel mit Band
+function rolle() {
+  return rahmen('Kabel ordentlich zusammengerollt',
+    s('g', { class: 'bz-rolle' },
+      ...[88, 74, 60].map(function (r) { return s('circle', { cx: 200, cy: 130, r: r }); }),
+      s('path', { d: 'M263 192 C290 226 318 226 340 214' }),
+      s('rect', { x: 336, y: 200, width: 34, height: 24, rx: 5 })),
+    s('rect', { x: 188, y: 34, width: 24, height: 44, rx: 5, class: 'bz-griffel' }));
+}
+
+// Regal im Keller: Jedes Teil hat seinen Platz
+function keller() {
+  const brett = function (y) { return s('rect', { x: 40, y: y, width: 320, height: 12, rx: 2, class: 'bz-holz' }); };
+  return rahmen('Regal im Keller, alles an seinem Platz',
+    s('rect', { x: 40, y: 20, width: 12, height: 236, rx: 2, class: 'bz-holz' }),
+    s('rect', { x: 348, y: 20, width: 12, height: 236, rx: 2, class: 'bz-holz' }),
+    lautsprecher(70, 24, 72, 96, 'Box'), kiste(166, 76, 80, 44, 'Konverter'),
+    s('g', { class: 'bz-rolle duenn' }, s('circle', { cx: 298, cy: 92, r: 27 }), s('circle', { cx: 298, cy: 92, r: 18 })),
+    kiste(70, 178, 110, 54, 'Akku'), kiste(204, 192, 110, 40, 'Mikros'),
+    brett(120), brett(232),
+    s('path', { d: 'M184 44 l16 17 l30 -36', class: 'bz-ja' }));
+}
+
 // Rückkopplung: Mikro nicht vor die Box
 function pfeifen() {
   function mikro(x) {
@@ -303,6 +326,8 @@ export function eigenesBild(text, alle) {
   if (art === 'klemmen' && ['konverter', 'liegt', 'plus', 'minus'].indexOf(m[2]) >= 0) return klemmen(m[2]);
   if (art === 'pult' && namen.length) return pult(namen);
   if (art === 'test') return test();
+  if (art === 'rolle') return rolle();
+  if (art === 'keller') return keller();
   if ((art === 'an' || art === 'aus') && namen.length) return schalter(namen.slice(0, 2), art === 'an');
   if (art === 'leise' || art === 'lauter') return regler(art === 'leise');
   if (art === 'pfeifen') return pfeifen();
