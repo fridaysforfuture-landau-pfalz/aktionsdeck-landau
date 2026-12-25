@@ -27,6 +27,7 @@ Jede Etappe beginnt mit einem Plan und Rückfragen. Nach jedem Schritt prüft ei
 
 Ab Version 1.0 steht hier jede neue Version mit einer kurzen Zeile, die neueste oben.
 
+- **1.5.2** (25.12.2026): Auch in Mobi ist oben weniger los: „+ Neu“ für alle neuen Beiträge, ein Trichter für die Filter und ein Stift, um mehrere Beiträge zu bearbeiten.
 - **1.5.1** (25.12.2026): Im Reiter ToDos ist oben weniger los: drei kleine Knöpfe mit Zahlen, die Suche und ein Trichter für die übrigen Filter.
 - **1.4.4** (24.12.2026): Hochgeladene Fotos werden genauer geprüft. Angaben zu Ort und Kamera entfernt das Skript.
 - **1.4.3** (24.12.2026): Das Aufräumen läuft einmal im Monat von selbst. Es entfernt alte Namen aus der Ausleihe und Fotos, die niemand mehr braucht. Mit einem Eintrag gehen auch seine Kommentare.

@@ -2,7 +2,7 @@
 
 ## Beiträge planen
 
-Jeder Beitrag gehört zu einem Projekt oder einer Veranstaltung und hat einen Kanal, zum Beispiel Instagram, Pressemitteilung, Webseite oder Radio. Am schnellsten geht es mit „+ Beiträge planen“: Du wählst die Kanäle, und die App schlägt passende Beiträge mit einem Datum vor der Aktion vor. Du kannst die Vorschläge anpassen, bevor du sie anlegst. Mit „+ Einzelner Beitrag“ legst du einen einzelnen Beitrag an.
+Jeder Beitrag gehört zu einem Projekt oder einer Veranstaltung und hat einen Kanal, zum Beispiel Instagram, Pressemitteilung, Webseite oder Radio. Tippe auf „+ Neu“ und wähle das Projekt oder die Veranstaltung. Am schnellsten geht es dann mit „Mehrere Beiträge planen“: Du wählst die Kanäle, und die App schlägt passende Beiträge mit einem Datum vor der Aktion vor. Du kannst die Vorschläge anpassen, bevor du sie anlegst. Mit „Einzelner Beitrag“ legst du nur einen an. In einem Projekt stehen beide Knöpfe direkt im Teil „Mobi“.
 
 ## Vom Entwurf bis zur Veröffentlichung
 
@@ -44,7 +44,7 @@ Drücke zwischendurch auf „💾 Speichern“. Erst dann sehen die anderen dein
 
 Die Liste zeigt die Beiträge als Kacheln, geordnet nach Kanalgruppen. Im Kanban stehen sie in Spalten nach ihrem Schritt. Mit „‹ Zurück“ und „Weiter ›“ schiebst du sie weiter. Der Zeitstrahl zeigt alle Beiträge eines Projekts auf einer Zeitleiste.
 
-Mit den Filtern wählst du ein Projekt oder eine Veranstaltung, einen Kanal, einen Schritt oder eine verantwortliche Person. „Nur meine“ zeigt deine eigenen Beiträge. Mit „Mehrere bearbeiten“ änderst du viele Beiträge auf einmal, zum Beispiel die Verantwortlichen.
+Der Trichter neben der Suche öffnet die Filter. Dort wählst du ein Projekt oder eine Veranstaltung, einen Kanal, einen Schritt oder eine verantwortliche Person. „Nur meine“ zeigt deine eigenen Beiträge. Mit dem Stift neben dem Trichter änderst du viele Beiträge auf einmal, zum Beispiel die Verantwortlichen.
 
 ## Hinweise
 

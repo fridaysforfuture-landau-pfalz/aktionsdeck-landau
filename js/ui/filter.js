@@ -5,8 +5,7 @@
 
 import { el } from './dom.js';
 
-// Trichter-Symbol für den Filter-Knopf
-export function filterIcon() {
+function symbol(pfad) {
   const NS = 'http://www.w3.org/2000/svg';
   const sv = document.createElementNS(NS, 'svg');
   sv.setAttribute('viewBox', '0 0 24 24');
@@ -19,15 +18,28 @@ export function filterIcon() {
   sv.setAttribute('stroke-linejoin', 'round');
   sv.setAttribute('aria-hidden', 'true');
   const p = document.createElementNS(NS, 'path');
-  p.setAttribute('d', 'M3 4h18l-7 8v7l-4 2v-9z');
+  p.setAttribute('d', pfad);
   sv.append(p);
   return sv;
 }
 
+// Trichter für den Filter-Knopf
+export function filterIcon() {
+  return symbol('M3 4h18l-7 8v7l-4 2v-9z');
+}
+
+// Stift, zum Beispiel für „Mehrere bearbeiten“
+export function stiftIcon() {
+  return symbol('M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5zM14.5 6l3 3');
+}
+
 // suche: Suchfeld. felder: Auswahlfelder (select), leerer Wert = Filter ist aus.
+// Ein Feld mit hidden zählt nicht mit (es gilt in dieser Ansicht nicht).
 // beiAenderung: wird nach „Filter zurücksetzen“ aufgerufen.
+// haken (freiwillig): Kästchen im Kasten, [{ box: input, label: Text }]. Angehakt = Filter gilt.
 // Gibt { zeile, kasten, aktualisieren } zurück. aktualisieren() nach jeder Änderung an den Feldern aufrufen.
-export function baueFilter(suche, felder, beiAenderung) {
+export function baueFilter(suche, felder, beiAenderung, haken) {
+  const kaestchen = haken || [];
   let auf = false;
   const zahl = el('span', { class: 'filter-zahl', 'aria-hidden': 'true' });
   const knopf = el('button', {
@@ -38,15 +50,19 @@ export function baueFilter(suche, felder, beiAenderung) {
     class: 'knopf knopf-hell', type: 'button', text: 'Filter zurücksetzen',
     onclick: function () {
       felder.forEach(function (f) { f.value = ''; });
+      kaestchen.forEach(function (h) { h.box.checked = false; });
       knopf.focus();
       beiAenderung();
       aktualisieren();
     }
   });
-  const kasten = el('div', { class: 'filter-kasten' }, ...felder, leeren);
+  const kasten = el('div', { class: 'filter-kasten' }, ...felder,
+    ...kaestchen.map(function (h) { return el('label', { class: 'formfeld-bool' }, h.box, el('span', { text: h.label })); }),
+    leeren);
 
   function aktualisieren() {
-    const n = felder.filter(function (f) { return f.value !== ''; }).length;
+    const n = felder.filter(function (f) { return f.value !== '' && !f.hidden; }).length +
+      kaestchen.filter(function (h) { return h.box.checked; }).length;
     kasten.hidden = !auf;
     leeren.hidden = !n;
     zahl.hidden = !n;
