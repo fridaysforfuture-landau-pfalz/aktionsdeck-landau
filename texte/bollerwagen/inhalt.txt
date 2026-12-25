@@ -33,8 +33,9 @@ Klemmanschluss (Akku) | 2 | Rot und blau, beide an den Konverter.
 Konverter mit Steckdose | 1
 Mehrfachsteckdose (3 Plätze) | 1
 Kaltgerätekabel | 2 | Eins für jede Box.
-Kabelmikro | 1-2
-XLR-Kabel | 2-3 | Eins je Kabelmikro und eins zur zweiten Box.
+Funkmikro mit Adapter | 1
+Kabelmikro | 0-2
+XLR-Kabel | 1-3 | Eins zur zweiten Box, weitere für Kabelmikros.
 Klinkenkabel 6,3 mm | 0-2 | Für Musik vom Handy oder Laptop.
 
 [Ganz klein]

@@ -195,13 +195,13 @@ Neu: box1, box2
 ## XLR-Kabel von Box zu Box
 Neu: ton-durch
 
-## Kabelmikro in die vordere Box
-Neu: mikro, mikro-box
-XLR-Kabel
+## Funkmikro in die vordere Box
+Neu: funk, funk-box
+Mit dem Adapter
 
 ## Kabel fürs Handy in die vordere Box
-Neu: handy, handy-box
-Klinkenkabel, freiwillig. Oder ein zweites Kabelmikro.
+Neu: zweites, zweites-box
+Klinkenkabel, freiwillig. Oder ein Kabelmikro.
 
 ## Alles leise drehen
 Bild: leise
@@ -209,7 +209,10 @@ Bild: leise
 ## 1. Konverter an
 Bild: an Konverter
 
-## 2. Boxen an
+## 2. Funkmikro an
+Bild: an Funkmikro
+
+## 3. Boxen an
 Bild: an Boxen
 
 ## Lautstärke einstellen
@@ -229,6 +232,9 @@ Bild: leise
 
 ## Boxen aus
 Bild: aus Boxen
+
+## Funkmikro aus
+Bild: aus Funkmikro
 
 ## Konverter aus
 Bild: aus Konverter
