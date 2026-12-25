@@ -2,7 +2,7 @@
 
 ## Protokolle schreiben
 
-Mit „+ Protokoll“ öffnest du das Formular. Du gibst Titel, Datum und Art an (Plenum, AG, Aktion oder Sonstiges), dazu wer da war, wer welche Rolle hatte und auf Wunsch ein Projekt oder eine Veranstaltung. Bei einem Plenum ist der Text schon mit Tagesordnungspunkten vorbereitet. Offene Themen aus der TOP-Sammlung tippst du einfach an.
+Mit „+ Neu“ öffnest du das Formular. Du gibst Titel, Datum und Art an (Plenum, AG, Aktion oder Sonstiges), dazu wer da war, wer welche Rolle hatte und auf Wunsch ein Projekt oder eine Veranstaltung. Bei einem Plenum ist der Text schon mit Tagesordnungspunkten vorbereitet. Offene Themen aus der TOP-Sammlung tippst du einfach an.
 
 Mit „Zwischenspeichern“ entsteht ein gemeinsamer Entwurf, an dem alle in der Gruppe weiterschreiben können. Beim Speichern kommt das fertige Protokoll in das Google-Dokument der Gruppe, wenn eines eingerichtet ist.
 
@@ -16,6 +16,6 @@ Themen fürs nächste Plenum sammelt ihr in der Kachel „TOPs“. Sie steht im 
 
 ## Reden
 
-Mit dem Umschalter „Reden“ kommst du zum Archiv der Reden. Jede Rede hat einen Status: Entwurf, Probelesen, Fertig oder Gehalten. Den Redetext kannst du direkt in der App schreiben. Beim Probelesen kommentieren andere einzelne Absätze, und die Kommentare stehen neben der passenden Stelle.
+Mit dem Knopf „Reden“ kommst du zum Archiv der Reden. „+ Neu“ legt dort eine neue Rede an. Status und Jahr wählst du hinter dem Trichter neben der Suche. Jede Rede hat einen Status: Entwurf, Probelesen, Fertig oder Gehalten. Den Redetext kannst du direkt in der App schreiben. Beim Probelesen kommentieren andere einzelne Absätze, und die Kommentare stehen neben der passenden Stelle.
 
 > Schreib in Protokolle nur, was nötig ist. Keine Angaben zur Gesundheit oder zu privaten Dingen.

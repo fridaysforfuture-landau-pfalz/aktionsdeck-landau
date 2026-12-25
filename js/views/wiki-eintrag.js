@@ -1,5 +1,5 @@
 // js/views/wiki-eintrag.js
-// Formular „+ Seite“ und „Bearbeiten“ im Reiter Wiki (Etappe 10, seit 0.32.3). Steht im Inhalt, kein Detailbereich.
+// Formular „Neue Seite“ und „Bearbeiten“ im Reiter Wiki (Etappe 10, seit 0.32.3). Steht im Inhalt, kein Detailbereich.
 // Titel, Thema (nur Skillshare, feste Liste), Knöpfe über dem Textfeld (fügen die Auszeichnung an der Cursorstelle ein),
 // Textfeld mit Zähler, Vorschau beim Tippen (PC daneben, Handy mit Umschalter „Schreiben | Vorschau“),
 // Bild hochladen (mit Hinweis: keine Personen, keine persönlichen Daten), „Öffentlich“ mit Warnsatz, unter „Mehr“ die Adresse.

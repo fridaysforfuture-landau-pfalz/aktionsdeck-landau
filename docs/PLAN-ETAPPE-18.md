@@ -1,6 +1,6 @@
 # Plan Etappe 18: Optimierung des Layouts
 
-Stand: 25.12.2026, App-Version 1.5.7.
+Stand: 25.12.2026, App-Version 1.5.8.
 
 **Ziel (Wunsch der Person, 25.12.2026):** Alle Funktionen bleiben, aber es sind weniger Knöpfe und Filter auf einmal zu sehen.
 **Ablauf:** Seite für Seite. Je Seite: Vorschlag mit Bildern, besprechen, bestätigen, dann ein Pull Request. Sheet und Skript bleiben unverändert.
@@ -22,7 +22,7 @@ Stand: 25.12.2026, App-Version 1.5.7.
 | 18.5 | Kalender | bis zu 10 Häkchen am PC, mehrere Knopfreihen | bestätigt am 25.12.2026, gebaut (1.5.5) |
 | 18.5b | Karte in Mobi | „+ Ort“ in die Zeile der Überschrift, alles unter der Karte neu ordnen | bestätigt am 25.12.2026, gebaut (1.5.6) |
 | 18.6 | Start | sehr lang am Handy, viele kleine Knöpfe, leere Lücken | bestätigt am 25.12.2026, gebaut (1.5.7) |
-| 18.7 | Dokumentation, Team, Wiki | Umschalter sehen verschieden aus, Auswahlfelder | offen |
+| 18.7 | Dokumentation, Team, Wiki | Umschalter sehen verschieden aus, Auswahlfelder | bestätigt am 25.12.2026, gebaut (1.5.8) |
 | 18.8 | Seitenleiste am PC und „Mehr“ | Team, Wiki, Cloud rutschen am PC in „Mehr“ | offen |
 | 18.9 | Allgemein, nach allen Reitern | Hinweis „Neue Version“ breiter, möglichst über den ganzen Bildschirm; Wischen nach links und rechts wechselt den Reiter | Wunsch der Person vom 25.12.2026 |
 
@@ -83,6 +83,12 @@ Stand: 25.12.2026, App-Version 1.5.7.
 - Projekte, ToDos, TOPs: ein Pfeil rechts in der Überschrift führt zum Reiter. „Alle aufklappen“ ist ein Symbol daneben.
 - Pinnwand: „Senden“ neben dem Textfeld, Nadel und Papierkorb statt Knöpfen mit Text.
 - Nicht gewünscht: „Beenden“ nur im Fenster, kürzere Schalter in den Projekten, „Erledigte anzeigen“ unter der Liste.
+
+## 18.7 Dokumentation, Team, Wiki (bestätigt)
+
+- Dokumentation: „Protokolle“ und „Reden“ als zwei breite Knöpfe wie bei Mobi. „+ Neu“ legt an, was gerade offen ist. Bei den Reden liegen Status und Jahr hinter dem Trichter.
+- Team: „Alle Rollen“ liegt hinter dem Trichter. „+ Neu“ oben trägt jemanden ein, der Erklärtext steht im Fenster. Berg, Freie Hüte und Karten bleiben gleich.
+- Wiki: Die drei Knöpfe sehen aus wie bei Mobi, ohne eigene Farben. „+ Neu“ steht oben neben der Überschrift.
 
 ## 18.9 Allgemein, nach allen Reitern
 

@@ -4,10 +4,10 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.5.7** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.5.8** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.1, ToDos), 18.2 (1.5.2, Mobi), 18.3 (1.5.3, Projekte), 18.4 (1.5.4, Material), 18.5 (1.5.5, Kalender), 18.5b (1.5.6, Karte in Mobi) und 18.6 (1.5.7, Start) sind gebaut, nächster Schritt: 18.7 Dokumentation, Team, Wiki.
+- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.1, ToDos), 18.2 (1.5.2, Mobi), 18.3 (1.5.3, Projekte), 18.4 (1.5.4, Material), 18.5 (1.5.5, Kalender), 18.5b (1.5.6, Karte in Mobi), 18.6 (1.5.7, Start) und 18.7 (1.5.8, Dokumentation, Team, Wiki) sind gebaut, nächster Schritt: 18.8 Seitenleiste am PC und „Mehr“.
   Jede Seite wird erst mit Bildern besprochen und von der Person bestätigt, dann gebaut (Wunsch der Person, 25.12.2026).
   **Etappe 17 „Sicherheit und Datenschutz“** ist fertig (1.4.0 bis 1.4.4), Etappe 16 (Mobi mit Unterreitern und Karte) auch (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
@@ -266,7 +266,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   17.3 (1.4.2): anonyme Umfragen (`Umfragen.gs`), Regeln für Umfragen und fertige Protokolle auch im Skript.
   17.4 (1.4.3): monatliches Aufräumen, Namen in Ausleihe und an Kommentaren, Fotos ohne Eintrag, „Person entfernen“.
   17.5 (1.4.4): Prüfung der Fotos im Skript, Rechenaufgaben gelten nur einmal.
-- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter. 18.2 (1.5.2): Mobi mit „+ Neu“, Trichter und Stift. 18.3 (1.5.3): Projekte mit drei Unterreitern. 18.4 (1.5.4): Material mit Trichter. 18.5 (1.5.5): Kalender mit zwei Unterreitern und Trichter. 18.5b (1.5.6): Karte in Mobi mit Umschalter „Orte | Route“. 18.6 (1.5.7): Start mit Symbolen statt Knöpfen.
+- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter. 18.2 (1.5.2): Mobi mit „+ Neu“, Trichter und Stift. 18.3 (1.5.3): Projekte mit drei Unterreitern. 18.4 (1.5.4): Material mit Trichter. 18.5 (1.5.5): Kalender mit zwei Unterreitern und Trichter. 18.5b (1.5.6): Karte in Mobi mit Umschalter „Orte | Route“. 18.6 (1.5.7): Start mit Symbolen statt Knöpfen. 18.7 (1.5.8): Dokumentation, Team und Wiki mit „+ Neu“ und Trichter.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -409,7 +409,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 ### 4.7 Dokumentation: Protokolle, Reden, Learnings (Etappe 8)
 
-- Reiter „Dokumentation“, Kennung `protokoll`. Protokoll-Formular im Inhalt, Entwurf im Gerät und gemeinsamer Entwurf im Sheet (`entwurf`).
+- Reiter „Dokumentation“, Kennung `protokoll`. Oben „+ Neu“ und zwei Knöpfe (Protokolle, Reden, Aussehen `.mobi-bereich`), Reden mit Trichter (seit 1.5.8). Protokoll-Formular im Inhalt, Entwurf im Gerät und gemeinsamer Entwurf im Sheet (`entwurf`).
 - Modus je Gruppe aus `protokollInfo`: Dokument (`PROTOKOLL_DOK_<gruppe_id>`), extern (`PROTOKOLL_LINK_<gruppe_id>`, nur https) oder keins.
   Einfügen im Google-Dokument unter `[[NEUE PROTOKOLLE HIER]]`. Die App liest und ändert das Dokument sonst nie.
 - Markierungen im Text (☐ ToDo, 💡 Learning, 📅 Termin, 📌 Mitteilung, 📊 Umfrage, 👉 Beschluss, auch als Wort mit Doppelpunkt) legen Einträge an
@@ -427,11 +427,12 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   an Kommentaren von Ausgetragenen nach 90 Tagen zu „Inaktive Person“ (`Aufraeumen.gs`). Kommentare selbst bleiben, Protokolle werden nie geändert (Entscheidung der Person, 24.12.2026).
   „Person entfernen“ im Sheet-Menü (`Personen.gs`) ersetzt einen Namen überall außer in Protokollen und freien Texten.
 - Diagramm „Berg“ (Kraft der Gruppe) mit „Fällige Hüte je Woche“. Angaben sind für die ganze Gruppe sichtbar, Zuordnung über den Anzeigenamen.
+- „+ Neu“ (seit 1.5.8) trägt jemanden ein, zum Beispiel eine Person ohne Handy. Rollen-Filter hinter dem Trichter.
 - Team ist freiwillig. Jede Person pflegt Kapazität, Name und Notiz ihrer eigenen Karte; Rollen dürfen alle zuweisen.
 
 ### 4.9 Wiki und öffentliche Seiten (Etappe 10)
 
-- Reiter Wiki mit drei Knöpfen: Skillshare (Seiten aus dem Tab `Wiki`, feste Themen in `js/views/wiki-rechnen.js`), Anleitung (feste Seiten aus
+- Reiter Wiki mit „+ Neu“ oben (nicht bei Entwicklung App) und drei Knöpfen: Skillshare (Seiten aus dem Tab `Wiki`, feste Themen in `js/views/wiki-rechnen.js`), Anleitung (feste Seiten aus
   `texte/anleitung/`, Liste in `liste.txt`, dazu „Von unserer Gruppe“), Entwicklung App (`texte/entwicklung.txt` und „Zuständig für die App“).
 - Textformat (`js/wiki-format.js`): `##`, `###`, Listen, `**fett**`, Links, `[[Titel]]`, `> Hinweis`, `![Beschreibung](bild:<id>)`, Backticks.
   Bilder ab 600 px höchstens halb so breit, anklickbar.
@@ -623,6 +624,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 18.5 (1.5.5): Kalender mit den Unterreitern „Unser Kalender“ und „Aktionskalender“, „+ Neu“ (auch aus Vorlage), Umschalter, Trichter auch am PC.
   - 18.5b (1.5.6): Karte in Mobi mit „+ Neu“, Umschalter „Orte | Route“, Symbolen auf der Karte und einem Kasten für die Route.
   - 18.6 (1.5.7): Start mit Pfeilen und Symbolen in den Kacheln, „+ Neu“, Pinnwand kürzer.
+  - 18.7 (1.5.8): Dokumentation und Wiki mit breiten Knöpfen wie Mobi, „+ Neu“ in Dokumentation, Team und Wiki, Trichter bei Reden und Team.
 
 ---
 

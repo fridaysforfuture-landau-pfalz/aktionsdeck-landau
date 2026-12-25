@@ -27,6 +27,7 @@ Jede Etappe beginnt mit einem Plan und Rückfragen. Nach jedem Schritt prüft ei
 
 Ab Version 1.0 steht hier jede neue Version mit einer kurzen Zeile, die neueste oben.
 
+- **1.5.8** (25.12.2026): Dokumentation, Team und Wiki sind aufgebaut wie die anderen Reiter: „+ Neu“ oben, gleich breite Knöpfe für die Bereiche und Filter hinter dem Trichter.
 - **1.5.7** (25.12.2026): Der Start ist kürzer: „+ Neu“ für Umfragen und Mitteilungen, Pfeile und kleine Symbole statt vieler Knöpfe, und „Senden“ steht auf der Pinnwand neben dem Textfeld.
 - **1.5.6** (25.12.2026): Die Karte in Mobi ist aufgeräumt: „+ Neu“ steht oben, ein Umschalter wechselt zwischen Orten und Route, und die Route hat einen Kasten mit allen Knöpfen in einer Reihe.
 - **1.5.5** (25.12.2026): Der Kalender hat oben zwei Bereiche (Unser Kalender und Aktionskalender), einen Knopf „+ Neu“ und auch am PC einen Trichter statt zehn Häkchen.
