@@ -171,6 +171,7 @@ a.knopf {
   justify-content: center;
   text-decoration: none;
 }
+a.knopf[hidden] { display: none; }
 .auswahl-leiste {
   position: sticky;
   bottom: calc(64px + env(safe-area-inset-bottom, 0px));
@@ -1675,10 +1676,12 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
   border-radius: var(--radius);
   background: var(--flaeche);
   color: var(--text);
+  font: inherit;
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
+  cursor: pointer;
 }
 .mobi-bereich.aktiv { border: 2px solid var(--text); background: var(--gruen-hell); }
 .mobi-bereich:focus-visible { outline: 2px solid var(--gruppe); outline-offset: 2px; }
@@ -2538,7 +2541,6 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 }
 .doku-kopf { display: grid; gap: 12px; margin-bottom: 12px; align-items: start; }
 .doku-links { display: grid; gap: 10px; }
-.doku-umschalter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .doku-kopf .top-karte { margin: 0; padding: 12px; }
 .doku-kopf .top-karte h2 { font-size: 16px; }
 .protokoll-entwurf { background: var(--blau-flaeche); color: var(--blau-text); }
@@ -2569,7 +2571,6 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 .pk-vorschlag-aus .pk-vorschlag-felder { opacity: 0.55; }
 .pk-vorschlag-art { margin: 8px 0 0; font-size: 15px; color: var(--gruppe); }
 .pk-vorschlag-fehler { margin: 0; font-size: 13px; }
-.reden-filter { grid-template-columns: 1fr; }
 .rede-marke {
   justify-self: start;
   margin-top: 2px;
@@ -2604,7 +2605,6 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 
 @media (min-width: 600px) {
   .pk-rollen { grid-template-columns: repeat(3, 1fr); }
-  .reden-filter { grid-template-columns: 2fr 1fr 1fr; }
 }
 
 @media (min-width: 960px) {
@@ -2617,7 +2617,6 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 
 /* ==== 12. Team: Karten, Rollen, Kapazität, Berg ==== */
 
-.team-filter { grid-template-columns: 1fr; }
 .team-raster { display: grid; gap: 12px; grid-template-columns: 1fr; }
 .team-karte {
   display: grid;
@@ -2713,8 +2712,6 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 .team-verlauf-bearbeiten { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .team-verlauf-bearbeiten li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .team-verlauf-bearbeiten .knopf-klein { min-height: 44px; flex-shrink: 0; }
-.team-fuer-andere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
-.team-fuer-andere .knopf-klein { min-height: 44px; }
 .team-huete-zahl { font-size: 14px; }
 .team-frei h2 { margin: 0 0 4px; font-size: 18px; }
 .team-frei { display: grid; gap: 8px; }
@@ -2769,8 +2766,6 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 .team-rollen-wer .team-rollen-wahl { margin-top: 4px; }
 
 @media (min-width: 600px) {
-  .team-filter { grid-template-columns: 2fr 1fr; }
-
   /* Höchstens 4 Spalten: Bei mehr Platz werden die Karten breiter */
   .team-raster { grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 36px) / 4)), 1fr)); }
 }
@@ -2807,23 +2802,6 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
   cursor: pointer;
 }
 .wiki-iv-knopf:hover { text-decoration: underline; }
-.wiki-bereiche { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; }
-.wiki-bereich {
-  min-height: 48px;
-  padding: 6px 8px;
-  border: 1px solid var(--rand);
-  border-radius: var(--radius);
-  font: inherit;
-  font-weight: 600;
-  color: var(--text);
-  cursor: pointer;
-  line-height: 1.2;
-}
-.wiki-bereich-skillshare { background: var(--gruen-hell); }
-.wiki-bereich-anleitung { background: var(--wiki-anleitung); }
-.wiki-bereich-entwicklung { background: var(--wiki-entwicklung); }
-.wiki-bereich.aktiv { border: 2px solid var(--text); }
-.wiki-bereich:focus-visible { outline: 2px solid var(--gruppe); outline-offset: 2px; }
 .wiki-filter { grid-template-columns: 1fr; }
 .wiki-thema { margin: 0 0 8px; }
 .wiki-thema-liste { display: grid; gap: 8px; margin: 0 0 8px; }
@@ -2836,8 +2814,6 @@ p.umfrage-option-zeile { margin: 0; cursor: default; }
 .inhalt .wiki-artikel { margin-inline: auto; }   /* Lesetext mittig in der App */
 .wiki-titel { margin: 0 0 4px; font-size: 24px; }
 .wiki-stand { margin: 0 0 16px; font-size: 14px; }
-.wiki-filter.mit-knopf { grid-template-columns: 1fr auto; align-items: center; }
-.wiki-filter.mit-knopf .knopf { white-space: nowrap; }
 .wiki-seiten-knoepfe { margin-top: 16px; }
 .wiki-form-karte { max-width: none; }
 .inhalt .wiki-form-karte { max-width: 1100px; }   /* Breiter Bildschirm: mittig wie die Wiki-Seite */
@@ -2899,10 +2875,6 @@ a,
 .wiki-text a,
 .wiki-iv-knopf,
 .info-gruppe-links a { color: var(--link); }
-
-@media (max-width: 420px) {
-  .wiki-bereich { font-size: 14px; padding: 6px 4px; }
-}
 
 @media (min-width: 600px) {
   .wiki-bild { max-width: 50%; }

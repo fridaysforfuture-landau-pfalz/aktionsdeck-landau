@@ -1,7 +1,7 @@
 // js/views/reden.js
 // Reden-Archiv (Etappe 8, Schritt 8.6) im Reiter „Dokumentation“ (Umschalter „Reden“ in protokoll.js).
 // Liste neueste zuerst, nichts wird ausgeblendet. Je Rede: Titel, Redner, Datum, Projekt oder Veranstaltung,
-// Status als Marke, 💬-Zahl. Suche (Titel, Redner, Aktionsart, Projekt, Veranstaltung, Notiz), Filter Status und Jahr.
+// Status als Marke, 💬-Zahl. Suche (Titel, Redner, Aktionsart, Projekt, Veranstaltung, Notiz), Status und Jahr hinter dem Trichter.
 // Klick öffnet die Rede im Detailbereich: alle Felder, „Dokument öffnen“, Status weiterschalten, „Bearbeiten“,
 // darunter die Kommentare zum Probelesen (bezug_art „rede“).
 // Seit 8.8: Knopf „Löschen“ (nur von Hand, weich, mit Rückfrage). Der Redetext steht nicht im Detail
@@ -17,6 +17,7 @@ import { ladeMitCache } from '../cache.js';
 import { zeigeDetail, schliesseDetail } from '../ui/detail.js';
 import { toast } from '../ui/toast.js';
 import { baueKommentare } from '../ui/kommentare.js';
+import { baueFilter } from '../ui/filter.js';
 import { zeitText } from './material-rechnen.js';
 import { normDatum, datumText, kommentarZahlen, kommentarMarke } from './todos-rechnen.js';
 import { sichereUrl } from './kalender-rechnen.js';
@@ -54,9 +55,12 @@ export async function baueReden(container, ctx) {
   const boxForm = el('div', { class: 'protokoll-formplatz' });
   const box = el('div', { class: 'protokoll-liste' });
 
+  const filter = baueFilter(suche, [statusWahl, jahrWahl], function () { zeichne(); });
+
   leeren(container);
   container.append(
-    el('div', { class: 'filterzeile reden-filter' }, suche, statusWahl, jahrWahl),
+    filter.zeile,
+    filter.kasten,
     status,
     boxForm,
     box
@@ -117,11 +121,12 @@ export async function baueReden(container, ctx) {
   }
 
   function zeichne() {
+    filter.aktualisieren();
     statusZeigen();
     leeren(box);
     if (!meta) return;
     if (!daten.reden.length) {
-      box.append(el('p', { class: 'leise', text: 'Noch keine Reden. Mit „+ Rede“ legst du die erste an.' }));
+      box.append(el('p', { class: 'leise', text: 'Noch keine Reden. Mit „+ Neu“ legst du die erste an.' }));
       return;
     }
     const liste = daten.reden.filter(passt).sort(function (a, b) {

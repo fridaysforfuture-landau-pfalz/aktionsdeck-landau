@@ -1,6 +1,6 @@
 // js/views/protokoll.js
 // Reiter „Dokumentation“ (Kennung „protokoll“, Etappe 8). Aufbau seit 8.3a:
-// Kopf mit „+ Protokoll“, zwei Spalten (links Suche und Umschalter Protokolle · Reden, rechts TOP-Sammlung,
+// Kopf mit „+ Neu“ (Protokoll oder Rede, je nach Ansicht), zwei Spalten (links Suche und Umschalter Protokolle · Reden, rechts TOP-Sammlung,
 // js/views/tops.js), gemeinsame Entwürfe (seit 0.30.4), die zwei neuesten Protokolle, darunter das Formular
 // (direkt im Inhalt, kein Fenster), darunter die älteren. Der Protokolltext wird wie im Dokument gezeigt
 // (TOPs fett in Gruppenfarbe, Stichpunkte eingerückt).
@@ -120,7 +120,7 @@ export async function render(container, ctx) {
     fehlerText: function () { return topsFehler; }
   });
   const neuKnopf = el('button', {
-    class: 'knopf', type: 'button', text: '+ Protokoll',
+    class: 'knopf', type: 'button', text: '+ Neu', title: 'Neues Protokoll',
     onclick: function () { if (ansicht === 'reden' && reden) reden.neu(); else formularOeffnen(null); }
   });
   const boxEntwuerfe = el('div', { class: 'protokoll-liste' });
@@ -130,8 +130,8 @@ export async function render(container, ctx) {
   const boxRest = el('div', { class: 'protokoll-liste' });
 
   // Umschalter Protokolle · Reden (8.6). Die Reden stehen in js/views/reden.js.
-  const knopfProtokolle = el('button', { class: 'knopf', type: 'button', text: 'Protokolle', onclick: function () { ansichtSetzen('protokolle'); } });
-  const knopfReden = el('button', { class: 'knopf knopf-hell', type: 'button', text: 'Reden', onclick: function () { ansichtSetzen('reden'); } });
+  const knopfProtokolle = el('button', { class: 'mobi-bereich aktiv', type: 'button', 'aria-pressed': 'true', text: 'Protokolle', onclick: function () { ansichtSetzen('protokolle'); } });
+  const knopfReden = el('button', { class: 'mobi-bereich', type: 'button', 'aria-pressed': 'false', text: 'Reden', onclick: function () { ansichtSetzen('reden'); } });
   const protoBox = el('div', null,
     el('div', { class: 'doku-kopf' },
       el('div', { class: 'doku-links' }, suche, status),
@@ -152,7 +152,7 @@ export async function render(container, ctx) {
       el('h1', { text: 'Dokumentation' }),
       el('div', { class: 'kopf-knoepfe' }, neuKnopf)
     ),
-    el('div', { class: 'doku-umschalter', role: 'group', 'aria-label': 'Protokolle oder Reden' }, knopfProtokolle, knopfReden),
+    el('div', { class: 'mobi-bereiche', role: 'group', 'aria-label': 'Protokolle oder Reden' }, knopfProtokolle, knopfReden),
     protoBox,
     redenBox
   ));
@@ -162,14 +162,14 @@ export async function render(container, ctx) {
   async function ansichtSetzen(a) {
     ansicht = a;
     const istReden = a === 'reden';
-    knopfProtokolle.className = 'knopf' + (istReden ? ' knopf-hell' : '');
-    knopfReden.className = 'knopf' + (istReden ? '' : ' knopf-hell');
+    knopfProtokolle.className = 'mobi-bereich' + (istReden ? '' : ' aktiv');
+    knopfReden.className = 'mobi-bereich' + (istReden ? ' aktiv' : '');
     knopfProtokolle.setAttribute('aria-pressed', String(!istReden));
     knopfReden.setAttribute('aria-pressed', String(istReden));
     protoBox.hidden = istReden;
     redenBox.hidden = !istReden;
     if (ctx.detail) schliesseDetail(ctx.detail);
-    neuKnopf.textContent = istReden ? '+ Rede' : '+ Protokoll';
+    neuKnopf.title = istReden ? 'Neue Rede' : 'Neues Protokoll';
     neuKnopf.hidden = !istReden && !!formular;
     if (istReden) {
       if (!reden) reden = await baueReden(redenBox, ctx);
@@ -260,7 +260,7 @@ export async function render(container, ctx) {
     }
     const fertige = daten.protokolle.filter(function (p) { return !istEntwurf(p); });
     if (!fertige.length) {
-      boxNeueste.append(el('p', { class: 'leise', text: 'Noch keine Protokolle. Mit „+ Protokoll“ schreibst du das erste.' }));
+      boxNeueste.append(el('p', { class: 'leise', text: 'Noch keine Protokolle. Mit „+ Neu“ schreibst du das erste.' }));
       return;
     }
     const liste = sortiereProtokolle(fertige.filter(function (p) { return passtSuche(p, suche.value); }));

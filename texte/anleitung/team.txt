@@ -30,7 +30,7 @@ Orange heißt „eng“. Das ist so, wenn in einer Woche mindestens drei Hüte f
 
 ## Wer sieht was? Wer darf was?
 
-Alle Angaben sieht nur deine Gruppe mit dem Gruppen-PIN. Nichts davon ist öffentlich. Jede Person bearbeitet nur ihre eigene Karte. Das ist eine Absprache und kein technischer Schutz, denn die App kennt keine einzelnen Konten. Mit „Für jemanden eintragen“ legst du eine Karte für eine andere Person an, zum Beispiel für jemanden ohne Handy. Diese Karte dürfen alle bearbeiten.
+Alle Angaben sieht nur deine Gruppe mit dem Gruppen-PIN. Nichts davon ist öffentlich. Jede Person bearbeitet nur ihre eigene Karte. Das ist eine Absprache und kein technischer Schutz, denn die App kennt keine einzelnen Konten. Mit „+ Neu“ legst du eine Karte für eine andere Person an, zum Beispiel für jemanden ohne Handy. Diese Karte dürfen alle bearbeiten.
 
 ## Namen ändern
 

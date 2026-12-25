@@ -62,8 +62,6 @@
   --frist-flaeche: #fbd5e3;
   --frist-text: #7a0b34;
   /* Wiki-Bereiche */
-  --wiki-anleitung: #e8eef6;
-  --wiki-entwicklung: #f3eee5;
   /* Team-Berg */
   --berg-hut: #4f5a56;
   --berg-frei: #5a96df;
@@ -149,8 +147,6 @@
     --frist-rosa: #f06292;
     --frist-flaeche: #4a1f30;
     --frist-text: #ffc2d6;
-    --wiki-anleitung: #1e2838;
-    --wiki-entwicklung: #2e2a22;
     --berg-hut: #a8b3af;
     --berg-frei: #6ea8ef;
     --schatten: rgba(0, 0, 0, 0.5);
