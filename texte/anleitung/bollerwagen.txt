@@ -10,7 +10,7 @@ Zwei Boxen passen nicht in den Bollerwagen von Fridays for Future. Für „Groß
 
 ## Aufbauen
 
-Die Anleitung zeigt Schritt für Schritt mit Zeichnungen, was wo angeschlossen wird.
+Die Anleitung zeigt mit einem Bild je Schritt, wie ihr alles auf- und wieder abbaut.
 
 [Bollerwagen-Aufbau]
 
@@ -20,4 +20,4 @@ Schreibt uns, wann und wofür ihr den Bollerwagen braucht und welcher Aufbau es 
 
 [Signal]
 
-Gruppen mit Zugang zur App tragen die Ausleihe danach selbst ein: im Reiter Material in der Zeile „Bollerwagen“ mit „Teile ausleihen“.
+Gruppen mit Zugang zur App tragen die Ausleihe danach selbst ein: im Reiter Material über den Knopf „Bollerwagen“.

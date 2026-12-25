@@ -1629,31 +1629,18 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 .listenkarte.unter { margin-left: 20px; }
 
 /* Bollerwagen im Material (js/views/material-bollerwagen.js, seit 1.6.1) */
-.boller-zeile {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  margin-bottom: 12px;
-  padding: 8px 12px;
-  border: 1px solid var(--rand);
-  border-left: 4px solid var(--gruppe);
-  border-radius: var(--radius);
-  background: var(--flaeche);
-}
-.boller-zeile[hidden], .boller-zeile.versteckt { display: none; }
-.boller-symbol { font-size: 20px; }
-.boller-text { flex: 1 1 12em; font-weight: 600; }
+.boller-zeile.versteckt { display: none; }
+.boller-zeile .knopf { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.boller-symbol { width: 36px; height: 25px; }
+.boller-symbol .bz-holz { stroke-width: 1; }
+.boller-symbol .bz-griff { stroke-width: 2; }
+.boller-symbol .bz-rad circle { stroke-width: 1.5; }
+.boller-symbol .bz-rad path { stroke-width: 1; }
 /* Aufbau-Anleitung (js/views/bollerwagen-aufbau.js, bollerwagen-zeichnung.js, seit 1.6.2) */
-.boller-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
-@media (max-width: 599px) {
-  .boller-knoepfe { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; }
-  .boller-knoepfe .knopf { min-width: 0; padding: 0 4px; font-size: 14px; }
-}
 .aufbau-seite { max-width: 960px; }
 .aufbau-kachel { padding: 16px; }
 .aufbau-kachel h2 { margin: 10px 0 12px; }
-.aufbau-zahl { margin: 0 0 8px; }
+.aufbau-zahl { margin: 0; }
 .aufbau-punkte { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
 .aufbau-punkte span { height: 6px; border-radius: 3px; background: var(--spur); }
 .aufbau-punkte .voll { background: var(--gruppe); }
@@ -1662,13 +1649,40 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 .aufbau-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 .aufbau-foto { display: block; width: 100%; margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .aufbau-foto img { display: block; width: 100%; max-height: 360px; object-fit: cover; border-radius: var(--radius); }
-@media (min-width: 800px) { .aufbau-inhalt { grid-template-columns: 1.2fr 1fr; } }
+@media (min-width: 800px) {
+  .aufbau-inhalt { max-width: 620px; margin: 0 auto; }
+  .aufbau-inhalt.mit-foto { grid-template-columns: 1.2fr 1fr; max-width: none; }
+}
+.aufbau-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.aufbau-sprung { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }
+.aufbau-unten { min-height: 62px; }
+.aufbau-text { margin-top: 8px; font-size: 18px; }
 .bz { display: block; width: 100%; height: auto; border-radius: var(--radius); background: var(--flaeche-leise); }
 .bz text { fill: var(--text); font-size: 12px; font-weight: 600; text-anchor: middle; }
 .bz-teil rect, .bz-teil circle { fill: var(--flaeche); stroke: var(--grau-marke); stroke-width: 1.5; }
 .bz-teil.neu rect { fill: var(--gruen-hell); stroke: var(--gruen); stroke-width: 3; }
-.bz-teil .bz-wanne { fill: var(--gruen-hell); stroke: var(--gruen); stroke-width: 2.5; }
-.bz-griff { fill: none; stroke: var(--grau-marke); stroke-width: 5; stroke-linecap: round; }
+.bz-teil.weg rect { stroke: var(--fehler); stroke-width: 3; stroke-dasharray: 7 5; }
+.bz-kabel.weg path { stroke-width: 5; stroke-dasharray: 8 6; }
+.bz-holz { fill: var(--holz); stroke: var(--holz-rand); stroke-width: 1.5; }
+.bz-rad circle { fill: var(--holz); stroke: var(--holz-rand); stroke-width: 4; }
+.bz-rad path { stroke: var(--holz-rand); stroke-width: 3; }
+.bz text.bz-gross { font-size: 20px; }
+.bz-wippe { fill: var(--spur); stroke: var(--grau-marke); stroke-width: 1.5; }
+.bz-schalter.an .bz-taste { fill: var(--gruen); }
+.bz-schalter.aus .bz-taste { fill: var(--fehler); }
+.bz-schalter.an text.bz-stand { fill: var(--gruen-text); }
+.bz-schalter.aus text.bz-stand { fill: var(--fehler); }
+.bz-regler path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bz-regler circle { fill: var(--flaeche); stroke: var(--grau-marke); stroke-width: 3; }
+.bz-regler .bz-skala { stroke: var(--grau-hell); stroke-width: 8; }
+.bz-regler .bz-bogen { stroke: var(--gruen); stroke-width: 8; }
+.bz-regler .bz-zeiger { stroke: var(--text); stroke-width: 8; }
+.bz-mikro path { stroke: var(--text); stroke-width: 10; stroke-linecap: round; }
+.bz-mikro circle { fill: var(--grau-marke); stroke: var(--text); stroke-width: 3; }
+.bz-nein, .bz-ja { fill: none; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.bz-nein { stroke: var(--fehler); }
+.bz-ja { stroke: var(--gruen); }
+.bz-griff { fill: none; stroke: var(--holz-rand); stroke-width: 5; stroke-linecap: round; }
 .bz text.bz-plus { fill: var(--fehler); font-size: 16px; }
 .bz text.bz-minus { font-size: 16px; }
 .bz-kabel path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
@@ -1684,7 +1698,6 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 .bz-punkt:first-child { margin-left: 0; }
 .bz-punkt.strom { background: var(--warnung); }
 .bz-punkt.ton { background: var(--blau-text); }
-.bz-punkt.neu { height: 14px; border: 3px solid var(--gruen); background: var(--gruen-hell); }
 
 .boller-inhalt table { width: 100%; border-collapse: collapse; }
 .boller-inhalt th, .boller-inhalt td { padding: 8px 4px; border-bottom: 1px solid var(--rand); text-align: center; }

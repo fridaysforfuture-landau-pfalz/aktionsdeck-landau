@@ -1,15 +1,16 @@
 // js/views/material-bollerwagen.js
 // Bereich „Bollerwagen“ im Reiter Material (Etappe 15, seit 1.6.1).
-// Eine eigene Zeile unter „Ausleihen, Zurückgeben, Vormerken“ und über der Suche. Sie ist immer da und sagt,
-// ob ein Teil aus der Inhaltsliste draußen ist (egal welche Gruppe, egal welches Projekt).
-// Der Knopf öffnet rechts (am Handy als eigene Seite) die Liste für einen Aufbau (Groß, Klein, Ganz klein):
+// Ein Knopf „Bollerwagen“ unter „Ausleihen, Zurückgeben, Vormerken“ und über der Suche (seit 1.6.4, immer da).
+// Er öffnet rechts (am Handy als eigene Seite) den Stand, die Wahl des Aufbaus (Groß, Klein, Ganz klein),
+// „Ausleihen“ und „Aufbau-Anleitung“ und die Teile-Liste:
 // je Teil, wie viele es braucht, wie viele im Lager sind und bei wem die übrigen gerade sind.
-// „Bollerwagen ausleihen“ öffnet das Fenster „Ausbuchen“ mit allen Teilen und Mengen des Aufbaus.
+// „Ausleihen“ öffnet das Fenster „Ausbuchen“ mit allen Teilen und Mengen des Aufbaus.
 // In der Material-Liste stehen die Teile eingerückt unter dem Bollerwagen (mitZubehoer).
 // Die Inhaltsliste steht in texte/bollerwagen/inhalt.txt (Aufbau der Datei steht oben in der Datei).
 
 import { el } from '../ui/dom.js';
 import { zeigeDetail } from '../ui/detail.js';
+import { holzwagenSymbol } from './bollerwagen-zeichnung.js';
 import { beiWem, auswaehlbar, runden } from './material-rechnen.js';
 
 export const INHALT_PFAD = 'texte/bollerwagen/inhalt.txt';
@@ -177,15 +178,9 @@ export function baueBollerwagen(opt) {
   let aufbauten = [];
   let hauptteil = '';
   let istOffen = false;
-  const text = el('span', { class: 'boller-text' });
-  const knopf = el('button', {
-    class: 'knopf knopf-hell', type: 'button', text: 'Teile ausleihen',
-    onclick: function () { oeffnen(true); }
-  });
-  const zeile = el('div', { class: 'boller-zeile', hidden: true },
-    el('span', { class: 'boller-symbol', 'aria-hidden': 'true', text: '🛒' }), text,
-    el('div', { class: 'boller-knoepfe' }, knopf,
-      el('a', { class: 'knopf knopf-hell', href: '#/bollerwagen', text: 'Aufbau-Anleitung' })));
+  const zeile = el('div', { class: 'knopf-reihe boller-zeile', hidden: '' },
+    el('button', { class: 'knopf knopf-hell', type: 'button', onclick: function () { oeffnen(true); } },
+      holzwagenSymbol(), 'Bollerwagen'));
 
   ladeInhalt().then(function (i) {
     aufbauten = i.aufbauten;
@@ -206,22 +201,20 @@ export function baueBollerwagen(opt) {
   }
 
   function aktualisieren() {
-    const d = opt.daten();
-    const gid = besitzer(d.material);
-    const raus = draussenTeile(aufbauten, d.material, d.ausleihe, gid);
-    zeile.hidden = !gid;   // nur weg, wenn es den Bollerwagen im Material nicht gibt
-    text.textContent = 'Bollerwagen: alles im Lager';
-    if (raus.length) {
-      const gruppen = [];
-      raus.forEach(function (r) {
-        r.bei.forEach(function (b) {
-          const n = opt.gruppeVon(b.gruppe_id);
-          if (gruppen.indexOf(n) < 0) gruppen.push(n);
-        });
-      });
-      text.textContent = 'Bollerwagen ist draußen, bei ' + gruppen.join(', ');
-    }
+    zeile.hidden = !besitzer(opt.daten().material);   // nur weg, wenn es den Bollerwagen im Material nicht gibt
     if (istOffen) oeffnen(false);
+  }
+
+  // Stand für den ganzen Wagen, egal welcher Aufbau
+  function standZeile(d, gid) {
+    const gruppen = [];
+    draussenTeile(aufbauten, d.material, d.ausleihe, gid).forEach(function (r) {
+      r.bei.forEach(function (b) {
+        const n = opt.gruppeVon(b.gruppe_id);
+        if (gruppen.indexOf(n) < 0) gruppen.push(n);
+      });
+    });
+    return el('p', { class: 'boller-ok', text: gruppen.length ? 'Teile sind draußen bei ' + gruppen.join(', ') : '✓ Alles im Lager' });
   }
 
   function aktuellerAufbau() {
@@ -242,7 +235,7 @@ export function baueBollerwagen(opt) {
       if (r.eigen > 0) {
         zeilen.push(el('p', { class: r.fehlt ? '' : 'boller-ok', text: (r.fehlt ? '' : '✓ ') + 'Bei euch: ' + r.eigen + einheit }));
       }
-      if (r.frei !== null) {
+      if (r.frei !== null && r.frei < Number(r.z.anzahl)) {
         zeilen.push(el('p', { class: 'leise', text: 'Im Lager: ' + r.frei + ' von ' + r.z.anzahl + einheit }));
       }
       const andere = r.bei.filter(function (b) { return b._fremd; });
@@ -266,12 +259,14 @@ export function baueBollerwagen(opt) {
     }
     const a = aktuellerAufbau();
     const d = opt.daten();
-    const zeilen = aufbauZeilen(a, d.material, d.ausleihe, opt.mitStand, besitzer(d.material));
+    const gid = besitzer(d.material);
+    const zeilen = aufbauZeilen(a, d.material, d.ausleihe, opt.mitStand, gid);
     const items = ausleihZeilen(zeilen);
     const hatSchon = zeilen.some(function (r) { return r.eigen > 0; });
     const offenPflicht = zeilen.filter(function (r) { return r.fehlt > 0; }).length;
 
     inhalt.append(...[
+      standZeile(d, gid),
       el('div', { class: 'mobi-bereiche', role: 'group', 'aria-label': 'Aufbau' },
         ...aufbauten.map(function (x) {
           const b = el('button', {
@@ -282,25 +277,24 @@ export function baueBollerwagen(opt) {
           return b;
         })
       ),
-      a.hinweis ? el('p', { text: a.hinweis }) : null,
-      el('p', {
-        class: offenPflicht ? 'leise' : 'boller-ok',
-        text: offenPflicht
-          ? 'Deiner Gruppe fehlen noch ' + offenPflicht + ' von ' + zeilen.filter(function (r) { return r.teil.min > 0; }).length + ' nötigen Teilen.'
-          : '✓ Deine Gruppe hat alle nötigen Teile für diesen Aufbau.'
-      }),
-      el('div', { class: 'detail-knoepfe' },
+      el('div', { class: 'knopf-reihe' },
         items.length
           ? el('button', {
-            class: 'knopf', type: 'button', text: hatSchon ? 'Rest ausleihen' : 'Bollerwagen ausleihen',
+            class: 'knopf', type: 'button', text: hatSchon ? 'Rest ausleihen' : 'Ausleihen',
             onclick: function () { opt.ausleihen(items); }
           })
           : null,
-        el('a', { class: 'knopf knopf-hell', href: '#/bollerwagen/' + a.kennung, text: 'Aufbau-Anleitung' })
+        el('a', { class: 'knopf knopf-hell', href: '#/bollerwagen/' + a.kennung, text: 'Anleitung' })
       ),
+      el('p', {
+        class: 'leise',
+        text: [a.hinweis, !hatSchon ? '' : (offenPflicht
+          ? 'Deiner Gruppe fehlen noch ' + offenPflicht + ' von ' + zeilen.filter(function (r) { return r.teil.min > 0; }).length + ' nötigen Teilen.'
+          : '✓ Deine Gruppe hat alle nötigen Teile.')].filter(Boolean).join(' ')
+      }),
       el('ul', { class: 'boller-liste' }, ...zeilen.map(teilZeile))
     ].filter(Boolean));
-    zeigeDetail(opt.ctx.detail, 'Bollerwagen – ' + a.titel, inhalt, function () { istOffen = false; }, neu);
+    zeigeDetail(opt.ctx.detail, 'Bollerwagen', inhalt, function () { istOffen = false; }, neu);
   }
 
   return {

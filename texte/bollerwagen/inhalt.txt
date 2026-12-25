@@ -12,7 +12,7 @@
 Hauptteil: Bollerwagen FFF
 
 [Groß]
-Hinweis: Zwei Boxen mit Mischpult und Funkmikro. Zwei Boxen passen nicht in den Bollerwagen von FFF, leiht dafür den Bollerwagen von Foodsharing aus.
+Hinweis: Zwei Boxen und Mischpult, im Bollerwagen von Foodsharing.
 PA-Box | 2
 LKW-Akku | 1
 Klemmanschluss (Akku) | 2 | Beide Kabel kommen an den Konverter.
@@ -26,7 +26,7 @@ Kabelmikro | 0-2
 Klinkenkabel 6,3 mm | 0-2 | Für Musik vom Handy oder Laptop.
 
 [Klein]
-Hinweis: Zwei Boxen ohne Mischpult. Das Kabelmikro steckt in der vorderen Box, ein XLR-Kabel gibt den Ton an die zweite Box weiter. Zwei Boxen passen nicht in den Bollerwagen von FFF, leiht dafür den Bollerwagen von Foodsharing aus.
+Hinweis: Zwei Boxen ohne Mischpult, im Bollerwagen von Foodsharing.
 PA-Box | 2
 LKW-Akku | 1
 Klemmanschluss (Akku) | 2 | Beide Kabel kommen an den Konverter.
@@ -38,7 +38,7 @@ XLR-Kabel | 2-3 | Eins je Kabelmikro und eins zur zweiten Box.
 Klinkenkabel 6,3 mm | 0-2 | Für Musik vom Handy oder Laptop.
 
 [Ganz klein]
-Hinweis: Eine Box im Bollerwagen von FFF. Die Box hat zwei Kombi-Buchsen, in jede passt ein XLR-Kabel oder ein Klinkenkabel. Mit Funkmikro ist noch eine frei.
+Hinweis: Eine Box, im Bollerwagen von FFF.
 Bollerwagen FFF | 1
 PA-Box | 1
 LKW-Akku | 1

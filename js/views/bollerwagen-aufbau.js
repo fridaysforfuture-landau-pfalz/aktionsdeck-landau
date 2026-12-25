@@ -1,50 +1,58 @@
 // js/views/bollerwagen-aufbau.js
-// Öffentliche Seite #/bollerwagen/<aufbau>/<schritt> (ohne Login, Etappe 15, seit 1.6.2):
+// Öffentliche Seite #/bollerwagen/<aufbau>/<schritt> und …/<aufbau>/abbau/<schritt> (ohne Login, Etappe 15, seit 1.6.2):
 // Aufbau-Anleitung für den Bollerwagen. Jeder Schritt ist eine Kachel mit Zeichnung, Text und,
-// wenn es welche gibt, echten Fotos. „Weiter“ und „Zurück“ oder die Pfeiltasten blättern.
+// wenn es welche gibt, echten Fotos. Rechts oben in der Kachel springt ein Link zum Abbau und zurück (seit 1.6.4).
+// „Weiter“ und „Zurück“ oder die Pfeiltasten blättern.
 // Der Text steht in texte/bollerwagen/aufbau.txt (Aufbau der Datei steht oben in der Datei).
 
-import { el, leeren } from '../ui/dom.js';
+import { el, leeren, txt } from '../ui/dom.js';
 import { balken } from '../ui/kopf.js';
 import { zeigeBild } from '../ui/lightbox.js';
 import { getSession } from '../store.js';
 import { zeichneText } from '../wiki-format.js';
-import { zeichnung, WOERTER } from './bollerwagen-zeichnung.js';
+import { zeichnung, eigenesBild, WOERTER, GRUPPEN } from './bollerwagen-zeichnung.js';
 import { kennungVon } from './material-bollerwagen.js';
 
 const PFAD = 'texte/bollerwagen/aufbau.txt';
 const BILDER = 'texte/bollerwagen/bilder/';
 
-// Text der Datei -> [{ kennung, titel, schritte: [{ titel, text, neu: [], fotos: [{ datei, text }] }] }]
+// Text der Datei -> [{ kennung, titel, schritte: [Schritt], abbau: [Schritt] }]
+// Schritt: { titel, text, neu: [], weg: [], bild, fotos: [{ datei, text }] }
 export function aufbauLesen(text) {
   const liste = [];
   let akt = null;
   let schritt = null;
+  let ziel = 'schritte';
   String(text || '').split(/\r?\n/).forEach(function (roh) {
     const z = roh.trim();
     if (/^#(\s|$)/.test(z)) return;
     const kopf = z.match(/^\[([^\]]+)\]$/);
     if (kopf) {
-      akt = { kennung: kennungVon(kopf[1]), titel: kopf[1].trim(), schritte: [] };
+      akt = { kennung: kennungVon(kopf[1]), titel: kopf[1].trim(), schritte: [], abbau: [] };
       schritt = null;
+      ziel = 'schritte';
       liste.push(akt);
       return;
     }
+    if (/^Abbau:$/i.test(z)) { ziel = 'abbau'; schritt = null; return; }
     const titel = z.match(/^##\s+(.+)$/);
     if (titel && akt) {
-      schritt = { titel: titel[1], text: '', neu: [], fotos: [] };
-      akt.schritte.push(schritt);
+      schritt = { titel: titel[1], text: '', neu: [], weg: [], bild: '', fotos: [] };
+      akt[ziel].push(schritt);
       return;
     }
     if (!schritt) return;
-    const neu = z.match(/^Neu:\s*(.*)$/i);
-    if (neu) {
-      neu[1].split(',').forEach(function (w) {
+    const plan = z.match(/^(Neu|Weg):\s*(.*)$/i);
+    if (plan) {
+      const liste2 = schritt[plan[1].toLowerCase()];
+      plan[2].split(',').forEach(function (w) {
         const k = w.trim().toLowerCase();
-        if (WOERTER.indexOf(k) >= 0) schritt.neu.push(k);
+        (GRUPPEN[k] || [k]).forEach(function (x) { if (WOERTER.indexOf(x) >= 0) liste2.push(x); });
       });
       return;
     }
+    const bild = z.match(/^Bild:\s*(.*)$/i);
+    if (bild) { schritt.bild = bild[1]; return; }
     const foto = z.match(/^Foto:\s*([^|]*)(?:\|(.*))?$/i);
     if (foto) {
       const datei = foto[1].trim();
@@ -58,11 +66,13 @@ export function aufbauLesen(text) {
   return liste.filter(function (a) { return a.schritte.length; });
 }
 
-// Alles, was nach Schritt i steht (0 = erster Schritt)
-export function bisher(schritte, i) {
-  const da = [];
-  schritte.slice(0, i + 1).forEach(function (x) {
+// Was der Steckplan in Schritt i zeigt. Abgezogenes ist in seinem Schritt noch zu sehen, danach weg.
+// anfang = was vor dem ersten Schritt schon steckt (beim Abbau: der ganze Aufbau)
+export function bisher(schritte, i, anfang) {
+  let da = (anfang || []).slice();
+  schritte.slice(0, i + 1).forEach(function (x, k) {
     x.neu.forEach(function (w) { if (da.indexOf(w) < 0) da.push(w); });
+    if (k < i) da = da.filter(function (w) { return x.weg.indexOf(w) < 0; });
   });
   return da;
 }
@@ -102,15 +112,27 @@ export async function render(container, ctx) {
   }
 
   let aufbau = liste.find(function (a) { return a.kennung === (ctx.aufbauTeile[0] || ''); }) || liste[0];
-  const n = parseInt(ctx.aufbauTeile[1], 10) || 1;
-  let i = Math.min(Math.max(n, 1), aufbau.schritte.length) - 1;
+  let abbau = ctx.aufbauTeile[1] === 'abbau' && aufbau.abbau.length > 0;
+  const n = parseInt(ctx.aufbauTeile[abbau ? 2 : 1], 10) || 1;
+  let i = Math.min(Math.max(n, 1), schritte().length) - 1;
 
-  function gehe(neuerAufbau, neu, fokus) {
+  function schritte() { return abbau ? aufbau.abbau : aufbau.schritte; }
+
+  function gehe(neuerAufbau, zumAbbau, neu, fokus) {
     aufbau = neuerAufbau;
-    i = Math.min(Math.max(neu, 0), aufbau.schritte.length - 1);
+    abbau = zumAbbau && aufbau.abbau.length > 0;
+    i = Math.min(Math.max(neu, 0), schritte().length - 1);
     // Adresse mitführen (Neuladen und Teilen), ohne für jeden Schritt einen Eintrag für „Zurück“ anzulegen
-    history.replaceState(history.state, '', '#/bollerwagen/' + encodeURIComponent(aufbau.kennung) + '/' + (i + 1));
+    history.replaceState(history.state, '', '#/bollerwagen/' + encodeURIComponent(aufbau.kennung) + (abbau ? '/abbau/' : '/') + (i + 1));
     zeichne(fokus);
+  }
+
+  // Ein Schritt vor oder zurück. Nach dem letzten Aufbau-Schritt kommt der Abbau.
+  function blaettern(richtung) {
+    const z = i + richtung;
+    if (z >= 0 && z < schritte().length) gehe(aufbau, abbau, z, true);
+    else if (z < 0 && abbau) gehe(aufbau, false, aufbau.schritte.length - 1, true);
+    else if (z > 0 && !abbau && aufbau.abbau.length) gehe(aufbau, true, 0, true);
   }
 
   function zeichne(fokus) {
@@ -119,42 +141,47 @@ export async function render(container, ctx) {
       wahl.append(el('button', {
         class: 'mobi-bereich' + (a === aufbau ? ' aktiv' : ''), type: 'button', text: a.titel,
         'aria-pressed': a === aufbau ? 'true' : 'false',
-        onclick: function () { if (a !== aufbau) { gehe(a, 0); wahl.querySelector('.aktiv').focus(); } }
+        onclick: function () { if (a !== aufbau) { gehe(a, abbau, 0); wahl.querySelector('.aktiv').focus(); } }
       }));
     });
 
-    const x = aufbau.schritte[i];
-    const letzter = i === aufbau.schritte.length - 1;
+    const alleSchritte = schritte();
+    const x = alleSchritte[i];
+    const fertig = bisher(aufbau.schritte, aufbau.schritte.length - 1);
+    const da = bisher(alleSchritte, i, abbau ? fertig : []);
+    const eigenes = x.bild ? eigenesBild(x.bild, fertig) : null;
     const titel = el('h2', { text: x.titel, tabindex: '-1', class: 'fokus-still' });
     const zurueck = el('button', {
-      class: 'knopf knopf-hell', type: 'button', text: '← Zurück',
-      onclick: function () { gehe(aufbau, i - 1, true); }
+      class: 'knopf knopf-hell', type: 'button', text: '← Zurück', onclick: function () { blaettern(-1); }
     });
-    zurueck.disabled = i === 0;
-    const da = bisher(aufbau.schritte, i);
-    const mitWagen = x.neu.indexOf('wagen') >= 0;
+    zurueck.disabled = i === 0 && !abbau;
+    const amEnde = i === alleSchritte.length - 1;
+    const weiter = el('button', {
+      class: 'knopf', type: 'button', text: amEnde && !abbau ? 'Zum Abbau →' : 'Weiter →',
+      onclick: function () { blaettern(1); }
+    });
+    weiter.disabled = amEnde && (abbau || !aufbau.abbau.length);
 
     leeren(kachel);
     kachel.append(
-      el('p', { class: 'leise aufbau-zahl', text: 'Schritt ' + (i + 1) + ' von ' + aufbau.schritte.length }),
+      el('div', { class: 'aufbau-kopf' },
+        el('p', { class: 'leise aufbau-zahl', text: (abbau ? 'Abbau ' : 'Aufbau ') + (i + 1) + ' von ' + alleSchritte.length }),
+        aufbau.abbau.length ? el('button', {
+          class: 'aufbau-sprung', type: 'button', text: abbau ? 'Zum Aufbau' : 'Zum Abbau',
+          onclick: function () { gehe(aufbau, !abbau, 0, true); }
+        }) : null),
       el('div', { class: 'aufbau-punkte', 'aria-hidden': 'true' },
-        ...aufbau.schritte.map(function (y, k) { return el('span', { class: k <= i ? 'voll' : '' }); })),
+        ...alleSchritte.map(function (y, k) { return el('span', { class: k <= i ? 'voll' : '' }); })),
       titel,
-      el('div', { class: 'aufbau-inhalt' },
+      el('div', { class: 'aufbau-inhalt' + (x.fotos.length ? ' mit-foto' : '') },
         el('div', null,
-          zeichnung(da, x.neu, bisher(aufbau.schritte, aufbau.schritte.length - 1)),
-          mitWagen ? null : el('p', { class: 'leise aufbau-legende' },
-            el('span', { class: 'bz-punkt strom' }), 'Strom ',
-            el('span', { class: 'bz-punkt ton' }), 'Ton ',
-            x.neu.length && x.neu[0] !== 'an' ? el('span', { class: 'bz-punkt neu' }) : null,
-            x.neu.length && x.neu[0] !== 'an' ? 'neu in diesem Schritt' : null)
-        ),
-        el('div', null, zeichneText(x.text), ...x.fotos.map(fotoKnopf))
+          eigenes || zeichnung(da, x.neu, x.weg, fertig),
+          el('div', { class: 'aufbau-unten' }, eigenes ? null : el('p', { class: 'leise aufbau-legende' },
+            el('span', { class: 'bz-punkt strom' }), 'Strom ', el('span', { class: 'bz-punkt ton' }), 'Ton'),
+          txt(x.text) ? el('div', { class: 'aufbau-text' }, zeichneText(x.text)) : null)),
+        x.fotos.length ? el('div', null, ...x.fotos.map(fotoKnopf)) : null
       ),
-      el('div', { class: 'aufbau-knoepfe' }, zurueck,
-        letzter
-          ? el('button', { class: 'knopf knopf-hell', type: 'button', text: 'Von vorn', onclick: function () { gehe(aufbau, 0, true); } })
-          : el('button', { class: 'knopf', type: 'button', text: 'Weiter →', onclick: function () { gehe(aufbau, i + 1, true); } }))
+      el('div', { class: 'aufbau-knoepfe' }, zurueck, weiter)
     );
     if (fokus) {
       titel.focus({ preventScroll: true });
@@ -175,8 +202,8 @@ export async function render(container, ctx) {
   function taste(ev) {
     if (!seite.isConnected) { document.removeEventListener('keydown', taste); return; }
     if (ev.altKey || ev.ctrlKey || ev.metaKey || document.querySelector('.lightbox')) return;
-    if (ev.key === 'ArrowRight' && i < aufbau.schritte.length - 1) gehe(aufbau, i + 1, true);
-    if (ev.key === 'ArrowLeft' && i > 0) gehe(aufbau, i - 1, true);
+    if (ev.key === 'ArrowRight') blaettern(1);
+    if (ev.key === 'ArrowLeft') blaettern(-1);
   }
   document.addEventListener('keydown', taste);
 
