@@ -63,6 +63,9 @@
   --frist-text: #7a0b34;
   /* Wiki-Bereiche */
   /* Team-Berg */
+/* Holz: Bollerwagen */
+  --holz: #d9a866;
+  --holz-rand: #8a5a2b;
   --berg-hut: #4f5a56;
   --berg-frei: #5a96df;
   /* Schatten und Abdunkeln */
@@ -147,6 +150,8 @@
     --frist-rosa: #f06292;
     --frist-flaeche: #4a1f30;
     --frist-text: #ffc2d6;
+    --holz: #a87440;
+    --holz-rand: #dcae78;
     --berg-hut: #a8b3af;
     --berg-frei: #6ea8ef;
     --schatten: rgba(0, 0, 0, 0.5);

@@ -27,6 +27,7 @@ Jede Etappe beginnt mit einem Plan und Rückfragen. Nach jedem Schritt prüft ei
 
 Ab Version 1.0 steht hier jede neue Version mit einer kurzen Zeile, die neueste oben.
 
+- **1.6.4** (25.12.2026): Aufbau-Anleitung für den Bollerwagen mit mehr Bildern und weniger Text, mit eigenem Abbau. Im Material gibt es dafür nur noch einen Knopf „Bollerwagen“.
 - **1.6.3** (25.12.2026): Öffentliche Wiki-Seite zum Bollerwagen: was dabei ist, wie man ihn aufbaut und wie ihr ihn anfragt.
 - **1.6.2** (25.12.2026): Aufbau-Anleitung für den Bollerwagen mit einer Kachel und Zeichnung je Schritt, für alle drei Aufbauten und ohne Anmeldung.
 - **1.6.1** (25.12.2026): Im Reiter Material steht eine Zeile „Bollerwagen“. Dort leiht ihr ihn mit allen Teilen und Mengen auf einmal aus und seht je Aufbau (groß, klein, ganz klein), welche Teile ihr braucht, was im Lager ist und wer den Rest hat. Die Liste im Material hat jetzt eine Überschrift für jede Kategorie.

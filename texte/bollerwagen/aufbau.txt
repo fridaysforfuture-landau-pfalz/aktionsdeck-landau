@@ -1,151 +1,262 @@
-# Aufbau-Anleitung für den Bollerwagen (Etappe 15, Schritt 15.2)
+# Aufbau-Anleitung für den Bollerwagen (seit 1.6.2, kurze Fassung mit mehr Bildern seit 1.6.4)
 #
 # So ist die Datei aufgebaut:
 # - Zeilen mit einem # und Leerzeichen am Anfang sind Hinweise für euch. Die App zeigt sie nicht.
 # - [Name] beginnt einen Aufbau. Der Name muss genau so heißen wie in inhalt.txt.
+# - "Abbau:" allein in einer Zeile: Ab hier kommen die Schritte zum Abbauen.
 # - "## Überschrift" beginnt einen Schritt. Jeder Schritt ist in der App eine Kachel.
-# - Darunter steht der Text. Zeilen mit "- " werden eine Liste, **so** wird Text fett.
-# - "Neu: …" sagt der Zeichnung, was in diesem Schritt dazukommt. Alles aus den Schritten davor bleibt stehen.
-#   Diese Wörter gehen:
-#   Teile: wagen, akku, konverter, leiste, box1, box2, mischpult, funk, mikro, handy, zweites (Kabelmikro oder Handy)
-#   Strom: klemmen, strom-leiste, strom-box1, strom-box2, strom-mischpult, strom-direkt
-#   Ton: ton-box1, ton-box2, ton-durch, funk-mischpult, mikro-mischpult, handy-mischpult, funk-box, mikro-box, handy-box, zweites-box
-#   Am Ende: an (die Boxen spielen)
+#   Die Überschrift sagt, was zu tun ist. Text darunter nur, wenn es ohne nicht geht, höchstens eine kurze Zeile.
+# - "Neu: …" (dazustecken) und "Weg: …" (abziehen) ändern den Steckplan. Diese Wörter gehen:
+#   Teile: akku, konverter, leiste, box1, box2, mischpult, funk, mikro, handy, zweites (Kabelmikro oder Handy)
+#   Strom: klemme-plus, klemme-minus, strom-leiste, strom-box1, strom-box2, strom-mischpult, strom-direkt
+#   Ton: ton-box1, ton-box2, ton-durch, funk-mischpult, mikro-mischpult, handy-mischpult,
+#        funk-box, mikro-box, handy-box, zweites-box
+#   "Weg: ton" zieht alle Tonkabel samt Mikros und Handy ab, "Weg: strom" alle Kabel mit Steckdosen-Strom.
+# - "Bild: …" zeigt statt des Steckplans ein eigenes Bild:
+#   wagen (beladen), aus Name, an Name (Schalter, mehrere Namen mit Komma), leise, lauter, pfeifen
 # - "Foto: datei.jpg | Beschreibung" zeigt ein echtes Foto unter der Zeichnung. Mehrere Zeilen sind möglich.
 #   Das Foto liegt im Ordner texte/bollerwagen/bilder/. Bitte keine Personen auf den Fotos, sie sind öffentlich.
 
 [Groß]
-## Alles einladen
-Neu: wagen
-Ihr braucht den Bollerwagen von Foodsharing, weil zwei Boxen nicht in den von FFF passen. Prüft mit der Inhaltsliste, ob alles da ist.
+## Einladen
+Bild: wagen
+Mit dem Bollerwagen von Foodsharing.
 
-## Akku an den Konverter
-Neu: akku, konverter, klemmen
-- Der Konverter ist **aus**.
-- Klemmt zuerst das Kabel für Plus (+) an den Akku, dann das für Minus (−).
-- Beide Kabel kommen an den Konverter: Plus an Plus, Minus an Minus.
-- Plus und Minus dürfen sich nicht berühren.
+## Konverter aus?
+Bild: aus Konverter
 
-## Mehrfachsteckdose einstecken
+## Plus anklemmen
+Neu: akku, konverter, klemme-plus
+
+## Minus anklemmen
+Neu: klemme-minus
+
+## Mehrfachsteckdose
 Neu: leiste, strom-leiste
-Steckt die Mehrfachsteckdose in die Steckdose am Konverter. Der Konverter bleibt noch aus.
+
+## Boxen und Mischpult aus?
+Bild: aus Boxen, Mischpult
 
 ## Boxen an den Strom
 Neu: box1, box2, strom-box1, strom-box2
-Verbindet jede Box mit einem Kaltgerätekabel mit der Mehrfachsteckdose. Die Boxen bleiben noch aus.
 
 ## Mischpult an den Strom
 Neu: mischpult, strom-mischpult
-Das dritte Kaltgerätekabel geht vom Mischpult in den letzten freien Platz der Mehrfachsteckdose.
 
-## Mischpult mit den Boxen verbinden
+## Mischpult an die Boxen
 Neu: ton-box1, ton-box2
-Nehmt zwei XLR-Kabel. Von den beiden Ausgängen am Mischpult geht je eins in den Eingang einer Box.
+2 XLR-Kabel
 
-## Funkmikro anschließen
+## Funkmikro ins Mischpult
 Neu: funk, funk-mischpult
-Steckt den Adapter vom Funkmikro in einen Eingang am Mischpult.
 
-## Weitere Mikros und Musik (freiwillig)
-Neu: mikro, handy, mikro-mischpult, handy-mischpult
-- Kabelmikro oder Instrument: mit einem XLR-Kabel in einen freien Eingang am Mischpult.
-- Musik vom Handy oder Laptop: mit dem Klinkenkabel (6,3 mm) ins Mischpult.
+## Kabelmikro (freiwillig)
+Neu: mikro, mikro-mischpult
+XLR-Kabel
 
-## Einschalten und testen
-Neu: an
-- Dreht alle Lautstärken ganz runter.
-- Schaltet nacheinander ein: Konverter, Mischpult, Funkmikro und zum Schluss die Boxen.
-- Sprecht ins Mikro und dreht langsam lauter.
-- Pfeift es? Dann leiser drehen und mit dem Mikro nicht vor die Boxen stellen.
+## Handy (freiwillig)
+Neu: handy, handy-mischpult
+Klinkenkabel
 
-## Abbauen
-- Lautstärke runter, dann zuerst die Boxen ausschalten, danach Mischpult und Funkmikro, zuletzt den Konverter.
-- Zieht erst dann die Kabel ab.
-- Klemmt am Akku zuerst Minus (−) ab, dann Plus (+).
-- Zählt mit der Inhaltsliste nach und bucht alles im Material zurück.
+## Alles leise drehen
+Bild: leise
+
+## Konverter an
+Bild: an Konverter
+
+## Mischpult an
+Bild: an Mischpult
+
+## Funkmikro an
+Bild: an Funkmikro
+
+## Boxen an
+Bild: an Boxen
+
+## Langsam lauter drehen
+Bild: lauter
+
+## Pfeift es?
+Bild: pfeifen
+Leiser drehen, Mikro weg von den Boxen.
+
+Abbau:
+## Alles leise drehen
+Bild: leise
+
+## Boxen aus
+Bild: aus Boxen
+
+## Mischpult und Funkmikro aus
+Bild: aus Mischpult, Funkmikro
+
+## Konverter aus
+Bild: aus Konverter
+
+## Tonkabel abziehen
+Weg: ton
+
+## Stromkabel abziehen
+Weg: strom
+
+## Minus abklemmen
+Weg: klemme-minus
+
+## Plus abklemmen
+Weg: klemme-plus
+
+## Einladen und nachzählen
+Bild: wagen
+Im Material zurückgeben.
 
 [Klein]
-## Alles einladen
-Neu: wagen
-Ihr braucht den Bollerwagen von Foodsharing, weil zwei Boxen nicht in den von FFF passen. Prüft mit der Inhaltsliste, ob alles da ist.
+## Einladen
+Bild: wagen
+Mit dem Bollerwagen von Foodsharing.
 
-## Akku an den Konverter
-Neu: akku, konverter, klemmen
-- Der Konverter ist **aus**.
-- Klemmt zuerst das Kabel für Plus (+) an den Akku, dann das für Minus (−).
-- Beide Kabel kommen an den Konverter: Plus an Plus, Minus an Minus.
-- Plus und Minus dürfen sich nicht berühren.
+## Konverter aus?
+Bild: aus Konverter
 
-## Mehrfachsteckdose einstecken
+## Plus anklemmen
+Neu: akku, konverter, klemme-plus
+
+## Minus anklemmen
+Neu: klemme-minus
+
+## Mehrfachsteckdose
 Neu: leiste, strom-leiste
-Steckt die Mehrfachsteckdose in die Steckdose am Konverter. Der Konverter bleibt noch aus.
+
+## Boxen aus?
+Bild: aus Boxen
 
 ## Boxen an den Strom
 Neu: box1, box2, strom-box1, strom-box2
-Verbindet jede Box mit einem Kaltgerätekabel mit der Mehrfachsteckdose. Die Boxen bleiben noch aus.
 
 ## Kabelmikro in die vordere Box
 Neu: mikro, mikro-box
-Das Kabelmikro kommt mit einem XLR-Kabel direkt in einen Eingang der vorderen Box.
+XLR-Kabel
 
-## Ton an die zweite Box weitergeben
+## Vordere Box an hintere Box
 Neu: ton-durch
-Ein weiteres XLR-Kabel geht vom Ausgang der vorderen Box in den Eingang der hinteren Box. So kommt der Ton aus beiden.
+XLR-Kabel
 
-## Zweites Mikro oder Musik (freiwillig)
+## Handy oder zweites Mikro (freiwillig)
 Neu: handy, handy-box
-Ein zweites Kabelmikro (XLR-Kabel) oder ein Handy (Klinkenkabel, 6,3 mm) kommt in die zweite Kombi-Buchse der vorderen Box. In jede Buchse passt entweder XLR oder Klinke.
+Klinkenkabel oder XLR-Kabel
 
-## Einschalten und testen
-Neu: an
-- Dreht alle Lautstärken ganz runter.
-- Schaltet zuerst den Konverter ein, dann die Boxen.
-- Sprecht ins Mikro und dreht langsam lauter.
-- Pfeift es? Dann leiser drehen und mit dem Mikro nicht vor die Boxen stellen.
+## Alles leise drehen
+Bild: leise
 
-## Abbauen
-- Lautstärke runter, dann zuerst die Boxen ausschalten, danach den Konverter.
-- Zieht erst dann die Kabel ab.
-- Klemmt am Akku zuerst Minus (−) ab, dann Plus (+).
-- Zählt mit der Inhaltsliste nach und bucht alles im Material zurück.
+## Konverter an
+Bild: an Konverter
+
+## Boxen an
+Bild: an Boxen
+
+## Langsam lauter drehen
+Bild: lauter
+
+## Pfeift es?
+Bild: pfeifen
+Leiser drehen, Mikro weg von den Boxen.
+
+Abbau:
+## Alles leise drehen
+Bild: leise
+
+## Boxen aus
+Bild: aus Boxen
+
+## Konverter aus
+Bild: aus Konverter
+
+## Tonkabel abziehen
+Weg: ton
+
+## Stromkabel abziehen
+Weg: strom
+
+## Minus abklemmen
+Weg: klemme-minus
+
+## Plus abklemmen
+Weg: klemme-plus
+
+## Einladen und nachzählen
+Bild: wagen
+Im Material zurückgeben.
 
 [Ganz klein]
-## Alles einladen
-Neu: wagen
-Eine Box passt in den Bollerwagen von FFF. Prüft mit der Inhaltsliste, ob alles da ist.
+## Einladen
+Bild: wagen
+Mit dem Bollerwagen von FFF.
 
-## Akku an den Konverter
-Neu: akku, konverter, klemmen
-- Der Konverter ist **aus**.
-- Klemmt zuerst das Kabel für Plus (+) an den Akku, dann das für Minus (−).
-- Beide Kabel kommen an den Konverter: Plus an Plus, Minus an Minus.
-- Plus und Minus dürfen sich nicht berühren.
+## Konverter aus?
+Bild: aus Konverter
+
+## Plus anklemmen
+Neu: akku, konverter, klemme-plus
+
+## Minus anklemmen
+Neu: klemme-minus
+
+## Box aus?
+Bild: aus Box
 
 ## Box an den Strom
 Neu: box1, strom-direkt
-Verbindet die Box mit dem Kaltgerätekabel direkt mit der Steckdose am Konverter. Eine Mehrfachsteckdose braucht ihr nicht. Die Box bleibt noch aus.
 
-## Funkmikro anschließen
+## Funkmikro in die Box
 Neu: funk, funk-box
-Steckt den Adapter vom Funkmikro in einen Eingang der Box.
 
-## Kabelmikro oder Musik (freiwillig)
+## Kabelmikro oder Handy (freiwillig)
 Neu: zweites, zweites-box
-Die Box hat zwei Kombi-Buchsen. In jede passt ein XLR-Kabel **oder** ein Klinkenkabel (6,3 mm). Neben dem Funkmikro ist also noch Platz für eins davon:
-- ein Kabelmikro (XLR-Kabel) oder
-- ein Handy oder Laptop (Klinkenkabel).
+XLR-Kabel oder Klinkenkabel
 
-Ohne Funkmikro könnt ihr beide Buchsen dafür nutzen.
+## Alles leise drehen
+Bild: leise
 
-## Einschalten und testen
-Neu: an
-- Dreht die Lautstärke ganz runter.
-- Schaltet nacheinander ein: Konverter, Funkmikro und zum Schluss die Box.
-- Sprecht ins Mikro und dreht langsam lauter.
-- Pfeift es? Dann leiser drehen und mit dem Mikro nicht vor die Box stellen.
+## Konverter an
+Bild: an Konverter
 
-## Abbauen
-- Lautstärke runter, dann zuerst die Box ausschalten, danach Funkmikro und Konverter.
-- Zieht erst dann die Kabel ab.
-- Klemmt am Akku zuerst Minus (−) ab, dann Plus (+).
-- Zählt mit der Inhaltsliste nach und bucht alles im Material zurück.
+## Funkmikro an
+Bild: an Funkmikro
+
+## Box an
+Bild: an Box
+
+## Langsam lauter drehen
+Bild: lauter
+
+## Pfeift es?
+Bild: pfeifen
+Leiser drehen, Mikro weg von der Box.
+
+Abbau:
+## Alles leise drehen
+Bild: leise
+
+## Box aus
+Bild: aus Box
+
+## Funkmikro aus
+Bild: aus Funkmikro
+
+## Konverter aus
+Bild: aus Konverter
+
+## Tonkabel abziehen
+Weg: ton
+
+## Stromkabel abziehen
+Weg: strom
+
+## Minus abklemmen
+Weg: klemme-minus
+
+## Plus abklemmen
+Weg: klemme-plus
+
+## Einladen und nachzählen
+Bild: wagen
+Im Material zurückgeben.
