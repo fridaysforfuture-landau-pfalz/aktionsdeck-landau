@@ -4,14 +4,14 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.4.1** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.4.2** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
 - Laufende Etappe: **Etappe 17 „Sicherheit und Datenschutz“**. Der Plan liegt nur in den Projektdateien im Chat
-  (`plaene/sicherheit-plan-etappe-17.md`), nicht im Repo (Regel 1.9). 17.1 (1.4.0) und 17.2 (1.4.1) sind gebaut.
+  (`plaene/sicherheit-plan-etappe-17.md`), nicht im Repo (Regel 1.9). 17.1 (1.4.0) bis 17.3 (1.4.2) sind gebaut.
   **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“** ist fertig (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
-- Nächster Schritt: 17.3 (Umfragen, Regeln im Skript), von der Person freigegeben am 24.12.2026. Nach Etappe 17 folgt **Optimierung des Layouts** (Reihenfolge der Person, 24.12.2026), wieder mit einem Plan.
+- Nächster Schritt: 17.4 (Löschen und Aufräumen), von der Person freigegeben am 24.12.2026. Nach Etappe 17 folgt **Optimierung des Layouts** (Reihenfolge der Person, 24.12.2026), wieder mit einem Plan.
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte · Anhang A Standard-ToDos · Anhang B Mobi-Standard-Beiträge
@@ -263,6 +263,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
 - Etappe 17 „Sicherheit und Datenschutz“ läuft. 17.1 (1.4.0): genauere Texte zu Umfragen und Datenschutz, Speichern nach dem Abmelden verhindert,
   Anzeigename nur noch bei Aufrufen mit Anmeldung. Sheet und Skript unverändert.
   17.2 (1.4.1): Anmeldung und Speichern im Skript. Die Person spielt das Skript ein und setzt danach neue PINs für alle Gruppen.
+  17.3 (1.4.2): anonyme Umfragen (`Umfragen.gs`), Regeln für Umfragen und fertige Protokolle auch im Skript.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -298,7 +299,8 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   selbst mitgenommenes Material eines Projekts, dessen Aktion vorbei ist, fehlende oder abgelaufene Kapazität (✕ blendet 7 Tage aus). Zahl am App-Symbol
   (`navigator.setAppBadge`), nur auf dem Start neu berechnet, beim Abmelden gelöscht.
 - Umfragen (`js/views/start-umfragen.js`): Kachel zeigt nur laufende. Beendet wird **nur von Hand** (Spalte `beendet`). Frist sperrt nur in der App.
-  Standard ist „ohne Namen in der App“; der Name wird trotzdem mit der Stimme gespeichert, darum heißt das nie „anonym“ (seit 1.4.0). Nach der ersten Stimme sind Antworten und „namentlich“ fest. Eine Stimme je Anzeigename.
+  Standard ist anonym (seit 1.4.2, `Umfragen.gs`): je Person eine Zeile ohne Auswahl, je Umfrage eine Zeile `summe:3|0|5` (person leer). Eine anonyme Stimme lässt sich nicht ändern.
+  Die App sagt nur „Anonym“, wenn das Skript die Zeile mit `summe` schickt (sonst ist es noch das alte Skript). Nach der ersten Stimme sind Antworten und „namentlich“ fest. Eine Stimme je Anzeigename.
 - Schwarzes Brett (`js/views/start-brett.js`): Kachel zeigt nur angeheftete Mitteilungen, neue sind angeheftet, übrige im Archiv.
 - Pinnwand (Kommentare mit `bezug_art pinnwand`), unter den Kacheln Projekte und ToDos (rechte Spalte ToDos und TOPs).
   „Als Mitteilung anheften“. Kommentare mit Farbe sind angeheftete Veranstaltungen.
@@ -476,7 +478,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 - **Editor-Funktionen:** `formatieren` (Schema.gs); `aufraeumenTesten`, `aufraeumen` (löscht `geloescht=TRUE` älter als 90 Tage,
   Log älter als 180 Tage, alte Kapazitäten), `testdatenListe` (Aufraeumen.gs); `setupGeheimnis`, `setupPins` (Setup.gs);
   Tests `testenTermine`, `testenTermineSicher`, `testenProtokollDok`, `testenProtokollAnhaengen`, `testenTeam`, `testenWiki`, `testenWikiSicher`,
-  `testenFotoOrdner`, `testenFotoSchreiben`, `testenRechte` (Auth.gs, Rechte je Gruppe und Token), `testenZugang` (Auth.gs, Ablaufdatum und Form der PINs), `testenMeldung` (Auth.gs, Test-E-Mail, holt die Erlaubnis zum Senden), `testenAntrag` (Antrag.gs, Regeln für Anträge, schreibt nichts), `gruppeFreischalten` (Antrag.gs, auch im Sheet-Menü „AktionsDeck“), `messenSkript` (Werkzeuge.gs, misst Laufzeiten, schreibt nichts),
+  `testenFotoOrdner`, `testenFotoSchreiben`, `testenRechte` (Auth.gs, Rechte je Gruppe und Token), `umfragenAnonymisieren` (Umfragen.gs, einmal nach 1.4.2), `testenZugang` (Auth.gs, Ablaufdatum und Form der PINs), `testenMeldung` (Auth.gs, Test-E-Mail, holt die Erlaubnis zum Senden), `testenAntrag` (Antrag.gs, Regeln für Anträge, schreibt nichts), `gruppeFreischalten` (Antrag.gs, auch im Sheet-Menü „AktionsDeck“), `messenSkript` (Werkzeuge.gs, misst Laufzeiten, schreibt nichts),
   `fehlendeTabsAnlegen` (Werkzeuge.gs, seit 1.3.2: legt fehlende Tabs mit Spaltenköpfen an, meldet fehlende Spalten in vorhandenen Tabs), `tabsSortieren` und `tabsSortierenAZ` (Werkzeuge.gs, ordnen die Tabs nach Wichtigkeit oder Alphabet und färben sie je Bereich; ein neuer Tab gehört in `TAB_BEREICHE`), `kontoTesten`, `kontoAbrufen`, `kontoAusloeserEinrichten`.
 - **Zwischenspeicher (IndexedDB)** `ladeMitCache(key, ladeFn, anzeigen, zuerstCache)`, Schlüssel `<gruppe_id>:<name>`: todos, projekteliste, startextra,
   startmobi, startfuerdich, projekte, kalender, protokoll, reden, team, wiki, gruppeinfo, uebersicht. Öffentlich: `oeffentlich:termine`,
@@ -517,7 +519,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 - `icons/`: `icon.svg` (Favicon, Ladebildschirm), `icon-192.png`, `icon-512.png`, `icon-maskable.svg`, `icon-maskable-192.png`, `icon-maskable-512.png` (vollflächig für Android, seit 0.34.9), `apple-touch-icon.png` (iPhone, vollflächig), `logo.svg`, `vorschau.png` (Bild der Link-Vorschau, 1200 x 630, seit 1.1.4), `gruppen/`.
 - `css/`: `base.css` (alle Farb-Variablen, hell und dunkel), `layout.css` (Gerüst), `components.css` (alle übrigen Regeln, nach Themen).
 - `apps-script/`: Code.gs, Auth.gs, Daten.gs, Schema.gs, Util.gs, Ausleihe.gs, Upload.gs, Aufraeumen.gs, Termine.gs, Mobi.gs, Protokoll.gs,
-  Team.gs, Wiki.gs, Konto.gs, Signal.gs, Antrag.gs (Anträge neuer Gruppen, seit 1.1.0), Setup.gs, Werkzeuge.gs (nur Editor-Werkzeuge, keine Bereitstellung nötig).
+  Team.gs, Wiki.gs, Konto.gs, Signal.gs, Antrag.gs (Anträge neuer Gruppen, seit 1.1.0), Umfragen.gs (Abstimmen, seit 1.4.2), Setup.gs, Werkzeuge.gs (nur Editor-Werkzeuge, keine Bereitstellung nötig).
 - `js/`: app, config, api, store, cache, schema, vorlagen, kanaele, karte-arten, wiki-format, gruppeninfo, darstellung-start (normales Skript).
 - `js/ui/`: dom, toast, modal, nav, table, detail, form, logo, kopf, bild, lightbox, fenster, balken, kommentare, neu-seit, druck, darstellung, signal, karte.
 - `js/views/`: gruppen, neue-gruppe, login, nicht-gefunden, start, start-umfragen, start-brett, mehr, info, platzhalter, ideen,
@@ -591,6 +593,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
 - **Etappe 17** (seit 1.4.0, 24.12.2026): Sicherheit und Datenschutz, Plan nur in den Projektdateien.
   - 17.1 (1.4.0): Texte zu Umfragen und Datenschutz, Gerätespeicher nach dem Abmelden, Name nur bei Aufrufen mit Anmeldung, kaputte Links.
   - 17.2 (1.4.1): Anmeldung (bekannte Geräte, längere PINs, E-Mail bei Sperre, Ablaufdatum) und sicheres Speichern im Skript.
+  - 17.3 (1.4.2): Anonyme Umfragen, Regeln für Umfragen und fertige Protokolle im Skript.
 
 ---
 
