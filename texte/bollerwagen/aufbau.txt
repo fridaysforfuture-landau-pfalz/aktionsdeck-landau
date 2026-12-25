@@ -15,7 +15,8 @@
 # - "Bild: …" zeigt statt des Steckplans ein eigenes Bild:
 #   wagen leer, wagen (beladen), wagen mischpult (beladen, mit Konverter und Mischpult),
 #   klemmen konverter, klemmen liegt (Konverter auf dem Akku), klemmen plus, klemmen minus,
-#   aus Name, an Name (Schalter, zwei Namen mit Komma), leise, lauter, pult Name, Name, Name (Schieber), test, pfeifen
+#   aus Name, an Name (Schalter, zwei Namen mit Komma), leise, lauter, pult Name, Name, Name (Schieber), test, pfeifen,
+#   rolle (zusammengerolltes Kabel), keller (Regal)
 #   "Neu:" und "Weg:" gehen auch dort. Der nächste Steckplan zeigt die Teile dann schon.
 # - "Foto: datei.jpg | Beschreibung" zeigt ein echtes Foto unter der Zeichnung. Mehrere Zeilen sind möglich.
 #   Fehlt die Datei noch, zeigt die App nur die Zeichnung. Zwei Namen sind schon eingetragen: klemme-rot.jpg, klemme-blau.jpg.
@@ -24,7 +25,7 @@
 [Groß]
 ## Leerer Bollerwagen
 Bild: wagen leer
-Mit allen 4 Wänden, von Foodsharing. Extra anfragen und ausleihen.
+Von Foodsharing. Extra anfragen und ausleihen.
 
 ## Box, Akku, Box reinstellen
 Bild: wagen
@@ -145,14 +146,21 @@ Weg: klemme-minus
 ## Plus abklemmen
 Weg: klemme-plus
 
+## Kabel ordentlich zusammenrollen
+Bild: rolle
+
 ## Einladen und nachzählen
 Bild: wagen mischpult
-Im Material zurückgeben.
+
+## In den Keller räumen
+Bild: keller
+Alles an den richtigen Platz. Der Wagen geht zurück an Foodsharing.
+Danach im Material zurückgeben.
 
 [Klein]
 ## Leerer Bollerwagen
 Bild: wagen leer
-Mit allen 4 Wänden, von Foodsharing. Extra anfragen und ausleihen.
+Von Foodsharing. Extra anfragen und ausleihen.
 
 ## Box, Akku, Box reinstellen
 Bild: wagen
@@ -252,9 +260,16 @@ Weg: klemme-minus
 ## Plus abklemmen
 Weg: klemme-plus
 
+## Kabel ordentlich zusammenrollen
+Bild: rolle
+
 ## Einladen und nachzählen
 Bild: wagen
-Im Material zurückgeben.
+
+## In den Keller räumen
+Bild: keller
+Alles an den richtigen Platz. Der Wagen geht zurück an Foodsharing.
+Danach im Material zurückgeben.
 
 [Ganz klein]
 ## Leerer Bollerwagen
@@ -353,6 +368,13 @@ Weg: klemme-minus
 ## Plus abklemmen
 Weg: klemme-plus
 
+## Kabel ordentlich zusammenrollen
+Bild: rolle
+
 ## Einladen und nachzählen
 Bild: wagen
-Im Material zurückgeben.
+
+## In den Keller räumen
+Bild: keller
+Alles an den richtigen Platz.
+Danach im Material zurückgeben.

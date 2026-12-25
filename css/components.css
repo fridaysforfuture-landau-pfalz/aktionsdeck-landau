@@ -1701,6 +1701,9 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 .bz-schiene { stroke: var(--spur); stroke-width: 10; stroke-linecap: round; }
 .bz-note { fill: none; stroke: var(--text); stroke-width: 3; }
 .bz-notenkopf { fill: var(--text); }
+.bz-rolle circle, .bz-rolle path { fill: none; stroke: var(--text); stroke-width: 9; stroke-linecap: round; }
+.bz-rolle rect { fill: var(--grau-marke); stroke: var(--text); stroke-width: 3; }
+.bz-rolle.duenn circle { stroke-width: 5; }
 .bz-griffel { fill: var(--gruen); }
 .bz-kabel path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
 .bz-kabel.neu path { stroke-width: 5; }
