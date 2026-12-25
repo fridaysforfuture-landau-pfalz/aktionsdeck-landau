@@ -4,14 +4,14 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.4.3** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.4.4** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
 - Laufende Etappe: **Etappe 17 „Sicherheit und Datenschutz“**. Der Plan liegt nur in den Projektdateien im Chat
-  (`plaene/sicherheit-plan-etappe-17.md`), nicht im Repo (Regel 1.9). 17.1 (1.4.0) bis 17.4 (1.4.3) sind gebaut.
+  (`plaene/sicherheit-plan-etappe-17.md`), nicht im Repo (Regel 1.9). 17.1 (1.4.0) bis 17.5 (1.4.4) sind gebaut.
   **Etappe 16 „Mobi mit Unterreitern und Karte für Plakate und Flyer“** ist fertig (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
-- Nächster Schritt: 17.5 (Uploads und Rechenaufgaben), von der Person freigegeben am 24.12.2026. Nach Etappe 17 folgt **Optimierung des Layouts** (Reihenfolge der Person, 24.12.2026), wieder mit einem Plan.
+- 17.6 wird vorerst nicht gebaut (Entscheidung der Person, 24.12.2026). Nach Etappe 17 folgt **Optimierung des Layouts** (Reihenfolge der Person, 24.12.2026), wieder mit einem Plan.
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte · Anhang A Standard-ToDos · Anhang B Mobi-Standard-Beiträge
@@ -224,7 +224,7 @@ Hinweis für die Person in jeder Prüfliste: Nach dem Merge die Action grün abw
 - **Gleichzeitiges Arbeiten:** Beim Ändern schickt die App den bekannten Wert `geaendert_am` als `bekannt` mit.
   Weicht er ab, zeigt sie einen Hinweis statt zu überschreiben. Löschen ist weich (`geloescht = TRUE`). Mit `seit` kommen gelöschte Zeilen nur als `id, gruppe_id, geaendert_am, geloescht` (seit 1.4.1).
   Offene Seiten laden alle 30 bis 60 Sekunden neu. Zwischenspeicher: IndexedDB (`js/cache.js`, `ladeMitCache`).
-- Fotos: Drive-Ordner je Gruppe mit Link-Freigabe, im Sheet steht nur die `foto_id`. Keine Personen auf Fotos.
+- Fotos: Drive-Ordner je Gruppe mit Link-Freigabe, im Sheet steht nur die `foto_id`. Keine Personen auf Fotos. Seit 1.4.4 prüft `jpegSaeubern` (`Upload.gs`) den Aufbau, entfernt Exif und Kommentare; höchstens 50 Fotos je Gruppe und Tag (`fotos_<gruppe_id>`).
 
 ### 2.3 Google Sheet (Tabs)
 
@@ -265,6 +265,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   17.2 (1.4.1): Anmeldung und Speichern im Skript. Die Person spielt das Skript ein und setzt danach neue PINs für alle Gruppen.
   17.3 (1.4.2): anonyme Umfragen (`Umfragen.gs`), Regeln für Umfragen und fertige Protokolle auch im Skript.
   17.4 (1.4.3): monatliches Aufräumen, Namen in Ausleihe und an Kommentaren, Fotos ohne Eintrag, „Person entfernen“.
+  17.5 (1.4.4): Prüfung der Fotos im Skript, Rechenaufgaben gelten nur einmal.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -442,7 +443,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   (`a–z0–9`, 2 bis 12, nicht wie `g4`), Farbe, freiwillig Webseite (`https://`) und Instagram, „Wer seid ihr?“ (`beschreibung`, 10 bis 500 Zeichen,
   nur für die Prüfung im Sheet, beim Freischalten geleert). Rechenaufgabe und unsichtbares Feld `falle`.
   Keine Kontaktdaten: Für den PIN meldet sich die Gruppe über den Signal-Knopf (Danke-Seite erklärt das). Die App prüft wie das Skript (`antragPruefen`).
-- **Skript** (`apps-script/Antrag.gs`): Aktion `gruppeBeantragen` ohne Login, höchstens 5 offene Anträge und 5 neue pro Tag (`antraege_tag`).
+- **Skript** (`apps-script/Antrag.gs`): Aktion `gruppeBeantragen` ohne Login, höchstens 20 offene Anträge und 10 neue pro Tag (seit 1.4.4), jede Rechenaufgabe gilt nur einmal (`antraege_tag`).
   Name und Abkürzung dürfen bei keiner Gruppe (auch inaktiv) und keinem offenen Antrag vorkommen. Tab `Antraege` ist ein System-Tab (über `list` nicht lesbar).
 - **Freischalten** nur im Sheet: Menü „AktionsDeck“ → „Gruppe freischalten“ (`onOpen`, `gruppeFreischalten`). Ja = freischalten (PIN zweimal),
   Nein = ablehnen (Zeile wird gelöscht), Abbrechen = später. Reihenfolge beim Freischalten: Zugang, dann Gruppe, dann Antrag auf `freigeschaltet`,
@@ -478,7 +479,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 - **Skripteigenschaften** (nur im Editor): `TOKEN_GEHEIMNIS`, `FOTO_ORDNER_g1/g2/g3`, `PROTOKOLL_DOK_g1`, `PROTOKOLL_DOK_g2`,
   freiwillig `PROTOKOLL_LINK_<gruppe_id>`, `OC_KONTO_<gruppe_id>`, `KONTO_STAND_<gruppe_id>` (nur vom Skript), `CLOUD_LINK_<gruppe_id>`, `SIGNAL_LINK`;
   seit Etappe 13 `GRUPPEN_ORDNER`, `ADMIN_GRUPPE`, `ADMIN_NAME` und `antraege_tag` (nur vom Skript: Zähler der Anträge heute);
-  seit 1.4.1 `PIN_GEHEIMNIS` (legt das Skript an, nie löschen), `ADMIN_EMAIL` (Adresse nie ins Repo) und `meldung_<gruppe_id>` (nur vom Skript).
+  seit 1.4.1 `PIN_GEHEIMNIS` (legt das Skript an, nie löschen), `ADMIN_EMAIL` (Adresse nie ins Repo) und `meldung_<gruppe_id>` (nur vom Skript); seit 1.4.4 `fotos_<gruppe_id>` (nur vom Skript).
 - **Editor-Funktionen:** `formatieren` (Schema.gs); `aufraeumenTesten`, `aufraeumen` (löscht `geloescht=TRUE` älter als 90 Tage,
   Log älter als 180 Tage, alte Kapazitäten, seit 1.4.3 auch Namen, Reste und Fotos), `aufraeumenAusloeserEinrichten` (monatlich, am 1.), `personEntfernen` (Personen.gs, im Sheet-Menü), `testdatenListe` (Aufraeumen.gs); `setupGeheimnis`, `setupPins` (Setup.gs);
   Tests `testenTermine`, `testenTermineSicher`, `testenProtokollDok`, `testenProtokollAnhaengen`, `testenTeam`, `testenWiki`, `testenWikiSicher`,
@@ -599,6 +600,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 17.2 (1.4.1): Anmeldung (bekannte Geräte, längere PINs, E-Mail bei Sperre, Ablaufdatum) und sicheres Speichern im Skript.
   - 17.3 (1.4.2): Anonyme Umfragen, Regeln für Umfragen und fertige Protokolle im Skript.
   - 17.4 (1.4.3): Monatliches Aufräumen (Ausleihe, Reste, Fotos), Kommentare gehen mit, „Person entfernen“ im Sheet.
+  - 17.5 (1.4.4): Fotos im Skript geprüft und begrenzt, Rechenaufgaben nur einmal gültig.
 
 ---
 
