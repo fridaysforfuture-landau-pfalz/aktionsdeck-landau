@@ -1686,6 +1686,15 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 .bz-punkt.ton { background: var(--blau-text); }
 .bz-punkt.neu { height: 14px; border: 3px solid var(--gruen); background: var(--gruen-hell); }
 
+.boller-inhalt table { width: 100%; border-collapse: collapse; }
+.boller-inhalt th, .boller-inhalt td { padding: 8px 4px; border-bottom: 1px solid var(--rand); text-align: center; }
+.boller-inhalt th:not(:first-child), .boller-inhalt td { overflow-wrap: normal; word-break: normal; }
+.boller-inhalt td { white-space: nowrap; }
+.boller-inhalt th:first-child { text-align: left; }
+@media (max-width: 599px) { .boller-inhalt table { font-size: 14px; } }
+.boller-inhalt p { margin-top: 8px; }
+.wiki-text a.boller-aufbau { color: var(--gruppe-text); text-decoration: none; }
+.boller-inhalt tbody th { font-weight: 400; }
 .boller-liste { list-style: none; margin: 12px 0 0; padding: 0; }
 .boller-teil { padding: 10px 0; border-bottom: 1px solid var(--rand); }
 .boller-teil p { margin: 4px 0 0; }

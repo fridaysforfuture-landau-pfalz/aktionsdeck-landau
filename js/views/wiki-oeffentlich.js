@@ -16,6 +16,7 @@ import { ladeMitCache } from '../cache.js';
 import { getSession } from '../store.js';
 import { zeichneText } from '../wiki-format.js';
 import { signalKnoepfe } from '../ui/signal.js';
+import { bollerwagenMarken } from './bollerwagen-wiki.js';
 import { nachThema, sortiereSeiten, findeSeite, anleitungListe, standText, BEREICHE } from './wiki-rechnen.js';
 
 const DATEI = /^[a-z0-9-]{1,40}$/;
@@ -155,7 +156,7 @@ export async function render(container, ctx) {
     inhalt.append(el('article', { class: 'karte wiki-artikel' },
       el('h1', { class: 'wiki-titel', text: titel }),
       el('p', { class: 'leise wiki-stand', text: 'AktionsDeck Landau' }),
-      signalKnoepfe(zeichneText(text, { inhaltsverzeichnis: true, seiteFinden: function () { return ''; }, fehltAlsText: true }))
+      bollerwagenMarken(signalKnoepfe(zeichneText(text, { inhaltsverzeichnis: true, seiteFinden: function () { return ''; }, fehltAlsText: true })))
     ));
   }
 
