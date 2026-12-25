@@ -1630,6 +1630,12 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 
 /* Bollerwagen im Material (js/views/material-bollerwagen.js, seit 1.6.1) */
 .boller-zeile.versteckt { display: none; }
+.boller-kopf .knopf { white-space: nowrap; }
+@media (max-width: 480px) { .boller-kopf h1 { font-size: 24px; } }
+.boller-da { color: var(--gruen-text); font-weight: 700; }
+.boller-weg { color: var(--fehler); font-weight: 700; }
+.knopf-reihe a.knopf { display: flex; align-items: center; justify-content: center; }
+.knopf-reihe .knopf.aktiv { border: 2px solid var(--text); background: var(--gruen-hell); }
 .boller-zeile .knopf { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .boller-symbol { width: 36px; height: 25px; }
 .boller-symbol .bz-holz { stroke-width: 1; }
@@ -1684,20 +1690,31 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 .bz-ja { stroke: var(--gruen); }
 .bz-griff { fill: none; stroke: var(--holz-rand); stroke-width: 5; stroke-linecap: round; }
 .bz text.bz-plus { fill: var(--fehler); font-size: 16px; }
-.bz text.bz-minus { font-size: 16px; }
+.bz text.bz-minus { fill: var(--kabel-minus); font-size: 16px; }
+.bz-innen { fill: var(--holz-rand); stroke: var(--holz-rand); stroke-width: 1.5; }
+.bz-klemme path { fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.bz-klemme rect, .bz-klemme circle { stroke: none; }
+.bz-klemme.plus rect, .bz-klemme.plus circle { fill: var(--fehler); }
+.bz-klemme.minus rect, .bz-klemme.minus circle { fill: var(--kabel-minus); }
+.bz-klemme circle.bz-ziel { fill: none; stroke: var(--gruen); stroke-width: 5; }
+.bz-pfeil { fill: none; stroke: var(--gruen); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.bz-schiene { stroke: var(--spur); stroke-width: 10; stroke-linecap: round; }
+.bz-note { fill: none; stroke: var(--text); stroke-width: 3; }
+.bz-notenkopf { fill: var(--text); }
+.bz-griffel { fill: var(--gruen); }
 .bz-kabel path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
 .bz-kabel.neu path { stroke-width: 5; }
 .bz-strom { stroke: var(--warnung); }
-.bz-ton { stroke: var(--blau-text); }
+.bz-ton { stroke: var(--kabel-ton); }
 .bz-plus { stroke: var(--fehler); }
 .bz text.bz-plus { stroke: none; }
-.bz-minus { stroke: var(--text); }
+.bz-minus { stroke: var(--kabel-minus); }
 .bz text.bz-minus { stroke: none; }
 .bz-wellen path { fill: none; stroke: var(--gruen); stroke-width: 3; stroke-linecap: round; }
 .bz-punkt { width: 14px; height: 6px; margin-left: 6px; border-radius: 3px; }
 .bz-punkt:first-child { margin-left: 0; }
 .bz-punkt.strom { background: var(--warnung); }
-.bz-punkt.ton { background: var(--blau-text); }
+.bz-punkt.ton { background: var(--kabel-ton); }
 
 .boller-inhalt table { width: 100%; border-collapse: collapse; }
 .boller-inhalt th, .boller-inhalt td { padding: 8px 4px; border-bottom: 1px solid var(--rand); text-align: center; }
@@ -1708,11 +1725,6 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 .boller-inhalt p { margin-top: 8px; }
 .wiki-text a.boller-aufbau { color: var(--gruppe-text); text-decoration: none; }
 .boller-inhalt tbody th { font-weight: 400; }
-.boller-liste { list-style: none; margin: 12px 0 0; padding: 0; }
-.boller-teil { padding: 10px 0; border-bottom: 1px solid var(--rand); }
-.boller-teil p { margin: 4px 0 0; }
-.boller-teil-kopf { display: flex; justify-content: space-between; gap: 12px; }
-.boller-ok { font-weight: 600; }
 .buch-kopf {
   display: grid;
   gap: 14px;

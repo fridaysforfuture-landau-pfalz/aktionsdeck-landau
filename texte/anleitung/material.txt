@@ -26,9 +26,9 @@ Eigenes Material gebt ihr für alle frei, indem ihr es bearbeitet und „Für al
 
 ## Bollerwagen
 
-Der Knopf „Bollerwagen“ unter „Ausleihen, Zurückgeben, Vormerken“ öffnet die Lautsprecher-Technik von Fridays for Future. Ganz oben steht, ob alles im Lager ist oder welche Gruppe gerade Teile hat. In der Material-Liste stehen die Teile eingerückt unter dem Bollerwagen.
+Der Knopf „Bollerwagen“ unter „Ausleihen, Zurückgeben, Vormerken“ öffnet die Seite „Demo-Bollerwagen“ mit der Lautsprecher-Technik von Fridays for Future.
 
-Wähle den Aufbau: „Groß“ (zwei Boxen mit Mischpult), „Klein“ (zwei Boxen ohne Mischpult) oder „Ganz klein“ (eine Box). Darunter steht, was dazugehört. Bei Teilen, die nicht alle im Lager sind, siehst du, wo sie sind. Für zwei Boxen braucht ihr den Bollerwagen von Foodsharing, in den von Fridays for Future passt nur eine Box.
+Wähle den Aufbau: „Groß“ (zwei Boxen mit Mischpult), „Klein“ (zwei Boxen ohne Mischpult) oder „Ganz klein“ (eine Box). In der Liste steht, was dazugehört und wie viel davon gerade verfügbar ist: grün heißt genug da, rot heißt zu wenig. Unter „Gerade bei“ siehst du, wer Teile hat. Tippe auf ein Teil für die Details. Für zwei Boxen braucht ihr den Bollerwagen von Foodsharing, in den von Fridays for Future passt nur eine Box.
 
 „Ausleihen“ öffnet ein Fenster, in dem alle Teile und Mengen für diesen Aufbau schon eingetragen sind. Prüfe deinen Namen und das Datum und tippe auf „OK“. Freiwillige Teile stehen mit 0 dabei: Trage eine Anzahl ein, wenn du sie mitnimmst. Hat eure Gruppe schon einen Teil davon, heißt der Knopf „Rest ausleihen“.
 

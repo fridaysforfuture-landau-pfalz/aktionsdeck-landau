@@ -2,20 +2,20 @@
 #
 # So ist die Datei aufgebaut:
 # - Zeilen mit # am Anfang sind Hinweise für euch. Die App zeigt sie nicht.
-# - "Hauptteil: …" ist das Material, unter dem die anderen Teile in der Material-Liste eingerückt stehen.
+# - "Hauptteil: …" ist der Name des Bollerwagens im Material. Es zählen nur Teile der Gruppe, der er gehört.
 # - [Name] beginnt einen Aufbau. Die Reihenfolge hier ist die Reihenfolge der Knöpfe in der App.
-# - "Hinweis: …" steht in der App über der Liste des Aufbaus.
-# - Jede andere Zeile ist ein Teil: Name | Anzahl | Hinweis (der Hinweis darf fehlen).
+# - "Wagen: …" steht oben in der Liste, wenn der Aufbau einen anderen Wagen braucht als den aus dem Material.
+# - Jede andere Zeile ist ein Teil: Name | Anzahl. Was dahinter nach einem weiteren | steht, ist nur für euch.
 #   Der Name muss genau so heißen wie das Material im Reiter Material (Groß- und Kleinschreibung egal).
 #   Anzahl: eine Zahl (2) oder von–bis (1-2). Beginnt sie mit 0 (0-2), ist das Teil freiwillig.
 
 Hauptteil: Bollerwagen FFF
 
 [Groß]
-Hinweis: Zwei Boxen und Mischpult, im Bollerwagen von Foodsharing.
+Wagen: Bollerwagen von Foodsharing
 PA-Box | 2
 LKW-Akku | 1
-Klemmanschluss (Akku) | 2 | Beide Kabel kommen an den Konverter.
+Klemmanschluss (Akku) | 2 | Rot und blau, beide an den Konverter.
 Konverter mit Steckdose | 1
 Mehrfachsteckdose (3 Plätze) | 1
 Kaltgerätekabel | 3 | Je eins für die zwei Boxen und das Mischpult.
@@ -26,23 +26,23 @@ Kabelmikro | 0-2
 Klinkenkabel 6,3 mm | 0-2 | Für Musik vom Handy oder Laptop.
 
 [Klein]
-Hinweis: Zwei Boxen ohne Mischpult, im Bollerwagen von Foodsharing.
+Wagen: Bollerwagen von Foodsharing
 PA-Box | 2
 LKW-Akku | 1
-Klemmanschluss (Akku) | 2 | Beide Kabel kommen an den Konverter.
+Klemmanschluss (Akku) | 2 | Rot und blau, beide an den Konverter.
 Konverter mit Steckdose | 1
 Mehrfachsteckdose (3 Plätze) | 1
 Kaltgerätekabel | 2 | Eins für jede Box.
-Kabelmikro | 1-2
-XLR-Kabel | 2-3 | Eins je Kabelmikro und eins zur zweiten Box.
+Funkmikro mit Adapter | 1
+Kabelmikro | 0-2
+XLR-Kabel | 1-3 | Eins zur zweiten Box, weitere für Kabelmikros.
 Klinkenkabel 6,3 mm | 0-2 | Für Musik vom Handy oder Laptop.
 
 [Ganz klein]
-Hinweis: Eine Box, im Bollerwagen von FFF.
 Bollerwagen FFF | 1
 PA-Box | 1
 LKW-Akku | 1
-Klemmanschluss (Akku) | 2 | Beide Kabel kommen an den Konverter.
+Klemmanschluss (Akku) | 2 | Rot und blau, beide an den Konverter.
 Konverter mit Steckdose | 1
 Kaltgerätekabel | 1
 Funkmikro mit Adapter | 1

@@ -1,15 +1,14 @@
 // js/views/material-bollerwagen.js
-// Bereich „Bollerwagen“ im Reiter Material (Etappe 15, seit 1.6.1).
-// Ein Knopf „Bollerwagen“ unter „Ausleihen, Zurückgeben, Vormerken“ und über der Suche (seit 1.6.4, immer da).
-// Er öffnet rechts (am Handy als eigene Seite) den Stand, die Wahl des Aufbaus (Groß, Klein, Ganz klein),
-// „Ausleihen“ und „Aufbau-Anleitung“ und die Teile-Liste:
-// je Teil, wie viele es braucht, wie viele im Lager sind und bei wem die übrigen gerade sind.
+// Seite „Demo-Bollerwagen“ im Reiter Material (Etappe 15, eigene Seite seit 1.6.5): #/g/<gruppe>/material/bollerwagen
+// Aufgebaut wie die Seite Material: Überschrift mit „Zurück“, eine Reihe Groß, Klein, Ganz klein, eine Reihe
+// „Ausleihen“ und „Anleitung“, darunter die Teile des Aufbaus, eingerückt unter dem Wagen. „Verfügbar“ ist grün,
+// wenn genug für den Aufbau im Lager ist, sonst rot.
+// Hin führt der Knopf „Bollerwagen“ im Material. Daten, Ausbuchen und Details kommen aus material.js.
 // „Ausleihen“ öffnet das Fenster „Ausbuchen“ mit allen Teilen und Mengen des Aufbaus.
-// In der Material-Liste stehen die Teile eingerückt unter dem Bollerwagen (mitZubehoer).
 // Die Inhaltsliste steht in texte/bollerwagen/inhalt.txt (Aufbau der Datei steht oben in der Datei).
 
-import { el } from '../ui/dom.js';
-import { zeigeDetail } from '../ui/detail.js';
+import { el, leeren } from '../ui/dom.js';
+import { zeigeListe } from '../ui/table.js';
 import { holzwagenSymbol } from './bollerwagen-zeichnung.js';
 import { beiWem, auswaehlbar, runden } from './material-rechnen.js';
 
@@ -36,13 +35,13 @@ export function anzahlLesen(t) {
   return b < a ? { min: b, max: a } : { min: a, max: b };
 }
 
-// Zeile „Hauptteil: …“ = das Material, unter dem die anderen Teile in der Liste stehen
+// Zeile „Hauptteil: …“ = der Bollerwagen im Material. Nur Teile der Gruppe, der er gehört, zählen
 export function hauptteilLesen(text) {
   const m = String(text || '').match(/^[ \t]*Hauptteil:[ \t]*(.+)$/im);
   return m ? m[1].trim() : '';
 }
 
-// Text der Datei -> [{ kennung, titel, hinweis, teile: [{ name, min, max, hinweis }] }]
+// Text der Datei -> [{ kennung, titel, wagen, teile: [{ name, min, max }] }]
 export function inhaltLesen(text) {
   const aufbauten = [];
   let akt = null;
@@ -52,17 +51,17 @@ export function inhaltLesen(text) {
     const kopf = z.match(/^\[(.+)\]$/);
     if (kopf) {
       const titel = kopf[1].trim();
-      akt = { kennung: kennungVon(titel), titel: titel, hinweis: '', teile: [] };
+      akt = { kennung: kennungVon(titel), titel: titel, wagen: '', teile: [] };
       aufbauten.push(akt);
       return;
     }
     if (!akt) return;
-    const h = z.match(/^Hinweis:\s*(.*)$/i);
-    if (h) { akt.hinweis = (akt.hinweis ? akt.hinweis + ' ' : '') + h[1].trim(); return; }
+    const w = z.match(/^Wagen:\s*(.*)$/i);
+    if (w) { akt.wagen = w[1].trim(); return; }
     const teile = z.split('|').map(function (x) { return x.trim(); });
     const n = anzahlLesen(teile[1] === undefined ? '1' : teile[1]);
     if (!teile[0] || !n) return;
-    akt.teile.push({ name: teile[0], min: n.min, max: n.max, hinweis: teile.slice(2).join(' | ') });
+    akt.teile.push({ name: teile[0], min: n.min, max: n.max });
   });
   return aufbauten.filter(function (a) { return a.teile.length; });
 }
@@ -128,27 +127,6 @@ export function ausleihZeilen(zeilen) {
   });
 }
 
-// Sortierte Material-Zeilen: Teile des Bollerwagens direkt unter das Hauptteil stellen (_unter = eingerückt).
-// Nur Teile derselben Gruppe und Kategorie. Steht das Hauptteil nicht in der Liste (Suche, Filter), bleibt alles gleich.
-export function mitZubehoer(zeilen, aufbauten, hauptteil) {
-  const haupt = zeilen.find(function (z) { return hauptteil && schluessel(z.name) === schluessel(hauptteil); });
-  if (!haupt) return zeilen;
-  const namen = alleNamen(aufbauten);
-  const kat = function (z) { return String(z.kategorie || '').trim(); };
-  const gehoert = function (z) {
-    return z !== haupt && String(z.gruppe_id) === String(haupt.gruppe_id) && kat(z) === kat(haupt) &&
-      namen.indexOf(schluessel(z.name)) >= 0;
-  };
-  const teile = zeilen.filter(gehoert).map(function (z) { return Object.assign({}, z, { _unter: true }); });
-  const erg = [];
-  zeilen.forEach(function (z) {
-    if (gehoert(z)) return;
-    erg.push(z);
-    if (z === haupt) erg.push(...teile);
-  });
-  return erg;
-}
-
 // ---- Laden der Datei ----
 
 let inhaltSpeicher = null;
@@ -171,22 +149,29 @@ function anzahlText(t) {
   return t.min + ' bis ' + t.max;
 }
 
-// opt: { ctx, daten() -> { material, ausleihe }, mitStand(m), gruppeVon(gid),
-//        beimOeffnen(), geladen(), ausleihen(items mit _vorgabe) }
-// Rückgabe: { zeile, aktualisieren(), sortieren(zeilen), zu() }
+// opt: { basis, status (Element), daten() -> { material, ausleihe }, mitStand(m), gruppeVon(gid),
+//        geladen(), ausleihen(items mit _vorgabe), oeffnen(id) }
+// Rückgabe: { zeile (Knopf im Material), seite, zeichne(), stand() }
 export function baueBollerwagen(opt) {
   let aufbauten = [];
   let hauptteil = '';
-  let istOffen = false;
+  let fehlt = false;
   const zeile = el('div', { class: 'knopf-reihe boller-zeile', hidden: '' },
-    el('button', { class: 'knopf knopf-hell', type: 'button', onclick: function () { oeffnen(true); } },
-      holzwagenSymbol(), 'Bollerwagen'));
+    el('a', { class: 'knopf knopf-hell', href: opt.basis + '/bollerwagen' }, holzwagenSymbol(), 'Bollerwagen'));
+
+  const wahl = el('div', { class: 'knopf-reihe', role: 'group', 'aria-label': 'Aufbau' });
+  const aktionen = el('div', { class: 'knopf-reihe' });
+  const box = el('div');
+  const seite = el('div', { class: 'seite' },
+    el('div', { class: 'kopfzeile boller-kopf' },
+      el('h1', { text: 'Demo-Bollerwagen' }),
+      el('a', { class: 'knopf', href: opt.basis, text: '← Zurück' })),
+    wahl, aktionen, opt.status, box);
 
   ladeInhalt().then(function (i) {
     aufbauten = i.aufbauten;
     hauptteil = i.hauptteil;
-    opt.geladen();
-  }).catch(function () { aufbauten = []; });
+  }).catch(function () { fehlt = true; }).then(opt.geladen);
 
   // Die Gruppe, der der Bollerwagen gehört
   function besitzer(material) {
@@ -194,113 +179,96 @@ export function baueBollerwagen(opt) {
     return m ? String(m.gruppe_id) : '';
   }
 
-  function beiText(bei) {
-    return bei.map(function (b) {
-      return opt.gruppeVon(b.gruppe_id) + (b.person ? ' (' + b.person + ')' : '') + (b.anzahl > 1 ? ': ' + b.anzahl : '');
-    }).join(', ');
-  }
-
-  function aktualisieren() {
-    zeile.hidden = !besitzer(opt.daten().material);   // nur weg, wenn es den Bollerwagen im Material nicht gibt
-    if (istOffen) oeffnen(false);
-  }
-
   // Stand für den ganzen Wagen, egal welcher Aufbau
-  function standZeile(d, gid) {
+  function stand() {
+    const d = opt.daten();
     const gruppen = [];
-    draussenTeile(aufbauten, d.material, d.ausleihe, gid).forEach(function (r) {
+    draussenTeile(aufbauten, d.material, d.ausleihe, besitzer(d.material)).forEach(function (r) {
       r.bei.forEach(function (b) {
         const n = opt.gruppeVon(b.gruppe_id);
         if (gruppen.indexOf(n) < 0) gruppen.push(n);
       });
     });
-    return el('p', { class: 'boller-ok', text: gruppen.length ? 'Teile sind draußen bei ' + gruppen.join(', ') : '✓ Alles im Lager' });
+    return gruppen.length ? 'Teile sind draußen bei ' + gruppen.join(', ') : '✓ Alles im Lager';
   }
 
-  function aktuellerAufbau() {
-    return aufbauten.find(function (a) { return a.kennung === gewaehlterAufbau; }) || aufbauten[0];
+  function beiText(r) {
+    return r.bei.map(function (b) {
+      return (b._fremd ? opt.gruppeVon(b.gruppe_id) : 'euch') + (b.person ? ' (' + b.person + ')' : '') + (b.anzahl > 1 ? ': ' + b.anzahl : '');
+    }).join(', ');
   }
 
-  function teilZeile(r) {
-    const t = r.teil;
-    const einheit = r.z && r.z.einheit ? ' ' + r.z.einheit : '';
-    const kopf = el('div', { class: 'boller-teil-kopf' },
-      el('strong', { text: t.name }),
-      el('span', { text: anzahlText(t) + einheit + (t.min === 0 ? ' (freiwillig)' : '') })
-    );
-    const zeilen = [];
-    if (!r.z) {
-      zeilen.push(el('p', { class: 'fehler', text: 'Nicht im Material gefunden. Der Name in der Liste muss genau so heißen wie im Material.' }));
-    } else {
-      if (r.eigen > 0) {
-        zeilen.push(el('p', { class: r.fehlt ? '' : 'boller-ok', text: (r.fehlt ? '' : '✓ ') + 'Bei euch: ' + r.eigen + einheit }));
-      }
-      if (r.frei !== null && r.frei < Number(r.z.anzahl)) {
-        zeilen.push(el('p', { class: 'leise', text: 'Im Lager: ' + r.frei + ' von ' + r.z.anzahl + einheit }));
-      }
-      const andere = r.bei.filter(function (b) { return b._fremd; });
-      if (andere.length) zeilen.push(el('p', { class: 'leise', text: 'Gerade bei ' + beiText(andere) }));
-      if (r.frei !== null && r.fehlt > r.frei) {
-        zeilen.push(el('p', { class: 'fehler', text: 'Ihr braucht noch ' + r.fehlt + ', im Lager: ' + r.frei + '.' }));
-      }
-    }
-    if (t.hinweis) zeilen.push(el('p', { class: 'leise', text: t.hinweis }));
-    return el('li', { class: 'boller-teil' + (r.z && !r.fehlt && r.eigen > 0 ? ' fertig' : '') }, kopf, ...zeilen);
+  // Was in der Spalte „Verfügbar“ steht
+  function freiText(r) {
+    if (r.wagen) return '';
+    if (!r.z) return 'Nicht im Material gefunden';
+    return r.frei === null ? '' : r.frei + ' von ' + r.z.anzahl;
+  }
+  // Grün: Im Lager ist genug für den Aufbau (bei freiwilligen Teilen mindestens eins). Sonst rot.
+  function freiKlasse(r) {
+    if (r.wagen || (r.z && r.frei === null)) return '';
+    const genug = r.z && r.frei >= Math.max(1, r.teil.min);
+    return genug ? 'boller-da' : 'boller-weg';
   }
 
-  function oeffnen(neu) {
-    if (neu && opt.beimOeffnen) opt.beimOeffnen();
-    istOffen = true;
-    const inhalt = el('div');
-    if (!aufbauten.length) {
-      inhalt.append(el('p', { class: 'fehler', text: 'Die Inhaltsliste ließ sich nicht laden. Prüfe die Verbindung und versuche es noch einmal.' }));
-      zeigeDetail(opt.ctx.detail, 'Bollerwagen', inhalt, function () { istOffen = false; }, neu);
-      return;
-    }
-    const a = aktuellerAufbau();
+  function zeichne() {
     const d = opt.daten();
     const gid = besitzer(d.material);
+    zeile.hidden = !gid;   // nur weg, wenn es den Bollerwagen im Material nicht gibt
+    leeren(wahl);
+    leeren(aktionen);
+    leeren(box);
+    if (!aufbauten.length) {
+      if (fehlt) box.append(el('p', { class: 'fehler', text: 'Die Inhaltsliste ließ sich nicht laden. Prüfe die Verbindung und lade die Seite neu.' }));
+      return;
+    }
+    const a = aufbauten.find(function (x) { return x.kennung === gewaehlterAufbau; }) || aufbauten[0];
+    aufbauten.forEach(function (x) {
+      wahl.append(el('button', {
+        class: 'knopf knopf-hell' + (x === a ? ' aktiv' : ''), type: 'button', text: x.titel,
+        'aria-pressed': x === a ? 'true' : 'false',
+        onclick: function () { gewaehlterAufbau = x.kennung; zeichne(); wahl.querySelector('.aktiv').focus(); }
+      }));
+    });
+
     const zeilen = aufbauZeilen(a, d.material, d.ausleihe, opt.mitStand, gid);
     const items = ausleihZeilen(zeilen);
-    const hatSchon = zeilen.some(function (r) { return r.eigen > 0; });
-    const offenPflicht = zeilen.filter(function (r) { return r.fehlt > 0; }).length;
+    if (items.length) {
+      aktionen.append(el('button', {
+        class: 'knopf', type: 'button',
+        text: zeilen.some(function (r) { return r.eigen > 0; }) ? 'Rest ausleihen' : 'Ausleihen',
+        onclick: function () { opt.ausleihen(items); }
+      }));
+    }
+    aktionen.append(el('a', { class: 'knopf knopf-hell', href: '#/bollerwagen/' + a.kennung, text: 'Anleitung' }));
+    if (!d.material.length) return;
 
-    inhalt.append(...[
-      standZeile(d, gid),
-      el('div', { class: 'mobi-bereiche', role: 'group', 'aria-label': 'Aufbau' },
-        ...aufbauten.map(function (x) {
-          const b = el('button', {
-            class: 'mobi-bereich' + (x === a ? ' aktiv' : ''), type: 'button', text: x.titel,
-            onclick: function () { gewaehlterAufbau = x.kennung; oeffnen(false); }
-          });
-          b.setAttribute('aria-pressed', x === a ? 'true' : 'false');
-          return b;
-        })
-      ),
-      el('div', { class: 'knopf-reihe' },
-        items.length
-          ? el('button', {
-            class: 'knopf', type: 'button', text: hatSchon ? 'Rest ausleihen' : 'Ausleihen',
-            onclick: function () { opt.ausleihen(items); }
-          })
-          : null,
-        el('a', { class: 'knopf knopf-hell', href: '#/bollerwagen/' + a.kennung, text: 'Anleitung' })
-      ),
-      el('p', {
-        class: 'leise',
-        text: [a.hinweis, !hatSchon ? '' : (offenPflicht
-          ? 'Deiner Gruppe fehlen noch ' + offenPflicht + ' von ' + zeilen.filter(function (r) { return r.teil.min > 0; }).length + ' nötigen Teilen.'
-          : '✓ Deine Gruppe hat alle nötigen Teile.')].filter(Boolean).join(' ')
-      }),
-      el('ul', { class: 'boller-liste' }, ...zeilen.map(teilZeile))
-    ].filter(Boolean));
-    zeigeDetail(opt.ctx.detail, 'Bollerwagen', inhalt, function () { istOffen = false; }, neu);
+    // Oben der Wagen, darunter eingerückt die Teile. Der Wagen von Foodsharing steht nicht im Material.
+    const istHaupt = function (r) { return schluessel(r.teil.name) === schluessel(hauptteil); };
+    const liste = zeilen.filter(istHaupt).concat(zeilen.filter(function (r) { return !istHaupt(r); }));
+    if (!liste.some(istHaupt)) liste.unshift({ wagen: true, teil: { name: a.wagen || 'Bollerwagen', min: 1, max: 1 }, z: null, bei: [] });
+    liste.forEach(function (r, i) {
+      r.id = r.z ? r.z.id : 'zeile' + i;
+      r.name = r.teil.name;
+      r._unter = i > 0;
+    });
+    const braucht = function (r) { return anzahlText(r.teil) + (r.teil.min === 0 ? ' (freiwillig)' : ''); };
+    zeigeListe(box, liste, [
+      { name: 'name', label: 'Name' },
+      { name: 'braucht', label: 'Ihr braucht', wert: braucht },
+      { name: 'frei', label: 'Verfügbar', wert: freiText, klasse: freiKlasse },
+      { name: 'bei', label: 'Gerade bei', wert: beiText }
+    ], function (r) {
+      return {
+        titel: r.teil.name,
+        zeilen: [
+          r.wagen ? '' : 'Ihr braucht: ' + braucht(r),
+          freiText(r) ? { text: (r.z ? 'Verfügbar: ' : '') + freiText(r), klasse: freiKlasse(r) } : '',
+          r.bei.length ? 'Gerade bei ' + beiText(r) : ''
+        ]
+      };
+    }, function (r) { if (r.z) opt.oeffnen(r.z.id); });
   }
 
-  return {
-    zeile: zeile,
-    aktualisieren: aktualisieren,
-    sortieren: function (zeilen) { return mitZubehoer(zeilen, aufbauten, hauptteil); },
-    zu: function () { istOffen = false; }
-  };
+  return { zeile: zeile, seite: seite, zeichne: zeichne, stand: stand };
 }
