@@ -4,11 +4,10 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.5.10** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.5.11** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.1, ToDos), 18.2 (1.5.2, Mobi), 18.3 (1.5.3, Projekte), 18.4 (1.5.4, Material), 18.5 (1.5.5, Kalender), 18.5b (1.5.6, Karte in Mobi), 18.6 (1.5.7, Start), 18.7 (1.5.8, Dokumentation, Team, Wiki), 18.8 (1.5.9, Seitenleiste und „Mehr“) und 18.9 (1.5.10, Wischen und Hinweis „Neue Version“) sind gebaut. Alle Schritte sind fertig.
-  Jede Seite wird erst mit Bildern besprochen und von der Person bestätigt, dann gebaut (Wunsch der Person, 25.12.2026).
+- Laufende Etappe: keine. **Etappe 18 „Optimierung des Layouts“** ist fertig (1.5.0 bis 1.5.11), Festlegungen in 4.12.
   **Etappe 17 „Sicherheit und Datenschutz“** ist fertig (1.4.0 bis 1.4.4), Etappe 16 (Mobi mit Unterreitern und Karte) auch (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
 - 17.6 wird vorerst nicht gebaut (Entscheidung der Person, 24.12.2026).
@@ -268,7 +267,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   17.3 (1.4.2): anonyme Umfragen (`Umfragen.gs`), Regeln für Umfragen und fertige Protokolle auch im Skript.
   17.4 (1.4.3): monatliches Aufräumen, Namen in Ausleihe und an Kommentaren, Fotos ohne Eintrag, „Person entfernen“.
   17.5 (1.4.4): Prüfung der Fotos im Skript, Rechenaufgaben gelten nur einmal.
-- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter. 18.2 (1.5.2): Mobi mit „+ Neu“, Trichter und Stift. 18.3 (1.5.3): Projekte mit drei Unterreitern. 18.4 (1.5.4): Material mit Trichter. 18.5 (1.5.5): Kalender mit zwei Unterreitern und Trichter. 18.5b (1.5.6): Karte in Mobi mit Umschalter „Orte | Route“. 18.6 (1.5.7): Start mit Symbolen statt Knöpfen. 18.7 (1.5.8): Dokumentation, Team und Wiki mit „+ Neu“ und Trichter. 18.8 (1.5.9): Popup über „Mehr“, kürzerer Fuß der Seitenleiste. 18.9 (1.5.10): Wischen zwischen den Reitern.
+- Etappe 18 „Optimierung des Layouts“ ist fertig (1.5.0 bis 1.5.11, 25.12.2026). Sheet und Skript unverändert. Rückmeldung der Person nach 18.9: „läuft erstmal alles“ (25.12.2026). 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter. 18.2 (1.5.2): Mobi mit „+ Neu“, Trichter und Stift. 18.3 (1.5.3): Projekte mit drei Unterreitern. 18.4 (1.5.4): Material mit Trichter. 18.5 (1.5.5): Kalender mit zwei Unterreitern und Trichter. 18.5b (1.5.6): Karte in Mobi mit Umschalter „Orte | Route“. 18.6 (1.5.7): Start mit Symbolen statt Knöpfen. 18.7 (1.5.8): Dokumentation, Team und Wiki mit „+ Neu“ und Trichter. 18.8 (1.5.9): Popup über „Mehr“, kürzerer Fuß der Seitenleiste. 18.9 (1.5.10): Wischen zwischen den Reitern.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -470,6 +469,20 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   Anzeigename zu `ADMIN_GRUPPE` und `ADMIN_NAME` passen. Offene Anträge stehen oben im Fenster, bis sie erledigt sind, und zählen in der Glocke mit.
 - **Logo** weiter über GitHub (`icons/gruppen/`). Startseite und Gruppenliste alphabetisch nach Name (`sortierung` wird nicht mehr gebraucht).
 
+### 4.12 Layout aller Reiter (Etappe 18)
+
+Ziel der Person (25.12.2026): Alle Funktionen bleiben, aber es sind weniger Knöpfe und Filter auf einmal zu sehen. Einzelheiten je Reiter stehen in 4.1 bis 4.9, zu Seitenleiste und unterer Leiste in Abschnitt 2.
+
+- **Kopf:** Überschrift, daneben „Archiv“ (wo es eins gibt) und „+ Neu“. „+ Neu“ legt an, was gerade offen ist, oder fragt nach der Art.
+- **Bereiche einer Seite** sind gleich breite Knöpfe nebeneinander (`.mobi-bereich`, `js/ui/unterreiter.js`). Ansichten (Liste, Monat, Kanban …) sind ein Umschalter, am PC so breit wie ein Unterreiter.
+- **Filter:** Suche mit Trichter (`baueFilter`), am Handy und am PC. Eine Zahl zeigt, wie viele Filter gelten. Schnellfilter mit Zahl gibt es nur bei den ToDos.
+- **Bearbeiten** ist ein Stift. „Löschen“ steht im Fenster dahinter. „Stand“ zeigt heute nur die Uhrzeit.
+- **Wischen am Handy**, Reihenfolge von der Person: Start, Projekte, ToDos, Mobi, Material, Kalender, Dokumentation, Team, Wiki, Cloud, Seite „Mehr“. An den Enden passiert nichts.
+  Kein Wechsel auf der Karte, im Kanban, im Zeitstrahl, in breiten Tabellen, bei offenen Fenstern und Details, beim Tippen, bei laufender Auswahl und am Bildschirmrand. Unterreiter wechselt man mit den Knöpfen.
+- **Nicht gewünscht** (Entscheidungen der Person, 25.12.2026): auf dem Start „Beenden“ nur im Fenster, kürzere Schalter in den Projekten und „Erledigte anzeigen“ unter der Liste;
+  „Mehr“ als Kacheln; breiterer Hinweis „Neue Version da“ am PC.
+- **Ablauf bei Änderungen am Layout:** Vorschlag je Seite besprechen, die Person bestätigt, dann direkt der Pull Request.
+
 ---
 
 ## 5. Technik-Merkzettel
@@ -543,7 +556,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 - `apps-script/`: Code.gs, Auth.gs, Daten.gs, Schema.gs, Util.gs, Ausleihe.gs, Upload.gs, Aufraeumen.gs, Termine.gs, Mobi.gs, Protokoll.gs,
   Team.gs, Wiki.gs, Konto.gs, Signal.gs, Antrag.gs (Anträge neuer Gruppen, seit 1.1.0), Umfragen.gs (Abstimmen, seit 1.4.2), Personen.gs (Person entfernen, seit 1.4.3), Setup.gs, Werkzeuge.gs (nur Editor-Werkzeuge, keine Bereitstellung nötig).
 - `js/`: app, config, api, store, cache, schema, vorlagen, kanaele, karte-arten, wiki-format, gruppeninfo, darstellung-start (normales Skript).
-- `js/ui/`: dom, toast, modal, nav, table, detail, form, logo, kopf, bild, lightbox, fenster, filter, balken, kommentare, neu-seit, druck, darstellung, signal, karte.
+- `js/ui/`: dom, toast, modal, nav, table, detail, form, logo, kopf, bild, lightbox, fenster, filter, balken, kommentare, neu-seit, druck, darstellung, signal, karte, unterreiter, wischen, fokus.
 - `js/views/`: gruppen, neue-gruppe, login, nicht-gefunden, start, start-umfragen, start-brett, mehr, info, platzhalter, ideen,
   material, material-detail, material-rechnen, material-buchen, material-vormerken,
   todos, todos-rechnen, todos-abhaken, todos-hut,
@@ -561,8 +574,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 ## 7. Pläne
 
-- **Jetzt:** Etappe 18 Optimierung des Layouts (`docs/PLAN-ETAPPE-18.md`), Seite für Seite.
-  Offen bleibt Etappe 15 Bollerwagen (#99).
+- **Jetzt:** keine laufende Etappe. Offen bleibt Etappe 15 Bollerwagen (#99).
   Ideen sammelt die Person. Jede neue Etappe beginnt mit einem Plan mit Rückfragen
   (`docs/PLAN-ETAPPE-<n>.md`), dann Schritt für Schritt je ein Pull Request; nach jedem Schritt prüft die Person am Handy und am PC.
 - **Mögliche Aufgaben nach 1.0** (aus Etappe 12, Einzelheiten in 3.2): Schriftgrößen in `rem`, gemeinsamer Baustein für ähnliche Listen,
@@ -618,7 +630,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 17.3 (1.4.2): Anonyme Umfragen, Regeln für Umfragen und fertige Protokolle im Skript.
   - 17.4 (1.4.3): Monatliches Aufräumen (Ausleihe, Reste, Fotos), Kommentare gehen mit, „Person entfernen“ im Sheet.
   - 17.5 (1.4.4): Fotos im Skript geprüft und begrenzt, Rechenaufgaben nur einmal gültig.
-- **Etappe 18** (seit 1.5.0, 25.12.2026): Optimierung des Layouts, weniger Knöpfe und Filter auf einmal, Seite für Seite.
+- **Etappe 18** (1.5.0 bis 1.5.11, 25.12.2026, Pull Requests ab #113): Optimierung des Layouts, weniger Knöpfe und Filter auf einmal, Seite für Seite.
   - 18.1 (1.5.0, 1.5.1): ToDos mit Schnellfiltern, Trichter, „Freie Hüte“.
   - 18.2 (1.5.2): Mobi (Social Media) mit „+ Neu“, Trichter, Stift und Umschalter.
   - 18.3 (1.5.3): Projekte mit den Unterreitern Projekte, Aktionsideen, Learnings, ohne doppelte Liste, Stift zum Bearbeiten und Löschen.
@@ -629,6 +641,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 18.7 (1.5.8): Dokumentation und Wiki mit breiten Knöpfen wie Mobi, „+ Neu“ in Dokumentation, Team und Wiki, Trichter bei Reden und Team.
   - 18.8 (1.5.9): Handy: „Mehr“ öffnet ein Popup mit den übrigen Reitern. PC: Name, Abmelden, Darstellung hinter dem Namen, alle Reiter sichtbar.
   - 18.9 (1.5.10): Wischen am Handy wechselt den Reiter, Hinweis „Neue Version da“ am Handy über die ganze Breite.
+  - Abschluss (1.5.11): Plan eingearbeitet (4.12) und gelöscht.
 
 ---
 
