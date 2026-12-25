@@ -27,6 +27,7 @@ Jede Etappe beginnt mit einem Plan und Rückfragen. Nach jedem Schritt prüft ei
 
 Ab Version 1.0 steht hier jede neue Version mit einer kurzen Zeile, die neueste oben.
 
+- **1.6.1** (25.12.2026): Im Reiter Material steht eine Zeile „Bollerwagen“, sobald Teile davon draußen sind. Dort seht ihr je Aufbau (groß, klein, ganz klein), welche Teile ihr braucht, was im Lager ist und wer den Rest hat. Die Liste im Material hat jetzt eine Überschrift für jede Kategorie.
 - **1.6.0** (25.12.2026): Material kann jetzt für alle Gruppen freigegeben werden, zum Beispiel der Bollerwagen von Fridays for Future. Jede Gruppe sieht es und kann es selbst ausleihen.
 - **1.5.11** (25.12.2026): Der Umbau des Layouts ist abgeschlossen. In der App ändert sich nichts.
 - **1.5.10** (25.12.2026): Am Handy wechselst du mit Wischen nach links oder rechts den Reiter. Der Hinweis „Neue Version da“ geht am Handy über die ganze Breite.

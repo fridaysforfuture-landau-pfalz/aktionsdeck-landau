@@ -4,11 +4,11 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.6.0** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.6.1** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: **15 „Bollerwagen“** (wieder aufgenommen 25.12.2026), Plan in `docs/PLAN-ETAPPE-15.md`. 15.0 „Gemeinsames Material“ gebaut mit 1.6.0 (Pull Request #99).
-- Nächster Schritt: Die Person legt die Spalte `Material.geteilt` an, spielt das Skript ein und prüft 15.0. Danach 15.1 (Bereich „Bollerwagen“).
+- Laufende Etappe: **15 „Bollerwagen“** (wieder aufgenommen 25.12.2026), Plan in `docs/PLAN-ETAPPE-15.md`. 15.0 „Gemeinsames Material“ gebaut mit 1.6.0 (Pull Request #99, eingespielt). 15.1 „Bereich Bollerwagen“ gebaut mit 1.6.1.
+- Nächster Schritt: Die Person prüft 15.1 am Handy und am PC. Danach 15.2 (Aufbau-Anleitung).
 - Vorher: **Etappe 18 „Optimierung des Layouts“** ist fertig (1.5.0 bis 1.5.11), Festlegungen in 4.12.
   **Etappe 17 „Sicherheit und Datenschutz“** ist fertig (1.4.0 bis 1.4.4), Etappe 16 (Mobi mit Unterreitern und Karte) auch (1.3.0 bis 1.3.7).
 - 17.6 wird vorerst nicht gebaut (Entscheidung der Person, 24.12.2026).
@@ -355,7 +355,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 - `buchen`: `{ art, person, datum, projekt_id, notiz, positionen:[{material_id, anzahl, defekt, projekt_id}] }`, höchstens 100.
   Fehlercodes: ungueltig, zuwenig, nicht_gefunden, beschaeftigt. Ausleihe wird nur angehängt, nur über `buchen`.
 - Filter: Suche, dahinter der Trichter (seit 1.5.4) mit Kategorie, Ort und Status (ohne Wahl: nur aktives Material; beim Zurückgeben gilt der Status nicht). Darüber eine Reihe
-  Ausleihen, Zurückgeben, Vormerken. **Bollerwagen (Etappe 15):** bekommt eine eigene Zeile unter diesen drei Knöpfen und über der Suche (Wunsch der Person, 25.12.2026). Kategorie und Ort bieten alle Werte an, die im Material der Gruppe stehen.
+  Ausleihen, Zurückgeben, Vormerken. **Bollerwagen (seit 1.6.1, Etappe 15):** eigene Zeile unter diesen drei Knöpfen und über der Suche (Wunsch der Person, 25.12.2026), `js/views/material-bollerwagen.js`. Sie erscheint, sobald ein Teil aus `texte/bollerwagen/inhalt.txt` draußen ist (egal welche Gruppe); der Knopf zeigt je Aufbau (Groß, Klein, Ganz klein) Bedarf, Lager und „Gerade bei“, „Fehlendes ausleihen“ wählt vor. Teile werden über den Namen im Material gefunden. Für zwei Boxen braucht es den Bollerwagen von Foodsharing (nicht im Material); Ort der FFF-Technik: WG Keller Waffenstraße. **Liste nach Kategorie** (seit 1.6.1, Wunsch der Person 25.12.2026): Zwischenüberschrift je Kategorie mit Anzahl (`zeigeListe(…, gruppe)` in `js/ui/table.js`), „Ohne Kategorie“ zuletzt; die Spalte Kategorie ist dafür der Unterkategorie gewichen. Kategorie und Ort bieten alle Werte an, die im Material der Gruppe stehen.
 - **Geteiltes Material** (seit 1.6.0, Etappe 15): `Material.geteilt = TRUE` (Haken „Für alle Gruppen“ im Formular, ohne Wert aus) zeigt das Material in allen Gruppen
   mit „von <Gruppe>“. Lesen nur mit `listMehrere` und `mitGeteilt: true` (`geteiltFremd` in `Daten.gs`): andere Gruppen bekommen nur geteiltes Material und dessen Ausleihen.
   `buchen` nimmt eigenes oder geteiltes Material (`bMaterialFinden`); der Bestand zählt die Ausleihen **aller** Gruppen, zurückgeben nur, was die eigene Gruppe hat.
@@ -651,6 +651,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - Abschluss (1.5.11): Plan eingearbeitet (4.12) und gelöscht.
 - **Etappe 15** (Pull Request #99, gebaut 27.11.2026, wieder aufgenommen 25.12.2026 mit 1.6.0): Bollerwagen.
   - 15.0 (1.6.0): Geteiltes Material für alle Gruppen (Spalte `Material.geteilt`, Skript `Daten.gs`, `Ausleihe.gs`, `Schema.gs`).
+  - 15.1 (1.6.1): Bereich „Bollerwagen“ im Material, Inhaltsliste `texte/bollerwagen/inhalt.txt` mit drei Aufbauten. Die 12 Teile stehen als FFF-Material (für alle Gruppen) im Sheet.
 
 ---
 

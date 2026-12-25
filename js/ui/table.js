@@ -5,6 +5,9 @@
 // onKlick: function(zeile) oder null
 // auswahl (optional): { gewaehlt(z), erlaubt(z), umschalten(z, wert) } -> Checkboxen, Klick wählt aus
 // haken (optional):   { gewaehlt(z), umschalten(z, wert) } -> Kästchen "erledigt", Klick auf die Zeile öffnet weiter das Detail
+// gruppe (optional):  function(zeile) -> Text der Überschrift. Ändert er sich von einer Zeile zur nächsten,
+//                     steht davor eine Zwischenüberschrift (seit 1.6.1, Material nach Kategorie). Die Zeilen
+//                     müssen dafür schon passend sortiert sein.
 
 import { el, leeren } from './dom.js';
 
@@ -47,7 +50,7 @@ function checkbox(z, boxen, container, suffix) {
   return cb;
 }
 
-export function zeigeListe(container, zeilen, spalten, karte, onKlick, leerText, auswahl, haken) {
+export function zeigeListe(container, zeilen, spalten, karte, onKlick, leerText, auswahl, haken, gruppe) {
   leeren(container);
   if (!zeilen.length) {
     container.append(el('p', { class: 'leise', text: leerText || 'Nichts gefunden.' }));
@@ -78,7 +81,22 @@ export function zeigeListe(container, zeilen, spalten, karte, onKlick, leerText,
   const rumpf = el('tbody');
   const karten = el('div', { class: 'karten-liste' });
 
+  // Wie viele Zeilen je Überschrift (für die Zahl in Klammern)
+  const jeGruppe = {};
+  if (gruppe) zeilen.forEach(function (z) { const g = gruppe(z); jeGruppe[g] = (jeGruppe[g] || 0) + 1; });
+  let letzteGruppe = null;
+
   zeilen.forEach(function (z) {
+    if (gruppe) {
+      const g = gruppe(z);
+      if (g !== letzteGruppe) {
+        letzteGruppe = g;
+        const titel = g + ' (' + jeGruppe[g] + ')';
+        rumpf.append(el('tr', { class: 'listen-gruppe' },
+          el('th', { scope: 'colgroup', colspan: String(spalten.length + (boxen ? 1 : 0)), text: titel })));
+        karten.append(el('h2', { class: 'listen-gruppe', text: titel }));
+      }
+    }
     const gesperrt = !!(auswahl && !auswahl.erlaubt(z));
     const zellen = spalten.map(function (sp) {
       const w = sp.wert ? sp.wert(z) : z[sp.name];

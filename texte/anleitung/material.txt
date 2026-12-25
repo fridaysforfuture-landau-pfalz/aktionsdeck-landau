@@ -6,7 +6,7 @@ Festes Material, zum Beispiel ein Pavillon oder ein Megafon, kommt nach der Akti
 
 ## Suchen und filtern
 
-Oben im Reiter suchst du nach einem Namen oder Wort. Der Trichter daneben öffnet die Filter: Kategorie, Ort (zum Beispiel nur das Material im Keller) und ob das Material aktiv ist. Eine Zahl am Trichter zeigt, wie viele Filter gerade gelten. Die Listen für Kategorie und Ort zeigen alles, was im Material eurer Gruppe eingetragen ist.
+Die Liste ist nach Kategorien geordnet. Über jeder Kategorie steht eine Überschrift mit der Zahl der Einträge, Material ohne Kategorie steht ganz unten. Oben im Reiter suchst du nach einem Namen oder Wort. Der Trichter daneben öffnet die Filter: Kategorie, Ort (zum Beispiel nur das Material im Keller) und ob das Material aktiv ist. Eine Zahl am Trichter zeigt, wie viele Filter gerade gelten. Die Listen für Kategorie und Ort zeigen alles, was im Material eurer Gruppe eingetragen ist.
 
 ## Ausleihen und zurückgeben
 
@@ -23,6 +23,14 @@ Manches Material teilen sich die Gruppen, zum Beispiel den Bollerwagen von Frida
 Fragt vorher über den Signal-Knopf an, wenn ihr geteiltes Material für eine Aktion braucht.
 
 Eigenes Material gebt ihr für alle frei, indem ihr es bearbeitet und „Für alle Gruppen“ anhakt.
+
+## Bollerwagen
+
+Sobald ein Teil der Lautsprecher-Technik von Fridays for Future draußen ist, steht unter den Knöpfen „Ausleihen, Zurückgeben, Vormerken“ eine Zeile „Bollerwagen“. Sie sagt, welche Gruppe die Teile gerade hat. Mit „Bollerwagen ansehen“ öffnest du die Liste.
+
+Oben wählst du den Aufbau: „Groß“ (zwei Boxen mit Mischpult), „Klein“ (zwei Boxen ohne Mischpult) oder „Ganz klein“ (eine Box). Für jedes Teil steht da, wie viele ihr braucht, wie viele im Lager sind und bei wem die übrigen gerade sind. Ein Haken heißt: Davon hat eure Gruppe genug. „Freiwillig“ heißt: Das Teil könnt ihr mitnehmen, müsst es aber nicht.
+
+„Fehlendes ausleihen“ wählt alle Teile vor, die eurer Gruppe für den Aufbau noch fehlen und im Lager sind. Dann geht es weiter wie beim normalen Ausleihen. Für zwei Boxen braucht ihr den Bollerwagen von Foodsharing, in den von Fridays for Future passt nur eine Box.
 
 ## Material anlegen
 

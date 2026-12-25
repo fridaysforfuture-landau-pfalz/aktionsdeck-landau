@@ -3,7 +3,7 @@
 // Eine neue Version lädt im Hintergrund und wartet, bis die App „Jetzt neu laden“ schickt (js/app.js).
 // Daten der API liegen nicht hier, sondern in IndexedDB (js/cache.js).
 
-const VERSION = '1.6.0';
+const VERSION = '1.6.1';
 const CACHE = 'aktionsdeck-' + VERSION;
 
 const HUELLE = [
@@ -56,6 +56,8 @@ const HUELLE = [
   'js/views/material-rechnen.js',
   'js/views/material-buchen.js',
   'js/views/material-vormerken.js',
+  'js/views/material-bollerwagen.js',
+  'texte/bollerwagen/inhalt.txt',
   'js/views/todos.js',
   'js/views/todos-rechnen.js',
   'js/views/todos-abhaken.js',
