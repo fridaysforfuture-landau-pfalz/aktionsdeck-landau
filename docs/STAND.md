@@ -4,10 +4,10 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.5.1** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.5.2** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
-- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.1, ToDos) ist gebaut, nächster Schritt: 18.2 Mobi.
+- Laufende Etappe: **Etappe 18 „Optimierung des Layouts“**, Plan in `docs/PLAN-ETAPPE-18.md`. 18.1 (1.5.1, ToDos) und 18.2 (1.5.2, Mobi) sind gebaut, nächster Schritt: 18.3 Projekte.
   Jede Seite wird erst mit Bildern besprochen und von der Person bestätigt, dann gebaut (Wunsch der Person, 25.12.2026).
   **Etappe 17 „Sicherheit und Datenschutz“** ist fertig (1.4.0 bis 1.4.4), Etappe 16 (Mobi mit Unterreitern und Karte) auch (1.3.0 bis 1.3.7).
   Etappe 15 (Bollerwagen) ruht: Pull Request #99 bleibt offen und bekommt vor dem Merge die dann nächste Version (Wunsch der Person, 20.12.2026).
@@ -266,7 +266,7 @@ die App mit `baueFormular` baut (seit 0.34.6). Neue Spalte: Eintrag in `Schema.g
   17.3 (1.4.2): anonyme Umfragen (`Umfragen.gs`), Regeln für Umfragen und fertige Protokolle auch im Skript.
   17.4 (1.4.3): monatliches Aufräumen, Namen in Ausleihe und an Kommentaren, Fotos ohne Eintrag, „Person entfernen“.
   17.5 (1.4.4): Prüfung der Fotos im Skript, Rechenaufgaben gelten nur einmal.
-- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter.
+- Etappe 18 „Optimierung des Layouts“ läuft. 18.1 (1.5.1): ToDos mit Schnellfiltern und Trichter. 18.2 (1.5.2): Mobi mit „+ Neu“, Trichter und Stift.
 - Skript: Stand aus 12.8 ist bereitgestellt (`testenRechte` ok). `Werkzeuge.gs` (12.5, 12.14) braucht keine Bereitstellung.
   Skripteigenschaften `CLOUD_LINK_g1` und `SIGNAL_LINK` sind gesetzt, Zeitauslöser `kontoAbrufen` (Montag früh) läuft.
 - GitHub: Die Action „Deploy Jekyll …“ läuft grün (zuletzt geprüft 29.10.2026 nach #88).
@@ -394,7 +394,9 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   **Entschieden (Etappe 16):** Jede Gruppe sieht nur ihre eigene Karte. Keine Gebiete für Flyer in Briefkästen, nur einzelne Orte. Kreide ist eine eigene Runde.
   Meist zu Fuß, Start meist „Uni (Drucker / Poolraum)“, Ende offen. „Flyer“ heißt DIN A5.
   Im Projekt: Balken statt Zeitstrahl.
-- „+ Beiträge planen“: Standard-Beiträge je Kanal (Anhang B, `STANDARD_BEITRAEGE`), Bezugsdatum = Aktionsdatum, nichts doppelt.
+- **Kopf von Social Media (seit 1.5.2):** nur „Archiv“ und „+ Neu“ (Fenster: Projekt oder Veranstaltung, dann „Mehrere Beiträge planen“ oder „Einzelner Beitrag“). Trichter mit Kanal, Projekt,
+  Verantwortliche, Status und „Nur meine“, rechts daneben der Stift für „Mehrere bearbeiten“. Liste, Kanban, Zeitstrahl als Umschalter, am PC so breit wie ein Unterreiter. Keine Schnellfilter mit Zahl (Wunsch der Person).
+- „Mehrere Beiträge planen“ (im Projekt „+ Beiträge planen“): Standard-Beiträge je Kanal (Anhang B, `STANDARD_BEITRAEGE`), Bezugsdatum = Aktionsdatum, nichts doppelt.
 - Warnungen: „Projekt ohne Mobi“ (Aktion in 21 Tagen), „Beiträge ohne Datum“. Kein Drag-and-Drop.
 
 ### 4.7 Dokumentation: Protokolle, Reden, Learnings (Etappe 8)
@@ -461,7 +463,7 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
 
 ## 5. Technik-Merkzettel
 
-- **Hilfsmodule, die du vor dem Neubauen suchst und wiederverwendest:** `js/ui/filter.js` (`baueFilter`: Suche mit Trichter, `baueSchnellfilter`: Knöpfe mit Zahl, `filterIcon`; seit 1.5.0), `standText` in `js/views/todos-rechnen.js` („Stand 15:20“), `js/ui/dom.js` (`el`, `leeren`, `txt`; seit 0.34.6 `txt` nur noch dort), `js/ui/fenster.js` (`zeigeFenster`),
+- **Hilfsmodule, die du vor dem Neubauen suchst und wiederverwendest:** `js/ui/filter.js` (`baueFilter`: Suche mit Trichter, `baueSchnellfilter`: Knöpfe mit Zahl, `filterIcon`, `stiftIcon`; seit 1.5.0), `standText` in `js/views/todos-rechnen.js` („Stand 15:20“), `js/ui/dom.js` (`el`, `leeren`, `txt`; seit 0.34.6 `txt` nur noch dort), `js/ui/fenster.js` (`zeigeFenster`),
   `js/ui/form.js` (`baueFormular`; Feldtypen text, zahl, datum, zeit, farbe, langtext, auswahl, bool, foto; Vorschlag darf `{ wert, label }` sein),
   `js/ui/table.js` (`zeigeListe`), `js/ui/toast.js`, `js/ui/kommentare.js` (`baueKommentare`), `js/views/todos-rechnen.js`,
   `js/views/kalender-rechnen.js`, `js/views/mobi-rechnen.js`, `js/views/mobi-zeitstrahl.js` (`beschriftungen`, `kurzDatum`: Zeitachse, auch im Zeitplan), `js/ui/karte.js` (`baueKarte`: Karte mit Punkten), `js/wiki-format.js` (`zeichneText`), `js/views/wiki-rechnen.js`,
@@ -607,6 +609,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - 17.5 (1.4.4): Fotos im Skript geprüft und begrenzt, Rechenaufgaben nur einmal gültig.
 - **Etappe 18** (seit 1.5.0, 25.12.2026): Optimierung des Layouts, weniger Knöpfe und Filter auf einmal, Seite für Seite.
   - 18.1 (1.5.0, 1.5.1): ToDos mit Schnellfiltern, Trichter, „Freie Hüte“.
+  - 18.2 (1.5.2): Mobi (Social Media) mit „+ Neu“, Trichter, Stift und Umschalter.
 
 ---
 
@@ -643,7 +646,7 @@ Danach Version hochzählen und diesen Anhang anpassen.
 
 Zum Nachlesen. Die App liest die Werte aus `js/kanaele.js` (Liste `STANDARD_BEITRAEGE`). Wer dort etwas ändert, ändert es auch hier.
 
-- Im Projekt (Teil „Mobi“) oder im Reiter Mobi (mit gewähltem Projekt oder gewählter Veranstaltung): „+ Beiträge planen“. Einzelne Beiträge mit „+ Einzelner Beitrag“.
+- Im Projekt (Teil „Mobi“) „+ Beiträge planen“ und „+ Einzelner Beitrag“, im Reiter Mobi beides über „+ Neu“.
 - **Bezugsdatum** ist das Aktionsdatum (bei einer Veranstaltung ihr Datum). **Tage vorher**: 0 = am Tag, negativ = danach.
   Ohne Bezugsdatum kein Datum (in der Vorschau eintragbar). In der Vorschau lässt sich jeder Beitrag abwählen und ändern.
 - Gleicher Titel auf gleichem Kanal im Projekt wird nicht noch einmal angelegt („Gibt es schon“). Neue Beiträge starten mit Status „Idee“.

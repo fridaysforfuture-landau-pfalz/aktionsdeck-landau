@@ -1,6 +1,6 @@
 # Plan Etappe 18: Optimierung des Layouts
 
-Stand: 25.12.2026, App-Version 1.5.1.
+Stand: 25.12.2026, App-Version 1.5.2.
 
 **Ziel (Wunsch der Person, 25.12.2026):** Alle Funktionen bleiben, aber es sind weniger Knöpfe und Filter auf einmal zu sehen.
 **Ablauf:** Seite für Seite. Je Seite: Vorschlag mit Bildern, besprechen, bestätigen, dann ein Pull Request. Sheet und Skript bleiben unverändert.
@@ -16,7 +16,7 @@ Stand: 25.12.2026, App-Version 1.5.1.
 | Schritt | Seite | Was auffällt | Stand |
 |---|---|---|---|
 | 18.1 | ToDos | Archiv, Zahlenzeile, Suche, 3 Auswahlfelder, „Nur meine“ | bestätigt am 25.12.2026, gebaut (1.5.1) |
-| 18.2 | Mobi | 4 Knöpfe oben, 2 Reihen Umschalter, Suche, 4 Auswahlfelder, „Nur meine“ | offen |
+| 18.2 | Mobi | 4 Knöpfe oben, 2 Reihen Umschalter, Suche, 4 Auswahlfelder, „Nur meine“ | bestätigt am 25.12.2026, gebaut (1.5.2) |
 | 18.3 | Projekte | laufende Projekte am Handy doppelt, Suche, Auswahlfeld | offen |
 | 18.4 | Material | 4 Knöpfe, Suche, 3 Auswahlfelder | offen |
 | 18.5 | Kalender | bis zu 10 Häkchen am PC, mehrere Knopfreihen | offen |
@@ -33,3 +33,11 @@ Stand: 25.12.2026, App-Version 1.5.1.
 - „Stand“ zeigt heute nur die Uhrzeit.
 - Der Trichter gilt auch am PC. Der rote Kasten heißt „Freie Hüte (n)“ statt „Noch offen“.
   Im Projekt heißt derselbe Kasten noch „Offene Hüte“: mit 18.3 besprechen.
+
+## 18.2 Mobi, Unterreiter Social Media (bestätigt mit Änderungen)
+
+- Oben nur „Archiv“ und „+ Neu“. „+ Neu“ fragt nach Projekt oder Veranstaltung und nach mehreren oder einem Beitrag.
+- Trichter für Kanal, Projekt, Verantwortliche, Status und „Nur meine“. Rechts daneben ein Stift für „Mehrere bearbeiten“.
+- Liste, Kanban, Zeitstrahl: ein Umschalter, am PC so breit wie der Unterreiter „Social Media“ darüber.
+- Keine kleinen Knöpfe mit Zahl. Die Zahlen stehen in der Zeile mit „Stand“.
+- Kalender und Karte in Mobi: mit 18.5 besprechen.

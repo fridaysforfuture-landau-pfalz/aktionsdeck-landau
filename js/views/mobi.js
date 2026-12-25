@@ -2,7 +2,7 @@
 // Reiter Mobi: alle Beiträge der Gruppe, über alle Projekte und Veranstaltungen.
 // Ansichten: Liste (Kacheln in Spalten nach Kanalgruppe, darunter "Veröffentlicht, letzte 2 Wochen"), Kanban
 // und Zeitstrahl (je Projekt oder Veranstaltung eine Bahn je Kanal, js/views/mobi-zeitstrahl.js).
-// Filter, Sammelbearbeitung (Status, Verantwortliche), Archiv, Zählzeile mit Wochenzahl.
+// Filter hinter dem Trichter, Sammelbearbeitung über den Stift (Status, Verantwortliche), Archiv, Zählzeile mit Wochenzahl.
 // Die Ansicht bleibt beim Reiterwechsel erhalten (Merker außerhalb von render).
 // Seit 1.3.0 hat Mobi drei Unterreiter (Knöpfe oben): Social Media (alles oben Genannte), Kalender (Mobi-Kalender aus
 // js/views/kalender.js, eingebettet) und Karte. Adressen #/g/<kurz>/mobi/social, …/mobi/kalender, …/mobi/karte;
@@ -14,10 +14,11 @@ import { ladeMitCache, cacheSet } from '../cache.js';
 import { zeigeListe } from '../ui/table.js';
 import { zeigeFenster } from '../ui/fenster.js';
 import { baueFormular } from '../ui/form.js';
+import { baueFilter, stiftIcon } from '../ui/filter.js';
 import { toast } from '../ui/toast.js';
 import { getName } from '../store.js';
 import { zeitText } from './material-rechnen.js';
-import { normDatum, datumText, heuteIso, wochenEnde, istMeins, kurz, kommentarMarke } from './todos-rechnen.js';
+import { standText, normDatum, datumText, heuteIso, wochenEnde, istMeins, kurz, kommentarMarke } from './todos-rechnen.js';
 import { addTage } from './kalender-rechnen.js';
 import { render as kalenderRender } from './kalender.js';
 import { zeigeMobiKarte } from './mobi-karte.js';
@@ -107,7 +108,6 @@ export async function render(container, ctx) {
 
   // ---- Bedienelemente ----
 
-  const zahlen = el('p', { class: 'dash-zahlen' });
   const warnBox = el('div', { class: 'mobi-warnungen' });
   const status = el('p', { class: 'leise', text: 'Lade Daten …' });
   const suche = el('input', {
@@ -134,7 +134,8 @@ export async function render(container, ctx) {
     })
   );
   const meine = el('input', { type: 'checkbox' });
-  const meineFeld = el('label', { class: 'formfeld-bool' }, meine, el('span', { text: 'Nur meine' }));
+  const filter = baueFilter(suche, [kanalWahl, bezugWahl, werWahl, statusWahl], function () { zeichne(); },
+    [{ box: meine, label: 'Nur meine' }]);
 
   const listenKnopf = el('button', {
     class: 'knopf', type: 'button', text: 'Liste',
@@ -159,21 +160,17 @@ export async function render(container, ctx) {
     }
   });
   const mehrereKnopf = el('button', {
-    class: 'knopf knopf-hell', type: 'button', text: 'Mehrere bearbeiten',
+    type: 'button', title: 'Mehrere bearbeiten', 'aria-label': 'Mehrere bearbeiten',
     onclick: function () {
-      auswahlModus = true;
-      archivModus = false;
+      auswahlModus = !auswahlModus;
       gewaehlt = {};
       zeichne();
     }
-  });
+  }, stiftIcon());
+  filter.zeile.append(mehrereKnopf);   // Stift rechts neben dem Trichter
   const neuKnopf = el('button', {
-    class: 'knopf knopf-hell', type: 'button', text: '+ Einzelner Beitrag',
-    onclick: function () { neuerBeitrag(); }
-  });
-  const sammelKnopf = el('button', {
-    class: 'knopf', type: 'button', text: '+ Beiträge planen',
-    onclick: function () { neueBeitraege(); }
+    class: 'knopf', type: 'button', text: '+ Neu',
+    onclick: function () { neuWaehlen(); }
   });
 
   const boxListe = el('div');
@@ -210,16 +207,15 @@ export async function render(container, ctx) {
   boxFertig.hidden = true;
 
   container.append(el('div', { class: 'seite' },
-    el('div', { class: 'kopfzeile mobi-kopf' },
+    el('div', { class: 'kopfzeile' },
       el('h1', { text: 'Mobi' }),
-      el('div', { class: 'kopf-knoepfe' }, archivKnopf, mehrereKnopf, sammelKnopf, neuKnopf)
+      el('div', { class: 'kopf-knoepfe' }, archivKnopf, neuKnopf)
     ),
     unterreiter,
     el('div', { class: 'mobi-ansicht' }, listenKnopf, kanbanKnopf, zeitKnopf),
-    zahlen,
     warnBox,
-    el('div', { class: 'filterzeile filter-todos' },
-      suche, kanalWahl, bezugWahl, werWahl, statusWahl, meineFeld),
+    filter.zeile,
+    filter.kasten,
     status,
     boxListe,
     kopfFertig,
@@ -297,22 +293,47 @@ export async function render(container, ctx) {
     zeigeBeitragFormular(formOpt(), b);
   }
 
-  function neuerBeitrag() {
-    if (!bezuege().length) {
+  // „+ Neu“: kleines Fenster, wofür (Projekt oder Veranstaltung) und ob mehrere Beiträge oder einer
+  function neuWaehlen() {
+    const liste = bezuege();
+    // Ein im Filter gewähltes Projekt ist vorausgewählt (auch eine vergangene Veranstaltung)
+    const vorher = bezugWahl.value;
+    if (vorher && !liste.some(function (b) { return b.wert === vorher; })) {
+      liste.unshift({ wert: vorher, label: bezugWahl.options[bezugWahl.selectedIndex].textContent });
+    }
+    if (!liste.length) {
       toast('Lege zuerst ein Projekt oder eine Veranstaltung an. Dort hängt der Beitrag dran.');
       return;
     }
-    zeigeBeitragFormular(formOpt(), null);
+    const wahl = el('select', { class: 'feld' },
+      ...(liste.length > 1 ? [el('option', { value: '', text: 'Bitte wählen' })] : []),
+      ...liste.map(function (b) { return el('option', { value: b.wert, text: b.label }); })
+    );
+    if (vorher) wahl.value = vorher;
+    const fehler = el('p', { class: 'fehler', role: 'alert' });
+    const weiter = function (mehrere) {
+      if (!wahl.value) {
+        fehler.textContent = 'Wähle zuerst ein Projekt oder eine Veranstaltung.';
+        wahl.focus();
+        return;
+      }
+      const wert = wahl.value;
+      fenster.schliessen();
+      if (mehrere) neueBeitraege(wert);
+      else {
+        zeigeBeitragFormular(Object.assign(formOpt(), { bezuege: liste }), null, { _bezug: wert });
+      }
+    };
+    const fenster = zeigeFenster('Neu in Mobi', el('div', { class: 'formular' },
+      el('label', { class: 'formfeld' }, el('span', { class: 'formlabel', text: 'Wofür?' }), wahl),
+      fehler,
+      el('button', { class: 'knopf', type: 'button', text: 'Mehrere Beiträge planen', onclick: function () { weiter(true); } }),
+      el('button', { class: 'knopf knopf-hell', type: 'button', text: 'Einzelner Beitrag', onclick: function () { weiter(false); } })
+    ));
   }
 
-  // „+ Beiträge planen“ nur mit gewähltem Projekt oder gewählter Veranstaltung (Filter oben)
-  function neueBeitraege() {
-    const wert = bezugWahl.value;
-    if (!wert) {
-      toast('Wähle zuerst oben ein Projekt oder eine Veranstaltung. ' +
-        'Für ein neues Projekt geht es im Reiter Projekte im Teil „Mobi“.');
-      return;
-    }
+  // Mehrere Beiträge mit Vorschlägen planen. wert = 'p:<id>' oder 'v:<id>'
+  function neueBeitraege(wert) {
     const id = wert.slice(2);
     const istProjekt = wert.charAt(0) === 'p';
     const quelle = istProjekt ? daten.projekte : daten.veranstaltungen;
@@ -866,9 +887,8 @@ export async function render(container, ctx) {
     }
   }
 
-  function zaehlenZeile(sicht) {
-    zahlen.hidden = !sicht.length;
-    if (!sicht.length) return;
+  // "6 offen · 1 überfällig · 2 heute fällig · Diese Woche 2 Beiträge, davon 1 Story" (was 0 ist, fällt weg)
+  function zaehlText(sicht) {
     const offen = sicht.filter(function (b) { return !istVeroeffentlicht(b); });
     const ueber = offen.filter(function (b) { return faelligStatus(b) === 'ueberfaellig'; }).length;
     const heute = offen.filter(function (b) { return faelligStatus(b) === 'heute'; }).length;
@@ -879,9 +899,17 @@ export async function render(container, ctx) {
       return !!d && d >= von && d <= bis;
     });
     const storys = woche.filter(function (b) { return txt(b.format) === 'story'; }).length;
-    zahlen.textContent = offen.length + ' offen · ' + ueber + ' überfällig · ' + heute + ' heute fällig · ' +
-      'Diese Woche ' + woche.length + (woche.length === 1 ? ' Beitrag' : ' Beiträge') +
-      (storys ? ', davon ' + storys + (storys === 1 ? ' Story' : ' Storys') : '');
+    return [
+      offen.length + ' offen',
+      ueber ? ueber + ' überfällig' : '',
+      heute ? heute + ' heute fällig' : '',
+      woche.length ? 'Diese Woche ' + woche.length + (woche.length === 1 ? ' Beitrag' : ' Beiträge') +
+        (storys ? ', davon ' + storys + (storys === 1 ? ' Story' : ' Storys') : '') : ''
+    ].filter(Boolean).join(' · ');
+  }
+
+  function imArchiv(b) {
+    return istArchiv(b) || projektZu(b);
   }
 
   function statusZeigen() {
@@ -893,7 +921,8 @@ export async function render(container, ctx) {
     }
     status.className = 'leise';
     status.textContent = meta.aktuell
-      ? daten.mobi.length + ' Beiträge · Stand ' + zeitText(meta.stand)
+      ? (archivModus ? daten.mobi.filter(imArchiv).length + ' im Archiv'
+        : zaehlText(daten.mobi.filter(function (b) { return !projektZu(b); }))) + ' · Stand ' + standText(meta.stand)
       : 'Zwischengespeichert von ' + zeitText(meta.stand) + '. Aktualisiere …';
   }
 
@@ -902,22 +931,23 @@ export async function render(container, ctx) {
     const zeit = merk.ansicht === 'zeitstrahl';
     const andere = kanban || zeit;   // nicht die Liste
     const sicht = daten.mobi.filter(function (b) { return !projektZu(b); });
-    const archivListe = daten.mobi.filter(function (b) { return istArchiv(b) || projektZu(b); });
+    const archivListe = daten.mobi.filter(imArchiv);
 
     [[listenKnopf, !andere], [kanbanKnopf, kanban], [zeitKnopf, zeit]].forEach(function (x) {
       x[0].className = 'knopf' + (x[1] ? '' : ' knopf-hell');
       x[0].setAttribute('aria-pressed', String(x[1]));
     });
-    statusWahl.style.display = andere ? 'none' : '';
+    statusWahl.hidden = andere;
+    filter.aktualisieren();
     archivKnopf.hidden = andere;
     archivKnopf.textContent = archivModus
-      ? '← Zurück zu Mobi'
+      ? '← Zurück'
       : 'Archiv' + (archivListe.length ? ' (' + archivListe.length + ')' : '');
-    mehrereKnopf.hidden = andere || archivModus || auswahlModus;
+    mehrereKnopf.hidden = andere || archivModus;
+    mehrereKnopf.className = 'knopf filter-knopf' + (auswahlModus ? '' : ' knopf-hell');
+    mehrereKnopf.setAttribute('aria-pressed', String(auswahlModus));
     neuKnopf.disabled = auswahlModus;
-    sammelKnopf.disabled = auswahlModus;
 
-    zaehlenZeile(sicht);
     warnungenZeichnen();
 
     boxListe.hidden = andere;
@@ -968,7 +998,7 @@ export async function render(container, ctx) {
         class: 'leise',
         text: daten.mobi.length
           ? 'Keine offenen Beiträge gefunden.'
-          : 'Noch keine Beiträge. Lege sie mit „+ Beiträge planen“ oder „+ Einzelner Beitrag“ an.'
+          : 'Noch keine Beiträge. Lege sie mit „+ Neu“ an.'
       }));
     } else {
       boxListe.append(baueSpalten(offen, kachelOpt(auswahlModus)));
