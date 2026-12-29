@@ -2002,7 +2002,18 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 .karte-haken + .karte-eintrag { padding-left: 4px; }
 .karte-haken { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; min-height: 48px; cursor: pointer; }
 /* Neue Route: Orte an- und abwählen */
-.karte-alle { display: flex; align-items: center; gap: 4px; margin-top: 8px; padding-left: 1px; cursor: pointer; }
+.karte-runde input[type="checkbox"] { accent-color: var(--gruppe); }
+.karte-wahl {
+  display: flex;
+  margin-top: 12px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+}
+.karte-wahl label { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 10px; font-weight: 600; cursor: pointer; }
+.karte-wahl label + label { border-left: 1px solid var(--rand); }
+.karte-wahl .auswahl-box { flex: none; margin: 0; }
+.karte-wahl + .karte-teil { margin-top: 8px; }
 .karte-runde-ort.abgewaehlt .karte-eintrag { opacity: 0.6; }
 .karte-runde-ort.erledigt { background: var(--flaeche-leise); }
 .karte-runde-ort.erledigt .karte-eintrag strong { text-decoration: line-through; }
