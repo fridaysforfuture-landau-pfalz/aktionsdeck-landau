@@ -10,12 +10,18 @@
 // Seit 1.3.6: Standard-Route = alle aktiven Orte ab dem ersten Treffpunkt, zu Fuß. Sie erscheint beim Öffnen der Karte von selbst
 // und wird nur neu gerechnet, wenn sich die Orte ändern (Ergebnis liegt im Zwischenspeicher des Geräts).
 //
-// baueRunde(opt) -> { element, zeichne(), haken(zeile), hatStandard(), standard() }
+// baueRunde(opt) -> { element, zeichne(), haken(zeile), auswahl(zeile), hatStandard(), standard() }
 // opt: { karte, kurzname, holeOrte() -> [Zeile], holeProjekte() -> [Zeile], holeStandort() -> Promise<Lage>,
 //        zeigeOrt(zeile), merk (Objekt, bleibt beim Reiterwechsel erhalten),
 //        holeRunden() -> [Zeile] oder null (Tab fehlt noch), setzeRunde(zeile), istFrisch(), schreibe(aktion, daten),
 //        behandleFehler(e), neuLaden(), merkeHaken(), holeStandard() -> Promise, merkeStandard(wert),
-//        merkeOhneSchulen() }. merk.ohneSchulen: Orte der Art „Uni / Schule“ auslassen (gilt je Gerät)
+//        merkeOhneSchulen() }.
+//
+// Seit 1.6.8: Orte an- und abwählen. In einer noch nicht gespeicherten Route hat jeder Ort einen Haken (dabei oder diesmal nicht).
+// merk.aus = { ortId: true }: abgewählt. merk.wahl = { ortId: true|false }: gerade geändert, gilt ab „Neu berechnen“.
+// Beides bleibt nur bis zum Neuladen der App oder bis die Route als Runde gespeichert ist. Der Ort selbst ändert sich nie.
+//
+// merk.ohneSchulen: Orte der Art „Uni / Schule“ auslassen (gilt je Gerät)
 
 import { el, leeren, txt } from '../ui/dom.js';
 import { toast } from '../ui/toast.js';
@@ -57,6 +63,8 @@ export function baueRunde(opt) {
   const merk = opt.merk;
   if (!merk.runde) merk.runde = { material: [], projekt: '', start: '', ende: 'offen', teile: 1, weg: 'fuss' };
   if (!merk.wege) merk.wege = {};      // Linien entlang der Straßen, je Schlüssel aus Weg und Punkten
+  if (!merk.aus) merk.aus = {};
+  if (!merk.wahl) merk.wahl = {};
   const w = merk.runde;
 
   const matBox = el('div', { class: 'karte-runde-material' });
@@ -128,6 +136,71 @@ export function baueRunde(opt) {
     });
     return el('label', { class: 'formfeld-bool' }, cb,
       el('span', { text: 'Schulen auslassen (' + (zahl === 1 ? '1 Ort' : zahl + ' Orte') + ' der Art „Uni / Schule“)' }));
+  }
+
+  // ---- Orte an- und abwählen (nur für diese Route) ----
+
+  function istDabei(id) {
+    return id in merk.wahl ? merk.wahl[id] : !merk.aus[id];
+  }
+
+  function setzeDabei(id, an) {
+    if (!merk.aus[id] === an) delete merk.wahl[id];
+    else merk.wahl[id] = an;
+  }
+
+  // Geänderte Haken gelten ab jetzt
+  function wahlUebernehmen() {
+    Object.keys(merk.wahl).forEach(function (id) {
+      if (merk.wahl[id]) delete merk.aus[id];
+      else merk.aus[id] = true;
+    });
+    merk.wahl = {};
+  }
+
+  // Ohne die abgewählten Orte. Bliebe keiner übrig, sind wieder alle dabei.
+  function nurDabei(orte) {
+    const rest = orte.filter(function (r) { return !merk.aus[String(r.id)]; });
+    if (rest.length) return rest;
+    orte.forEach(function (r) { delete merk.aus[String(r.id)]; });
+    return orte;
+  }
+
+  // Abgewählte Orte, die sonst in dieser Route wären
+  function abgewaehlte(e) {
+    if (e.rundeId) return [];
+    const drin = {};
+    e.teile.forEach(function (t) { t.ids.forEach(function (id) { drin[id] = true; }); });
+    return aktiveOrte().filter(function (r) {
+      const id = String(r.id);
+      return merk.aus[id] && !drin[id] && id !== e.startId && id !== e.ende && !(e.ohneSchulen && istSchule(r)) &&
+        Object.keys(gewaehltVon(r, e.material)).length > 0;
+    }).sort(function (a, b) { return txt(a.name).localeCompare(txt(b.name), 'de'); });
+  }
+
+  async function neuBerechnen() {
+    const e = merk.ergebnis;
+    if (!e || !anzeige) return;
+    if (!anzeige.eintraege.some(function (x) { return x.box.checked; })) {
+      toast('Mindestens ein Ort muss dabei bleiben.');
+      return;
+    }
+    if (!e.standard) {
+      await rechnen();
+      if (fehler.textContent) toast(fehler.textContent);
+      return;
+    }
+    wahlUebernehmen();
+    standZeigen();
+    await standard();
+    if (merk.modus === 'route') zurRoute();
+  }
+
+  // Am Handy zum Kasten der Route rollen
+  function zurRoute() {
+    if (window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
+      ergebnisBox.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
   }
 
   // ---- Auswahl aufbauen (bei jedem neuen Laden, die Wahl bleibt) ----
@@ -223,10 +296,11 @@ export function baueRunde(opt) {
     }
 
     const ohneSchulen = Boolean(merk.ohneSchulen) && aktiveOrte().some(istSchule);
-    const halte = aktiveOrte().filter(function (r) {
+    wahlUebernehmen();
+    const halte = nurDabei(aktiveOrte().filter(function (r) {
       return String(r.id) !== startId && String(r.id) !== endeId && !(merk.ohneSchulen && istSchule(r)) &&
         Object.keys(gewaehltVon(r, w.material)).length > 0;
-    });
+    }));
     if (!halte.length) { fehler.textContent = 'Kein aktiver Ort nimmt das gewählte Material.'; return; }
     // Echte Wege. Klappt das nicht, geht es mit Luftlinie weiter.
     const lagen = halte.map(lageVon);
@@ -261,9 +335,7 @@ export function baueRunde(opt) {
     };
     if (merk.modus !== 'route') return;       // inzwischen zurück zu „Alle Orte“
     zeichne(true);
-    if (window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
-      ergebnisBox.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    }
+    zurRoute();
   }
 
   // ---- Standard-Route ----
@@ -273,17 +345,18 @@ export function baueRunde(opt) {
     const orte = aktiveOrte();
     const start = orte.filter(function (r) { return txt(r.ort_art) === 'treffpunkt'; })
       .sort(function (a, b) { return txt(a.name).localeCompare(txt(b.name), 'de'); })[0];
-    const halte = start ? orte.filter(function (r) { return r !== start && !(merk.ohneSchulen && istSchule(r)) && Object.keys(gewaehltVon(r, alle)).length; }) : [];
-    if (!halte.length) return null;
+    const alleHalte = start ? orte.filter(function (r) { return r !== start && !(merk.ohneSchulen && istSchule(r)) && Object.keys(gewaehltVon(r, alle)).length; }) : [];
+    if (!alleHalte.length) return null;
+    const halte = nurDabei(alleHalte);
     halte.sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
     const material = alle.filter(function (id) {
-      return halte.concat([start]).some(function (r) { return leseMaterial(r.material)[id] > 0; });
+      return alleHalte.concat([start]).some(function (r) { return leseMaterial(r.material)[id] > 0; });
     });
     const schluessel = JSON.stringify([material].concat([start].concat(halte).map(function (r) {
       const l = lageVon(r);
       return [String(r.id), l.lat, l.lng];
     })));
-    return { start: start, halte: halte, material: material, schluessel: schluessel };
+    return { start: start, halte: halte, material: material, schluessel: schluessel, aus: alleHalte.length - halte.length };
   }
 
   function hatStandard() {
@@ -308,7 +381,7 @@ export function baueRunde(opt) {
       const speicher = (await opt.holeStandard()) || {};
       const alt = speicher[fach];
       if (alt && alt.standard === s.schluessel) {
-        e = Object.assign({}, alt, { am: heuteIso() });
+        e = Object.assign({}, alt, { am: heuteIso(), aus: s.aus });
       } else {
         const start = lageVon(s.start);
         const lagen = s.halte.map(lageVon);
@@ -318,7 +391,7 @@ export function baueRunde(opt) {
           try { entf = await holeEntfernungen(weg, [start].concat(lagen)); } catch (f) { weg = ''; }
         }
         e = {
-          standard: s.schluessel, material: s.material, projekt: '', weg: weg,
+          standard: s.schluessel, aus: s.aus, material: s.material, projekt: '', weg: weg,
           ohneSchulen: fach === 'ohne' && aktiveOrte().some(istSchule),
           start: start, startId: String(s.start.id), ende: '', endeLage: null,
           teile: teileRoute(start, lagen, null, 1, entf).map(function (t) {
@@ -327,7 +400,8 @@ export function baueRunde(opt) {
           am: heuteIso()
         };
         speicher[fach] = e;
-        if (weg) opt.merkeStandard(speicher);         // Luftlinie nicht merken: beim nächsten Öffnen noch einmal versuchen
+        // Nur die Route durch alle Orte merken. Luftlinie nicht merken: beim nächsten Öffnen noch einmal versuchen
+        if (weg && !s.aus) opt.merkeStandard(speicher);
       }
     } finally {
       standardLaeuft = false;
@@ -342,7 +416,7 @@ export function baueRunde(opt) {
 
   function titelText(e) {
     if (e.titel) return e.titel;
-    if (e.standard) return 'Alle Orte ab ' + startName(e) + (e.ohneSchulen ? ', ohne Schulen' : '');
+    if (e.standard) return (e.aus ? 'Orte ab ' : 'Alle Orte ab ') + startName(e) + (e.aus ? ', ' + e.aus + ' ausgelassen' : '') + (e.ohneSchulen ? ', ohne Schulen' : '');
     const p = e.projekt ? opt.holeProjekte().find(function (x) { return String(x.id) === e.projekt; }) : null;
     const was = MATERIALIEN.filter(function (m) { return e.material.indexOf(m.id) >= 0; }).map(function (m) { return m.name; }).join(', ');
     const d = p ? normDatum(p.aktionsdatum) : '';
@@ -477,6 +551,8 @@ export function baueRunde(opt) {
     try {
       const neu = await opt.schreibe('create', { tabelle: 'Karte_Runden', daten: zeileAusRunde(e, titelText(e)) });
       opt.setzeRunde(neu);
+      merk.aus = {};              // „diesmal nicht“ ist mit dem Speichern vorbei
+      merk.wahl = {};
       if (merk.ergebnis === e) merk.ergebnis = rundeAusZeile(neu, findeOrt);
       toast('Runde gespeichert. Jetzt könnt ihr gemeinsam abhaken.');
       if (merk.modus === 'route') zeichne();
@@ -506,9 +582,7 @@ export function baueRunde(opt) {
     merk.ergebnis = rundeAusZeile(zeile, findeOrt);
     opt.karte.setzeStandort(null);
     zeichne(true);
-    if (window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
-      ergebnisBox.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    }
+    zurRoute();
   }
 
   function schliessen() {
@@ -552,10 +626,27 @@ export function baueRunde(opt) {
     const a = anzeige;
     const stand = a.rundeId ? standVon(a.rundeId) : {};
     opt.karte.setzePunkte(a.punkte.map(function (p) {
+      if (!a.rundeId && p.waehlbar && !istDabei(p.ortId)) {
+        return Object.assign({}, p, { klasse: p.klasse + ' karte-punkt-aus', titel: p.titel + ' (abgewählt)' });
+      }
       if (!p.ortId || !stand[p.ortId]) return p;
       return Object.assign({}, p, { zeichen: '✓', klasse: p.klasse + ' karte-punkt-erledigt', titel: p.titel + ' (abgehakt)' });
     }));
-    if (!a.rundeId) return;
+    if (!a.rundeId) {
+      let dabei = 0, neu = 0;
+      a.eintraege.forEach(function (x) {
+        x.box.checked = istDabei(x.id);
+        x.li.classList.toggle('abgewaehlt', !x.box.checked);
+        if (x.box.checked) dabei++;
+        if (x.id in merk.wahl) neu++;
+      });
+      a.alleBox.checked = dabei === a.eintraege.length;
+      a.alleBox.indeterminate = dabei > 0 && dabei < a.eintraege.length;
+      a.leiste.hidden = !neu;
+      a.leisteText.textContent = dabei + ' von ' + a.eintraege.length + ' dabei';
+      a.sperren.forEach(function (k) { k.disabled = neu > 0; });     // erst neu berechnen, dann kopieren oder speichern
+      return;
+    }
     a.eintraege.forEach(function (x) {
       x.box.checked = Boolean(stand[x.id]);
       x.li.classList.toggle('erledigt', x.box.checked);
@@ -574,6 +665,14 @@ export function baueRunde(opt) {
     if (!anzeige.eintraege.some(function (x) { return x.id === id; })) return null;
     const an = Boolean(standVon(rundeId)[id]);
     return { an: an, schalte: function () { setzeHaken(rundeId, id, !an); } };
+  }
+
+  // Für das Fenster eines Orts: { an, schalte() } oder null, wenn er in der gezeigten Route nicht wählbar ist
+  function auswahl(r) {
+    const id = String(r.id);
+    if (!anzeige || anzeige.rundeId || !anzeige.eintraege.some(function (x) { return x.id === id; })) return null;
+    const an = istDabei(id);
+    return { an: an, schalte: function () { setzeDabei(id, !an); standZeigen(); } };
   }
 
   function summe(zeilen, wahl) {
@@ -623,13 +722,21 @@ export function baueRunde(opt) {
     return teile.join(', ') + ': ' + materialKurz(gewaehltVon(r, e.material)) + (txt(r.notiz) ? ' (' + txt(r.notiz).replace(/\s+/g, ' ') + ')' : '');
   }
 
-  function eintrag(r, zeichen, klasse, e) {
+  // fest: Start oder Ende, in einer neuen Route nicht abwählbar
+  function eintrag(r, zeichen, klasse, e, fest) {
     const zusatz = [txt(r.adresse), txt(r.notiz)].filter(Boolean).join(' · ');
     const id = String(r.id);
     const li = el('li', { class: 'karte-runde-ort' });
     if (e.rundeId) {
       const box = el('input', { type: 'checkbox', class: 'auswahl-box', 'aria-label': 'Abhaken: ' + txt(r.name) });
       box.addEventListener('change', function () { setzeHaken(e.rundeId, id, box.checked); });
+      anzeige.eintraege.push({ id: id, li: li, box: box });
+      li.append(el('label', { class: 'karte-haken' }, box));
+    } else if (fest) {
+      li.append(el('span', { class: 'karte-haken-leer' }));
+    } else {
+      const box = el('input', { type: 'checkbox', class: 'auswahl-box', 'aria-label': 'In der Route: ' + txt(r.name) });
+      box.addEventListener('change', function () { setzeDabei(id, box.checked); standZeigen(); });
       anzeige.eintraege.push({ id: id, li: li, box: box });
       li.append(el('label', { class: 'karte-haken' }, box));
     }
@@ -692,7 +799,7 @@ export function baueRunde(opt) {
         const l = lageVon(r);
         lagen.push(l);
         punkte.push({
-          id: String(r.id), ortId: String(r.id), lat: l.lat, lng: l.lng,
+          id: String(r.id), ortId: String(r.id), waehlbar: true, lat: l.lat, lng: l.lng,
           zeichen: (mehrere ? BUCHSTABEN[ti] : '') + (i + 1),
           klasse: 'karte-punkt-route karte-teil-' + (ti % 4),
           titel: (mehrere ? 'Teil ' + BUCHSTABEN[ti] + ', ' : '') + 'Nummer ' + (i + 1) + ': ' + txt(r.name)
@@ -703,7 +810,17 @@ export function baueRunde(opt) {
     });
     linienZeigen(e, linien);
     if (neu) opt.karte.passeAn(punkte.map(function (p) { return { lat: p.lat, lng: p.lng }; }).concat(e.start ? [e.start] : []));
-    anzeige = { rundeId: e.rundeId || '', punkte: punkte, eintraege: [], zahlen: [], leisteText: null, leisteKnopf: null };
+    // Abgewählte Orte blass auf der Karte (liegen unter den anderen), damit man sie wieder antippen kann
+    const weg = abgewaehlte(e);
+    const blass = weg.map(function (r) {
+      const l = lageVon(r);
+      return { id: String(r.id), ortId: String(r.id), waehlbar: true, lat: l.lat, lng: l.lng, zeichen: '•', klasse: 'karte-punkt-leer', titel: txt(r.name) };
+    });
+    anzeige = {
+      rundeId: e.rundeId || '', punkte: blass.concat(punkte), eintraege: [], zahlen: [],
+      leiste: null, leisteText: null, leisteKnopf: null, alleBox: null, sperren: []
+    };
+    const sperre = function (knopf) { anzeige.sperren.push(knopf); return knopf; };
 
     // Liste
     const alle = alleOrte(teile, extra);
@@ -729,14 +846,14 @@ export function baueRunde(opt) {
       schalter,
       standardLaeuft ? el('p', { class: 'leise', role: 'status', text: 'Die Route wird neu berechnet …' }) : null,
       el('div', { class: 'knopf-reihe' },
-        el('button', {
+        sperre(el('button', {
           class: 'knopf', type: 'button', text: 'Kopieren', title: 'Als Nachricht kopieren',
           onclick: function () { kopieren(nachrichtText(e, teile), 'Route kopiert. Du kannst sie jetzt in Signal einfügen.'); }
-        }),
-        !e.rundeId && opt.holeRunden() ? el('button', {
+        })),
+        !e.rundeId && opt.holeRunden() ? sperre(el('button', {
           class: 'knopf knopf-hell', type: 'button', text: 'Speichern', title: 'Als Runde für die ganze Gruppe speichern',
           onclick: function (ev) { rundeSpeichern(e, ev.currentTarget); }
-        }) : null,
+        })) : null,
         e.rundeId ? el('button', {
           class: 'knopf knopf-gefahr', type: 'button', text: 'Löschen', title: 'Runde löschen',
           onclick: function () { rundeLoeschen(e.rundeId); }
@@ -744,21 +861,32 @@ export function baueRunde(opt) {
         el('button', { class: 'knopf knopf-hell', type: 'button', text: 'Andere Route', onclick: schliessen })
       )
     ));
+    // Eine Zeile über der Liste: alle Orte auf einmal an- oder abwählen
+    if (!e.rundeId) {
+      anzeige.alleBox = el('input', { type: 'checkbox', class: 'auswahl-box', name: 'alleOrte' });
+      anzeige.alleBox.addEventListener('change', function () {
+        const an = anzeige.alleBox.checked;
+        anzeige.eintraege.forEach(function (x) { setzeDabei(x.id, an); });
+        standZeigen();
+      });
+      inhalt.push(el('label', { class: 'karte-alle' }, el('span', { class: 'karte-haken' }, anzeige.alleBox),
+        el('span', null, el('strong', { text: 'Alle Orte' }), el('span', { class: 'leise', text: ' · Haken weg = auslassen' }))));
+    }
     teile.forEach(function (t, ti) {
       const mit = t.orte.concat(ti === 0 ? extra.map(function (x) { return x.r; }) : []);
       const kopf = el('div', { class: 'karte-teil-kopf' },
         el('h3', { text: 'Teil ' + BUCHSTABEN[ti] }),
-        el('button', {
+        sperre(el('button', {
           class: 'knopf knopf-hell knopf-klein', type: 'button', text: '📋 Teil ' + BUCHSTABEN[ti] + ' kopieren',
           onclick: function () { kopieren(nachrichtText(e, teile, ti), 'Teil ' + BUCHSTABEN[ti] + ' kopiert.'); }
-        })
+        }))
       );
       const liste = el('ol', { class: 'karte-liste karte-runde-liste' });
-      if (ti === 0) extra.filter(function (x) { return x.rolle === 'Start'; }).forEach(function (x) { liste.append(eintrag(x.r, '★', 'karte-punkt-treffpunkt', e)); });
+      if (ti === 0) extra.filter(function (x) { return x.rolle === 'Start'; }).forEach(function (x) { liste.append(eintrag(x.r, '★', 'karte-punkt-treffpunkt', e, true)); });
       t.orte.forEach(function (r, i) {
         liste.append(eintrag(r, (mehrere ? BUCHSTABEN[ti] : '') + (i + 1), 'karte-punkt-route karte-teil-' + (ti % 4), e));
       });
-      if (ti === 0) extra.filter(function (x) { return x.rolle === 'Ende'; }).forEach(function (x) { liste.append(eintrag(x.r, '⚑', 'karte-punkt-ende', e)); });
+      if (ti === 0) extra.filter(function (x) { return x.rolle === 'Ende'; }).forEach(function (x) { liste.append(eintrag(x.r, '⚑', 'karte-punkt-ende', e, true)); });
       inhalt.push(el('section', { class: 'karte-teil' },
         mehrere ? kopf : null,
         !mehrere ? null : el('p', { class: 'leise', text: (mit.length === 1 ? '1 Ort' : mit.length + ' Orte') + ' · ' + streckeInfo(e, t.meter) + ' · ' + materialKurz(summe(mit, e.material)) }),
@@ -766,6 +894,12 @@ export function baueRunde(opt) {
         liste
       ));
     });
+    if (weg.length) {
+      inhalt.push(el('section', { class: 'karte-teil' },
+        el('h3', { class: 'karte-runde-titel', text: 'Diesmal ausgelassen (' + weg.length + ')' }),
+        el('ul', { class: 'karte-liste karte-runde-liste' }, ...weg.map(function (r) { return eintrag(r, '•', 'karte-punkt-leer', e); }))
+      ));
+    }
     if (e.weg) {
       inhalt.push(el('p', { class: 'leise karte-klein' }, 'Reine Wegzeit ohne Halt. Wege: FOSSGIS mit Daten von OpenStreetMap. ',
         el('a', { href: 'https://www.openstreetmap.org/fixthemap', target: '_blank', rel: 'noopener', text: 'Fehler in der Karte melden' })));
@@ -774,10 +908,21 @@ export function baueRunde(opt) {
       anzeige.leisteText = el('span', { role: 'status' });
       anzeige.leisteKnopf = el('button', { class: 'knopf', type: 'button', onclick: function () { hakenSpeichern(e.rundeId); } });
       inhalt.push(el('div', { class: 'auswahl-leiste' }, anzeige.leisteText, anzeige.leisteKnopf));
+    } else {
+      anzeige.leisteText = el('span', { role: 'status' });
+      anzeige.leisteKnopf = el('button', {
+        class: 'knopf', type: 'button', text: 'Neu berechnen', onclick: function (ev) {
+          const k = ev.currentTarget;
+          k.disabled = true;
+          neuBerechnen().finally(function () { k.disabled = false; });
+        }
+      });
+      anzeige.leiste = el('div', { class: 'auswahl-leiste' }, anzeige.leisteText, anzeige.leisteKnopf);
+      inhalt.push(anzeige.leiste);
     }
     ergebnisBox.replaceChildren(...inhalt);
     standZeigen();
   }
 
-  return { element: element, zeichne: zeichne, haken: haken, hatStandard: hatStandard, standard: standard };
+  return { element: element, zeichne: zeichne, haken: haken, auswahl: auswahl, hatStandard: hatStandard, standard: standard };
 }

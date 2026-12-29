@@ -361,6 +361,7 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
     if (!aktiv(r)) zeile('Stand', 'pausiert: kommt in keine Route');
     let fenster = null;
     const h = merk.modus === 'route' ? runde.haken(r) : null;
+    const wahl = merk.modus === 'route' ? runde.auswahl(r) : null;     // neue Route: diesmal hin oder nicht
     const nav = l ? el('a', {
       class: 'knopf knopf-hell', target: '_blank', rel: 'noopener', text: 'Navigation',
       href: 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + l.lat.toFixed(6) + ',' + l.lng.toFixed(6)
@@ -372,8 +373,12 @@ export async function zeigeMobiKarte(container, ctx, unterreiter) {
           class: 'knopf', type: 'button', text: h.an ? 'Haken wegnehmen' : '✓ Abhaken',
           onclick: function () { fenster.schliessen(); h.schalte(); }
         }) : null,
+        wahl ? el('button', {
+          class: 'knopf', type: 'button', text: wahl.an ? 'Diesmal auslassen' : 'Wieder dazu',
+          onclick: function () { fenster.schliessen(); wahl.schalte(); }
+        }) : null,
         el('button', {
-          class: h ? 'knopf knopf-hell' : 'knopf', type: 'button', text: 'Bearbeiten',
+          class: h || wahl ? 'knopf knopf-hell' : 'knopf', type: 'button', text: 'Bearbeiten',
           onclick: function () { fenster.schliessen(); formular(r, {}); }
         }),
         nav

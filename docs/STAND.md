@@ -4,7 +4,7 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.6.7** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.6.8** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
 - Laufende Etappe: keine. **Etappe 15 „Bollerwagen“** ist fertig (1.6.0 bis 1.6.3, Nachbesserungen 1.6.4 bis 1.6.7), Festlegungen beim Material (Abschnitt 4).
@@ -401,6 +401,8 @@ Diese Regeln gelten. Wer etwas daran ändert, ändert es hier mit.
   **Standard-Route** (seit 1.3.6): Beim Öffnen der Karte erscheint die Route zu Fuß durch alle aktiven Orte mit Material ab dem ersten Ort der Art „Treffpunkt“
   (`standard` in `karte-runde.js`, gemerkt in IndexedDB `<gruppe>:karte-standard`, neu gerechnet nur bei geänderten Orten). Ohne Treffpunkt: Liste aller Orte.
   Haken „Schulen auslassen“: Orte mit `ort_art` = `uni` fallen weg, auch beim eigenen Planen (`merk.ohneSchulen`, je Gerät gemerkt). Start und Ende bleiben.
+  **Orte an- und abwählen** (seit 1.6.8): In einer nicht gespeicherten Route hat jeder Ort einen Haken, dazu „Alle Orte“ über der Liste und „Diesmal auslassen“ im Fenster des Orts.
+  Gilt ab „Neu berechnen“, nur im Gerät (`merk.aus`, `merk.wahl`) bis zum Speichern als Runde oder Neuladen. Start und Ende haben keinen Haken. In gespeicherten Runden heißt der Haken weiter „erledigt“.
   Die Reihenfolge rechnet das Gerät (nächster Ort, dann 2-opt und Or-opt, 30 Versuche mit festen Zufallszahlen: gleiche Orte = gleiche Route).
   Nur aktive Orte, die gewähltes Material nehmen. Start- oder End-Ort mit Material zählt einmal (im Teil A). Ungespeichert liegt die Route nur im Gerät (`merk.ergebnis`).
   **Runden** (seit 1.3.4, `js/views/karte-haken.js`): „Runde speichern“ legt eine Zeile im Tab `Karte_Runden` an
@@ -658,6 +660,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - Nachbesserung (1.6.5): eigene Seite „Demo-Bollerwagen“ wie Material, Anleitung in neuer Reihenfolge mit neuen Bildern.
   - Nachbesserung (1.6.6): Beim Bollerwagen von Foodsharing steht „Extra anfragen und ausleihen“.
   - Nachbesserung (1.6.7): Abbau mit „Kabel ordentlich zusammenrollen“ und „In den Keller räumen“. Der Wagen von Foodsharing hat immer alle Wände, das steht dort nicht mehr dabei.
+- **Einzelschritt** (1.6.8, 29.12.2026): Karte in Mobi: Orte für die Route an- und abwählen.
 
 ---
 
