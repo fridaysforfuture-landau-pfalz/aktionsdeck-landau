@@ -732,9 +732,7 @@ export function baueRunde(opt) {
       box.addEventListener('change', function () { setzeHaken(e.rundeId, id, box.checked); });
       anzeige.eintraege.push({ id: id, li: li, box: box });
       li.append(el('label', { class: 'karte-haken' }, box));
-    } else if (fest) {
-      li.append(el('span', { class: 'karte-haken-leer' }));
-    } else {
+    } else if (!fest) {
       const box = el('input', { type: 'checkbox', class: 'auswahl-box', 'aria-label': 'In der Route: ' + txt(r.name) });
       box.addEventListener('change', function () { setzeDabei(id, box.checked); standZeigen(); });
       anzeige.eintraege.push({ id: id, li: li, box: box });

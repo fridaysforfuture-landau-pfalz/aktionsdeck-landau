@@ -4,7 +4,7 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **1.6.8** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **1.6.9** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/fridaysforfuture-landau-pfalz/aktionsdeck-landau
 - Seite (App): https://fridaysforfuture-landau.de/aktionsdeck-landau/
 - Laufende Etappe: keine. **Etappe 15 „Bollerwagen“** ist fertig (1.6.0 bis 1.6.3, Nachbesserungen 1.6.4 bis 1.6.7), Festlegungen beim Material (Abschnitt 4).
@@ -660,7 +660,7 @@ Ausführlich für alle: `texte/entwicklung.txt`. Einzelheiten je Schritt: Pull R
   - Nachbesserung (1.6.5): eigene Seite „Demo-Bollerwagen“ wie Material, Anleitung in neuer Reihenfolge mit neuen Bildern.
   - Nachbesserung (1.6.6): Beim Bollerwagen von Foodsharing steht „Extra anfragen und ausleihen“.
   - Nachbesserung (1.6.7): Abbau mit „Kabel ordentlich zusammenrollen“ und „In den Keller räumen“. Der Wagen von Foodsharing hat immer alle Wände, das steht dort nicht mehr dabei.
-- **Einzelschritt** (1.6.8, 29.12.2026): Karte in Mobi: Orte für die Route an- und abwählen.
+- **Einzelschritt** (1.6.8, 29.12.2026): Karte in Mobi: Orte für die Route an- und abwählen. Nachbesserung (1.6.9): Haken in der Kachel des Orts, auch in gespeicherten Runden.
 
 ---
 
