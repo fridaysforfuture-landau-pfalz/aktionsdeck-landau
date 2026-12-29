@@ -123,8 +123,8 @@ export function baueRunde(opt) {
     return txt(r.ort_art) === 'uni';
   }
 
-  // Haken „Schulen auslassen“ oder null, wenn es keine Schulen gibt. beiAenderung() läuft nach dem Umschalten.
-  function schulHaken(beiAenderung) {
+  // Haken „Schulen auslassen“ beim Planen oder null, wenn es keine Schulen gibt.
+  function schulHaken() {
     const zahl = aktiveOrte().filter(istSchule).length;
     if (!zahl) return null;
     const cb = el('input', { type: 'checkbox', name: 'ohneSchulen' });
@@ -132,7 +132,6 @@ export function baueRunde(opt) {
     cb.addEventListener('change', function () {
       merk.ohneSchulen = cb.checked;
       opt.merkeOhneSchulen();
-      if (beiAenderung) beiAenderung();
     });
     return el('label', { class: 'formfeld-bool' }, cb,
       el('span', { text: 'Schulen auslassen (' + (zahl === 1 ? '1 Ort' : zahl + ' Orte') + ' der Art „Uni / Schule“)' }));
@@ -178,6 +177,41 @@ export function baueRunde(opt) {
     }).sort(function (a, b) { return txt(a.name).localeCompare(txt(b.name), 'de'); });
   }
 
+  // Haken „Ohne Schulen“ über der Liste: rechnet gleich neu
+  async function schulenUmschalten(ohne) {
+    merk.ohneSchulen = ohne;
+    opt.merkeOhneSchulen();
+    const e = merk.ergebnis;
+    if (!e) return;
+    if (e.standard) {
+      wahlUebernehmen();
+      await standard();
+    } else {
+      auswahlAufbauen();
+      await rechnen();
+      if (fehler.textContent) toast(fehler.textContent);
+    }
+    if (merk.ergebnis === e && merk.modus === 'route') zeichne();     // nichts Neues gerechnet: Haken wieder passend zeigen
+  }
+
+  // Kopiert die Orte, die gerade angehakt sind, auch wenn noch nicht neu berechnet ist. nur: Nummer des Teils oder undefined
+  function auswahlKopieren(e, teile, nur) {
+    const was = nur === undefined ? 'Route' : 'Teil ' + BUCHSTABEN[nur];
+    const eintraege = anzeige.eintraege;
+    if (e.rundeId || !eintraege.some(function (x) { return x.id in merk.wahl; })) {
+      kopieren(nachrichtText(e, teile, nur), was + ' kopiert.' + (nur === undefined ? ' Du kannst sie jetzt in Signal einfügen.' : ''));
+      return;
+    }
+    const dabei = teile.map(function (t) {
+      return { orte: t.orte.filter(function (r) { return istDabei(String(r.id)); }), meter: 0 };
+    });
+    const dazu = abgewaehlte(e).filter(function (r) { return istDabei(String(r.id)); });
+    const zahl = nur === undefined ? alleOrte(dabei, []).length + dazu.length : dabei[nur].orte.length;
+    if (!zahl) { toast('Kein Ort ausgewählt.'); return; }
+    const aus = eintraege.filter(function (x) { return !istDabei(x.id); }).length;
+    kopieren(nachrichtText(Object.assign({}, e, { aus: aus }), dabei, nur, dazu), was + ' mit ' + (zahl === 1 ? '1 Ort' : zahl + ' Orten') + ' kopiert.');
+  }
+
   async function neuBerechnen() {
     const e = merk.ergebnis;
     if (!e || !anzeige) return;
@@ -208,7 +242,7 @@ export function baueRunde(opt) {
   function auswahlAufbauen() {
     const orte = aktiveOrte();
     leeren(matBox);
-    schulPlan.replaceChildren(...[schulHaken(null)].filter(Boolean));
+    schulPlan.replaceChildren(...[schulHaken()].filter(Boolean));
     MATERIALIEN.forEach(function (m) {
       const zahl = orte.filter(function (r) { return leseMaterial(r.material)[m.id] > 0; }).length;
       if (!zahl && w.material.indexOf(m.id) < 0) return;   // nimmt kein Ort: nicht anbieten
@@ -644,7 +678,7 @@ export function baueRunde(opt) {
       a.alleBox.indeterminate = dabei > 0 && dabei < a.eintraege.length;
       a.leiste.hidden = !neu;
       a.leisteText.textContent = dabei + ' von ' + a.eintraege.length + ' dabei';
-      a.sperren.forEach(function (k) { k.disabled = neu > 0; });     // erst neu berechnen, dann kopieren oder speichern
+      a.sperren.forEach(function (k) { k.disabled = neu > 0; });     // erst neu berechnen, dann speichern
       return;
     }
     a.eintraege.forEach(function (x) {
@@ -684,9 +718,11 @@ export function baueRunde(opt) {
     return s;
   }
 
-  function nachrichtText(e, teile, nur) {
+  // dazu: nur bei geänderten Haken: wieder dazugenommene Orte ohne Platz in der Route. Dann fehlt auch die Strecke (noch nicht gerechnet).
+  function nachrichtText(e, teile, nur, dazu) {
     const extra = extraOrte(e);
-    const alle = alleOrte(teile, extra);
+    const alle = alleOrte(teile, extra).concat(dazu || []);
+    const strecke = function (vor, meter) { return dazu ? '' : vor + streckeInfo(e, meter); };
     const stand = e.rundeId ? standVon(e.rundeId) : {};
     const hakenVor = function (r) { return stand[String(r.id)] ? '✅ ' : ''; };
     const zeilen = [];
@@ -695,22 +731,28 @@ export function baueRunde(opt) {
     if (nur === undefined) {
       const gesamt = teile.reduce(function (a, t) { return a + t.meter; }, 0);
       zeilen.push('Insgesamt: ' + (alle.length === 1 ? '1 Ort' : alle.length + ' Orte') + ' · ' + materialKurz(summe(alle, e.material)) +
-        ' · ' + streckeInfo(e, gesamt));
+        strecke(' · ', gesamt));
       const fertig = zaehle(alle, stand);
       if (fertig) zeilen.push('Schon abgehakt: ' + fertig + ' von ' + alle.length);
     }
     teile.forEach(function (t, ti) {
       if (nur !== undefined && nur !== ti) return;
+      if (!t.orte.length && !(ti === 0 && extra.length)) return;
       zeilen.push('');
       if (teile.length > 1) {
         const mit = t.orte.concat(ti === 0 ? extra.map(function (x) { return x.r; }) : []);
-        zeilen.push('Teil ' + BUCHSTABEN[ti] + ' (' + (mit.length === 1 ? '1 Ort' : mit.length + ' Orte') + ', ' + streckeInfo(e, t.meter) + '): ' +
+        zeilen.push('Teil ' + BUCHSTABEN[ti] + ' (' + (mit.length === 1 ? '1 Ort' : mit.length + ' Orte') + strecke(', ', t.meter) + '): ' +
           materialKurz(summe(mit, e.material)));
       }
       if (ti === 0) extra.filter(function (x) { return x.rolle === 'Start'; }).forEach(function (x) { zeilen.push('Start: ' + hakenVor(x.r) + ortZeile(x.r, e)); });
       t.orte.forEach(function (r, i) { zeilen.push((i + 1) + '. ' + hakenVor(r) + ortZeile(r, e)); });
       if (ti === 0) extra.filter(function (x) { return x.rolle === 'Ende'; }).forEach(function (x) { zeilen.push('Ende: ' + hakenVor(x.r) + ortZeile(x.r, e)); });
     });
+    if (dazu && dazu.length && nur === undefined) {
+      zeilen.push('');
+      zeilen.push('Außerdem:');
+      dazu.forEach(function (r) { zeilen.push('- ' + ortZeile(r, e)); });
+    }
     zeilen.push('');
     zeilen.push('Karte: ' + location.origin + location.pathname + '#/g/' + encodeURIComponent(opt.kurzname) + '/mobi/karte');
     return zeilen.join('\n');
@@ -732,9 +774,7 @@ export function baueRunde(opt) {
       box.addEventListener('change', function () { setzeHaken(e.rundeId, id, box.checked); });
       anzeige.eintraege.push({ id: id, li: li, box: box });
       li.append(el('label', { class: 'karte-haken' }, box));
-    } else if (fest) {
-      li.append(el('span', { class: 'karte-haken-leer' }));
-    } else {
+    } else if (!fest) {
       const box = el('input', { type: 'checkbox', class: 'auswahl-box', 'aria-label': 'In der Route: ' + txt(r.name) });
       box.addEventListener('change', function () { setzeDabei(id, box.checked); standZeigen(); });
       anzeige.eintraege.push({ id: id, li: li, box: box });
@@ -766,6 +806,7 @@ export function baueRunde(opt) {
     anzeige = null;
     auswahlAufbauen();
     rundenZeigen();
+    schulPlan.hidden = Boolean(e && !e.rundeId);     // dann steht der Haken über der Liste
     planBox.hidden = Boolean(e && (e.rundeId || e.standard)) || standardLaeuft;
     if (!e) {
       opt.karte.setzeLinien([]);
@@ -833,7 +874,6 @@ export function baueRunde(opt) {
     };
     const inhalt = [];
     // Kasten oben: was, wie viel, wie weit. Darunter eine Reihe Knöpfe
-    const schalter = e.standard ? schulHaken(function () { standard(); }) : null;
     inhalt.push(el('section', { class: 'karte karte-runde-kasten' },
       el('h3', { class: 'karte-runde-titel', text: titelText(e) }),
       el('p', { class: 'karte-summe' },
@@ -843,13 +883,12 @@ export function baueRunde(opt) {
         e.rundeId ? el('br') : null,
         zahl(alle)
       ),
-      schalter,
       standardLaeuft ? el('p', { class: 'leise', role: 'status', text: 'Die Route wird neu berechnet …' }) : null,
       el('div', { class: 'knopf-reihe' },
-        sperre(el('button', {
+        el('button', {
           class: 'knopf', type: 'button', text: 'Kopieren', title: 'Als Nachricht kopieren',
-          onclick: function () { kopieren(nachrichtText(e, teile), 'Route kopiert. Du kannst sie jetzt in Signal einfügen.'); }
-        })),
+          onclick: function () { auswahlKopieren(e, teile); }
+        }),
         !e.rundeId && opt.holeRunden() ? sperre(el('button', {
           class: 'knopf knopf-hell', type: 'button', text: 'Speichern', title: 'Als Runde für die ganze Gruppe speichern',
           onclick: function (ev) { rundeSpeichern(e, ev.currentTarget); }
@@ -861,7 +900,7 @@ export function baueRunde(opt) {
         el('button', { class: 'knopf knopf-hell', type: 'button', text: 'Andere Route', onclick: schliessen })
       )
     ));
-    // Eine Zeile über der Liste: alle Orte auf einmal an- oder abwählen
+    // Eine Zeile über der Liste: alle Orte auf einmal an- oder abwählen, daneben „Ohne Schulen“
     if (!e.rundeId) {
       anzeige.alleBox = el('input', { type: 'checkbox', class: 'auswahl-box', name: 'alleOrte' });
       anzeige.alleBox.addEventListener('change', function () {
@@ -869,17 +908,23 @@ export function baueRunde(opt) {
         anzeige.eintraege.forEach(function (x) { setzeDabei(x.id, an); });
         standZeigen();
       });
-      inhalt.push(el('label', { class: 'karte-alle' }, el('span', { class: 'karte-haken' }, anzeige.alleBox),
-        el('span', null, el('strong', { text: 'Alle Orte' }), el('span', { class: 'leise', text: ' · Haken weg = auslassen' }))));
+      const wahlZeile = el('div', { class: 'karte-wahl' }, el('label', null, anzeige.alleBox, el('span', { text: 'Alle Orte' })));
+      if (aktiveOrte().some(istSchule)) {
+        const schulBox = el('input', { type: 'checkbox', class: 'auswahl-box', name: 'ohneSchulen' });
+        schulBox.checked = Boolean(merk.ohneSchulen);
+        schulBox.addEventListener('change', function () { schulenUmschalten(schulBox.checked); });
+        wahlZeile.append(el('label', { title: 'Orte der Art „Uni / Schule“ auslassen' }, schulBox, el('span', { text: 'Ohne Schulen' })));
+      }
+      inhalt.push(wahlZeile);
     }
     teile.forEach(function (t, ti) {
       const mit = t.orte.concat(ti === 0 ? extra.map(function (x) { return x.r; }) : []);
       const kopf = el('div', { class: 'karte-teil-kopf' },
         el('h3', { text: 'Teil ' + BUCHSTABEN[ti] }),
-        sperre(el('button', {
+        el('button', {
           class: 'knopf knopf-hell knopf-klein', type: 'button', text: '📋 Teil ' + BUCHSTABEN[ti] + ' kopieren',
-          onclick: function () { kopieren(nachrichtText(e, teile, ti), 'Teil ' + BUCHSTABEN[ti] + ' kopiert.'); }
-        }))
+          onclick: function () { auswahlKopieren(e, teile, ti); }
+        })
       );
       const liste = el('ol', { class: 'karte-liste karte-runde-liste' });
       if (ti === 0) extra.filter(function (x) { return x.rolle === 'Start'; }).forEach(function (x) { liste.append(eintrag(x.r, '★', 'karte-punkt-treffpunkt', e, true)); });

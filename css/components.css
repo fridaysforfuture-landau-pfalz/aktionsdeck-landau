@@ -1990,14 +1990,32 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 .karte-orte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .karte-orte-kopf .liste-titel { margin: 0; white-space: nowrap; }
 .karte-orte-kopf .feld { width: auto; flex: 0 1 190px; min-width: 0; }
-.karte-runde-ort { display: flex; align-items: stretch; gap: 4px; }
-.karte-runde-ort .karte-eintrag { flex: 1; min-width: 0; }
+/* Ort in einer Route: eine Kachel mit Haken und Text */
+.karte-runde-ort {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+}
+.karte-runde-ort .karte-eintrag { flex: 1; min-width: 0; border: 0; background: none; }
+.karte-haken + .karte-eintrag { padding-left: 4px; }
 .karte-haken { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; min-height: 48px; cursor: pointer; }
 /* Neue Route: Orte an- und abwählen */
-.karte-haken-leer { flex: none; width: 44px; }
-.karte-alle { display: flex; align-items: center; gap: 4px; margin-top: 8px; cursor: pointer; }
+.karte-runde input[type="checkbox"] { accent-color: var(--gruppe); }
+.karte-wahl {
+  display: flex;
+  margin-top: 12px;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+}
+.karte-wahl label { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 10px; font-weight: 600; cursor: pointer; }
+.karte-wahl label + label { border-left: 1px solid var(--rand); }
+.karte-wahl .auswahl-box { flex: none; margin: 0; }
+.karte-wahl + .karte-teil { margin-top: 8px; }
 .karte-runde-ort.abgewaehlt .karte-eintrag { opacity: 0.6; }
-.karte-runde-ort.erledigt .karte-eintrag { background: var(--flaeche-leise); }
+.karte-runde-ort.erledigt { background: var(--flaeche-leise); }
 .karte-runde-ort.erledigt .karte-eintrag strong { text-decoration: line-through; }
 .karte-punkt.karte-punkt-erledigt { background: var(--grau-marke); }
 .karte-stand { font-weight: 600; }

@@ -27,6 +27,8 @@ Jede Etappe beginnt mit einem Plan und Rückfragen. Nach jedem Schritt prüft ei
 
 Ab Version 1.0 steht hier jede neue Version mit einer kurzen Zeile, die neueste oben.
 
+- **1.6.10** (29.12.2026): Karte in Mobi: „Alle Orte“ und „Ohne Schulen“ stehen in einer Zeile über der Liste, „Kopieren“ nimmt die gerade angehakten Orte.
+- **1.6.9** (29.12.2026): Karte in Mobi: Der Haken steht jetzt in der Kachel vom Ort.
 - **1.6.8** (29.12.2026): Karte in Mobi: Bei einer Route kannst du jeden Ort abwählen, zu dem ihr diesmal nicht lauft.
 - **1.6.7** (25.12.2026): Der Abbau vom Bollerwagen zeigt jetzt auch, wie ihr die Kabel zusammenrollt und alles in den Keller räumt.
 - **1.6.6** (25.12.2026): Beim Demo-Bollerwagen steht jetzt dabei, dass der Bollerwagen von Foodsharing extra angefragt und ausgeliehen werden muss.
