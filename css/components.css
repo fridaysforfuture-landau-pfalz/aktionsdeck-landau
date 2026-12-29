@@ -1993,6 +1993,10 @@ h2.listen-gruppe:first-child { margin-top: 0; }
 .karte-runde-ort { display: flex; align-items: stretch; gap: 4px; }
 .karte-runde-ort .karte-eintrag { flex: 1; min-width: 0; }
 .karte-haken { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; min-height: 48px; cursor: pointer; }
+/* Neue Route: Orte an- und abwählen */
+.karte-haken-leer { flex: none; width: 44px; }
+.karte-alle { display: flex; align-items: center; gap: 4px; margin-top: 8px; cursor: pointer; }
+.karte-runde-ort.abgewaehlt .karte-eintrag { opacity: 0.6; }
 .karte-runde-ort.erledigt .karte-eintrag { background: var(--flaeche-leise); }
 .karte-runde-ort.erledigt .karte-eintrag strong { text-decoration: line-through; }
 .karte-punkt.karte-punkt-erledigt { background: var(--grau-marke); }
